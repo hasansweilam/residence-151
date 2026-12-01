@@ -1,0 +1,168 @@
+<title>Residence 151</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400;1,6..96,500&family=Manrope:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one sticky full-bleed "film" that cross-fades through the build, then the homes inside; a quiet outro with the facts and the 3D link. Single dark look, by choice. */
+:root{
+  --ink:#0d0c0a;          /* night behind the photographs */
+  --ink2:#17140f;
+  --stone:#e7dcc8;        /* travertine, for type */
+  --sand:#c8a979;         /* warm accent, from the cladding */
+  --mute:#a69b88;
+  --line:rgba(231,220,200,.18);
+  --display:"Bodoni Moda","Didot","Bodoni 72",Georgia,serif;
+  --body:"Manrope","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+html,body{background:var(--ink);color:var(--stone)}
+body{font-family:var(--body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ink)}
+a{color:inherit}
+.top{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:14px max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px));
+  background:linear-gradient(to bottom,rgba(13,12,10,.72),rgba(13,12,10,0))}
+.brand{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--stone)}
+.brand b{font-weight:500;color:var(--sand)}
+.top nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.top nav a{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:rgba(13,12,10,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.top nav a.go{border-color:var(--sand);color:var(--ink);background:var(--sand)}
+.top nav a:focus-visible,.cta a:focus-visible{outline:2px solid var(--sand);outline-offset:3px}
+
+.film{position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--ink)}
+.stage figure{position:absolute;inset:0;margin:0;opacity:0;transition:opacity .2s linear}
+.stage figure:first-child{opacity:1}
+.stage img{width:100%;height:100%;object-fit:cover;transform-origin:50% 60%;will-change:transform}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(to top,rgba(13,12,10,.86) 0%,rgba(13,12,10,.35) 34%,rgba(13,12,10,0) 58%),linear-gradient(to right,rgba(13,12,10,.45),rgba(13,12,10,0) 55%)}
+.cap{position:absolute;left:0;bottom:0;z-index:2;max-width:640px;
+  padding:0 max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 42px) max(22px,env(safe-area-inset-left,0px))}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--sand);display:flex;gap:10px;align-items:center}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--sand)}
+.cap h1,.cap h2{font-family:var(--display);font-weight:600;font-size:clamp(40px,7vw,92px);line-height:.92;letter-spacing:-.01em;margin:14px 0 0;text-wrap:balance}
+.cap h1 em,.cap h2 em{display:block;font-weight:400;font-style:italic;color:var(--sand);font-size:.72em;letter-spacing:0;margin-top:.12em}
+.cap p{margin:16px 0 0;color:#d9cfbd;max-width:46ch;font-size:15px}
+.cap .t{transition:opacity .35s ease,transform .35s ease}
+.cap.swap .t{opacity:0;transform:translateY(10px)}
+.rail{position:absolute;right:max(18px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;gap:12px;align-items:flex-end}
+.rail button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:transparent}
+.rail button i{display:block;width:14px;height:2px;background:var(--line);transition:width .3s,background .3s}
+.rail button:hover{color:var(--mute)}
+.rail button.on{color:var(--stone)}
+.rail button.on i{width:30px;background:var(--sand)}
+.rail button:focus-visible{outline:2px solid var(--sand);outline-offset:4px}
+.hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:2;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);transition:opacity .4s}
+.steps{position:relative;margin-top:-100vh;margin-top:-100svh}
+.steps section{height:100vh;height:100svh}
+
+.outro{padding-block:72px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--ink2);border-top:1px solid var(--line)}
+.wrap{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:end}
+.wrap>*{min-width:0}
+.outro h2{font-family:var(--display);font-weight:600;font-size:clamp(34px,5vw,60px);line-height:1;margin:12px 0 0;text-wrap:balance}
+.outro h2 em{font-style:italic;font-weight:400;color:var(--sand)}
+.outro p{color:#cfc4b1;max-width:52ch;margin:16px 0 0}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.facts div{background:var(--ink2);padding:16px 14px}
+.facts b{display:block;font-family:var(--display);font-size:34px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.facts span{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.cta a{text-decoration:none;font-weight:600;font-size:14px;padding:13px 18px;border:1px solid var(--sand);border-radius:999px}
+.cta a.p{background:var(--sand);color:var(--ink)}
+.note{grid-column:1/-1;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--mute);border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
+@media (max-width:720px){
+  .wrap{grid-template-columns:1fr;gap:28px}
+  .rail button span{display:none}
+  .top nav a:not(.go){display:none}
+  .cap{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 48px)}
+}
+@media (prefers-reduced-motion:reduce){.stage img{transform:none!important}.cap .t{transition:none}}
+</style>
+
+<header class="top">
+  <div class="brand"><b>Sweilam</b> Engineering · Residence 151</div>
+  <nav aria-label="Sections"><a href="#build">The build</a><a href="#homes">The homes</a><a class="go" href="https://hasansweilam.github.io/residence-151/">Explore in 3D</a></nav>
+</header>
+
+<main>
+<div class="film" id="build">
+  <div class="stage" id="stage">
+    <figure><img src="story/s4_final.jpg" alt="Residence 151 finished, golden hour, between its neighbours"></figure>
+    <figure><img src="story/s1_foundation.jpg" alt="Excavated plot with reinforced concrete footings"></figure>
+    <figure><img src="story/s2_frame.jpg" alt="Reinforced concrete frame rising to five levels"></figure>
+    <figure><img src="story/s3_brick.jpg" alt="Red clay brick infill between the concrete frame"></figure>
+    <figure><img src="story/s4_final.jpg" alt="Finished travertine facade with glass balconies"></figure>
+    <figure><img src="story/i1_reception.jpg" alt="Reception and dining room"></figure>
+    <figure><img src="story/i2_coffee.jpg" alt="Kitchen coffee corner"></figure>
+    <figure><img src="story/i3_bedroom.jpg" alt="Bedroom"></figure>
+    <div class="cap" id="cap" aria-live="polite">
+      <div class="t">
+        <div class="eyebrow" id="eb">Plot 151 · Ground + 4 floors</div>
+        <h1 id="hd">Residence 151<em>ten homes, one quiet street</em></h1>
+        <p id="tx">Two mirrored three-bedroom apartments on every floor, behind a travertine and bronze facade. Scroll to watch it rise.</p>
+      </div>
+    </div>
+    <nav class="rail" id="rail" aria-label="Chapters"></nav>
+    <div class="hint" id="hint">Scroll</div>
+  </div>
+  <div class="steps" id="steps"></div>
+</div>
+
+<section class="outro" id="homes">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">The homes</div>
+      <h2>Walk through every room, <em>floor by floor.</em></h2>
+      <p>Open the interactive model to pick a floor and an apartment, walk inside, switch finishes, furniture styles and layouts, follow the construction stages and read the quantities.</p>
+      <div class="cta"><a class="p" href="https://hasansweilam.github.io/residence-151/">Explore in 3D</a><a href="#build">Watch the build again</a></div>
+    </div>
+    <div class="facts" aria-label="Key figures">
+      <div><b>5</b><span>Floors</span></div>
+      <div><b>10</b><span>Apartments</span></div>
+      <div><b>127</b><span>m² net each</span></div>
+      <div><b>3</b><span>Bedrooms</span></div>
+      <div><b>2</b><span>Bathrooms</span></div>
+      <div><b>2</b><span>Terraces</span></div>
+    </div>
+    <p class="note">Concept visualisations of the proposed design. Construction stages are illustrative; structure, finishes and fittings follow the approved drawings.</p>
+  </div>
+</section>
+</main>
+
+<script>
+(()=>{
+const CH=[
+  {e:'Plot 151 · Ground + 4 floors',h:'Residence 151',i:'ten homes, one quiet street',t:'Two mirrored three-bedroom apartments on every floor, behind a travertine and bronze facade. Scroll to watch it rise.',r:'Intro'},
+  {e:'Stage 01 · Foundations',h:'Rock solid',i:'from the ground up',t:'Isolated reinforced concrete footings and tie beams, set out on the plot between the neighbouring buildings.',r:'Foundations'},
+  {e:'Stage 02 · Structure',h:'The frame',i:'rises',t:'Columns, beams and flat slabs for the ground floor and four upper floors, with the cantilevered balconies and the central stair core.',r:'Structure'},
+  {e:'Stage 03 · Masonry',h:'Brick',i:'by brick',t:'Red clay brick infill between the concrete frame, with the openings for the full-height glass doors left ready.',r:'Masonry'},
+  {e:'Stage 04 · Finishes',h:'The final',i:'touches',t:'Travertine cladding, bronze aluminium frames, frameless glass balconies and the white fin bay over the entrance.',r:'Finishes'},
+  {e:'Inside · Reception & dining',h:'Living',i:'in light',t:'About 6.0 × 4.7 m of reception and dining, opening onto the front terrace through floor-to-ceiling glass.',r:'Reception'},
+  {e:'Inside · Kitchen',h:'Morning',i:'coffee',t:'A coffee corner beside the kitchen: navy joinery, marble top, oak slats and warm light under the shelves.',r:'Kitchen'},
+  {e:'Inside · Bedrooms',h:'Welcome',i:'home',t:'Three bedrooms per apartment, the master with its own terrace at the rear of the building.',r:'Bedrooms'}
+];
+const stage=document.getElementById('stage'),figs=[...stage.querySelectorAll('figure')],steps=document.getElementById('steps'),
+  cap=document.getElementById('cap'),eb=document.getElementById('eb'),hd=document.getElementById('hd'),tx=document.getElementById('tx'),
+  rail=document.getElementById('rail'),hint=document.getElementById('hint');
+const N=CH.length,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+CH.forEach((c,i)=>{const s=document.createElement('section');s.setAttribute('aria-label',c.r);steps.appendChild(s);
+  const b=document.createElement('button');b.type='button';b.innerHTML='<span>'+c.r+'</span><i></i>';b.setAttribute('aria-label','Go to '+c.r);
+  b.onclick=()=>{const top=document.getElementById('build').offsetTop+i*innerHeight;scrollTo({top,behavior:reduce?'auto':'smooth'})};rail.appendChild(b)});
+let cur=-1;
+function setCap(i){if(i===cur)return;cur=i;const c=CH[i];cap.classList.add('swap');
+  setTimeout(()=>{eb.textContent=c.e;hd.innerHTML=c.h+'<em>'+c.i+'</em>';tx.textContent=c.t;cap.classList.remove('swap')},reduce?0:180);
+  [...rail.children].forEach((b,j)=>b.classList.toggle('on',j===i))}
+function frame(){
+  const film=document.getElementById('build'),vh=innerHeight;
+  const p=Math.max(0,Math.min(N-1,(scrollY-film.offsetTop)/vh));
+  figs.forEach((f,i)=>{const d=Math.abs(p-i);const o=Math.max(0,1-d*1.6);f.style.opacity=i===0&&p<.001?1:o;
+    if(!reduce){const k=Math.max(0,Math.min(1,p-i+1));f.firstChild.style.transform='scale('+(1.08-.08*k).toFixed(4)+')'}});
+  setCap(Math.round(p));hint.style.opacity=p>.2?0:1;
+}
+addEventListener('scroll',()=>requestAnimationFrame(frame),{passive:true});addEventListener('resize',frame);
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;if(['ArrowDown','ArrowUp'].includes(e.key)&&cur>=0){const n=cur+(e.key==='ArrowDown'?1:-1);if(n>=0&&n<N){e.preventDefault();rail.children[n].click()}}});
+frame();
+})();
+</script>

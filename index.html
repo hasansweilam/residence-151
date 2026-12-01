@@ -136,18 +136,18 @@ button{font:inherit;color:inherit}
 .qt td:nth-child(2){color:var(--muted);font-family:var(--mono);font-size:11px;white-space:nowrap}
 .qt td:nth-child(3),.qt th:nth-child(3){text-align:right;font-family:var(--mono);white-space:nowrap}
 .qt tr.sec td{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--warm);padding-top:12px;border-bottom-color:var(--line2)}
-.joy{bottom:calc(env(safe-area-inset-bottom,0px) + 86px);left:max(28px,env(safe-area-inset-left,0px));width:124px;height:124px;border-radius:50%;background:radial-gradient(circle,rgba(7,18,38,.25),rgba(7,18,38,.6));border:1px solid var(--line2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);touch-action:none;display:grid;place-items:center;cursor:grab;user-select:none}
+.joy{pointer-events:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);left:max(24px,env(safe-area-inset-left,0px));width:92px;height:92px;border-radius:50%;background:radial-gradient(circle,rgba(7,18,38,.12),rgba(7,18,38,.42));border:1px solid var(--line2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);touch-action:none;display:grid;place-items:center;cursor:grab;user-select:none}
 .joy.r{left:auto;right:max(28px,env(safe-area-inset-right,0px))}
-.joy i{width:50px;height:50px;border-radius:50%;background:rgba(243,245,249,.85);box-shadow:0 4px 14px rgba(0,0,0,.4);pointer-events:none;transition:transform .08s}
-.joy span{position:absolute;bottom:-20px;font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--muted)}
-.zoom{right:max(166px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 120px);display:flex;flex-direction:column;gap:6px}
-.zoom button{width:40px;height:40px;border-radius:50%;background:var(--glass2);border:1px solid var(--line2);font-size:20px;cursor:pointer;color:var(--paper)}
+.joy i{width:36px;height:36px;border-radius:50%;background:rgba(243,245,249,.8);box-shadow:0 4px 14px rgba(0,0,0,.4);pointer-events:none;transition:transform .08s}
+.joy span{position:absolute;bottom:-18px;font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--muted)}
+.zoom{right:max(130px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 96px);display:flex;flex-direction:column;gap:6px}
+.zoom button{width:34px;height:34px;border-radius:50%;background:var(--glass2);border:1px solid var(--line2);font-size:20px;cursor:pointer;color:var(--paper)}
 .joy[hidden],.zoom[hidden]{display:none!important}
 body.walking .panel{max-height:calc(100% - 360px)}
 @media (max-width:760px){
   body.walking .panel{display:none}
-  .joy{width:110px;height:110px;bottom:calc(env(safe-area-inset-bottom,0px) + 78px)}
-  .zoom{right:146px}
+  .joy{width:84px;height:84px;bottom:calc(env(safe-area-inset-bottom,0px) + 76px)}
+  .zoom{right:118px}
 
   .panel.wide{width:auto}
 
@@ -193,7 +193,7 @@ body.walking .panel{max-height:calc(100% - 360px)}
   <button id="tFin" aria-expanded="false">Finishes &amp; lighting</button>
   <div class="seg" id="fstyle" role="group" aria-label="Facade style"><button data-s="0" class="on">Facade: detailed</button><button data-s="1">Simple paint</button></div>
   <button id="tDims" aria-pressed="false">Dimensions</button>
-  <button id="tPhoto" title="Path-traced still image (beta, needs a recent GPU)">Photo render</button>
+  <button id="tPhoto" hidden title="Path-traced still image (beta)">Photo render</button>
 </div>
 <aside class="ui drawer" id="drawer" hidden></aside>
 <aside class="ui panel" id="panel"></aside>
@@ -499,9 +499,9 @@ function realFabric(){const mk2=()=>{const t=loadTex('wool_boucle_diff.jpg',1,2.
   applyReal(floorMat.deck,'deck',1);applyReal(floorMat.porcelain,'greyPorc',1);floorMat.porcelain.color.set('#EDEAE4')}
 // skies
 const SKYF={sunset:['qwantani_sunset_puresky',16.7347],day:['kloofendal_48d_partly_cloudy_puresky',15.9009],night:['qwantani_night_puresky',7.2854]};const SKYT={};let CUR_SKY=null,SKY_KEY='sunset';
-function loadSky(k,cb){if(SKYT[k])return cb(SKYT[k]);const [n,L]=SKYF[k];const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);const d=g.getImageData(0,0,c.width,c.height).data;const w=c.width,h=c.height;const f=new Uint16Array(w*h*4);const H16=THREE.DataUtils.toHalfFloat;const lut=new Uint16Array(256);for(let i=0;i<256;i++)lut[i]=H16(Math.min(60000,Math.pow(2,i/255*L)-1));
-    for(let y=0;y<h;y++){const ro=(h-1-y)*w*4,ri=y*w*4;for(let x=0;x<w;x++){const si=ri+x*4,di=ro+x*4;f[di]=lut[d[si]];f[di+1]=lut[d[si+1]];f[di+2]=lut[d[si+2]];f[di+3]=15360}}
-    const t=new THREE.DataTexture(f,w,h,THREE.RGBAFormat,THREE.HalfFloatType);t.mapping=THREE.EquirectangularReflectionMapping;t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;SKYT[k]={bg:t,env:pmrem.fromEquirectangular(t).texture};cb(SKYT[k])}catch(e){console.warn('sky',e)}};img.src=ASSET+'env/'+n+'.png'}
+function loadSky(k,cb){if(SKYT[k])return cb(SKYT[k]);const [n,L]=SKYF[k];const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);const d=g.getImageData(0,0,c.width,c.height).data;const w=c.width,h=c.height;const f=new Uint16Array(w*h*4);const H16=THREE.DataUtils.toHalfFloat;const lut=new Uint16Array(256),lutB=new Uint16Array(256);for(let i=0;i<256;i++){const v=Math.pow(2,i/255*L)-1;lut[i]=H16(Math.min(60000,v));lutB[i]=H16(Math.min(2.2,v))}const fb=new Uint16Array(w*h*4);
+    for(let y=0;y<h;y++){const ro=(h-1-y)*w*4,ri=y*w*4;for(let x=0;x<w;x++){const si=ri+x*4,di=ro+x*4;f[di]=lut[d[si]];f[di+1]=lut[d[si+1]];f[di+2]=lut[d[si+2]];f[di+3]=15360;fb[di]=lutB[d[si]];fb[di+1]=lutB[d[si+1]];fb[di+2]=lutB[d[si+2]];fb[di+3]=15360}}
+    const t=new THREE.DataTexture(f,w,h,THREE.RGBAFormat,THREE.HalfFloatType);t.mapping=THREE.EquirectangularReflectionMapping;t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;const tb=new THREE.DataTexture(fb,w,h,THREE.RGBAFormat,THREE.HalfFloatType);tb.mapping=THREE.EquirectangularReflectionMapping;tb.magFilter=tb.minFilter=THREE.LinearFilter;tb.needsUpdate=true;SKYT[k]={bg:tb,hdr:t,env:pmrem.fromEquirectangular(t).texture};cb(SKYT[k])}catch(e){console.warn('sky',e)}};img.src=ASSET+'env/'+n+'.png'}
 function useSky(k){SKY_KEY=k;loadSky(k,s=>{if(SKY_KEY!==k)return;CUR_SKY=s;if(ext.visible){scene.background=s.bg;scene.environment=s.env;skyExt.visible=false}})}
 // models
 const MODELS={};const PLACED=[];
@@ -676,7 +676,7 @@ const intr=new THREE.Group();intr.visible=false;scene.add(intr);
 const intFloors=[];let roomsCur=roomsA,curUnit='A';
 function leaves(g,n,geo,mat,place){const im=new THREE.InstancedMesh(geo,mat,n);const d=new THREE.Object3D();for(let i=0;i<n;i++){place(d,i);d.updateMatrix();im.setMatrixAt(i,d.matrix)}im.castShadow=true;im.receiveShadow=true;g.add(im);return im}
 const LIB={
-  rug(o){const g=F();const m=STD({map:RUGS[o.v||0],roughness:1});g.add(mk(RBG(o.w,.014,o.d,.006,2),m,0,.008,0,null,false));return g},
+  rug(o){const g=F();const m=STD({map:RUGS[o.v||0],roughness:1});m.userData.v=o.v||0;g.add(mk(RBG(o.w,.014,o.d,.006,2),m,0,.008,0,null,false));return g},
   sofa(o){const g=F(),w=o.w||2.6,d=.98,fab=M.boucle,lh=.1;
     g.r(w,.22,d,.04,fab,0,lh+.11,0);g.r(w,.5,.2,.06,fab,0,lh+.47,-d/2+.1);
     [-1,1].forEach(s=>g.r(.18,.44,d,.07,fab,s*(w/2-.09),lh+.34,0));
@@ -982,6 +982,7 @@ function setFloorMap(mat,key){if(applyReal(mat,key,1))return;const base=getTex(k
 const OPT={
   facade:{label:'Facade finish',items:[['Travertine cladding','travertine','#D4C6AE'],['White render','render','#F1EFEA'],['Basalt stone','basalt','#4E4E51'],['Sandstone','sandstone','#CDB389'],['Paint · pure white','paint:#F4F2EE:#FFFFFF:#CFC8BE:#D8D2C8','#F4F2EE'],['Paint · sand two-tone','paint:#E6D9C6:#F8F5F0:#8C7861:#8C7861','#E6D9C6'],['Paint · grey & white','paint:#C9C8C4:#FFFFFF:#47484B:#FFFFFF','#B9B8B4'],['Paint · white, terracotta base','paint:#F2EEE8:#FFFFFF:#B0643F:#B0643F','#B0643F']]},
   frames:{label:'Frames & metalwork',items:[['Bronze','#3A2E25'],['Black','#1C1C1E'],['Brass','#B48A52'],['Champagne','#BFB08F']]},
+  style:{label:'Interior furniture style',txt:1,items:[['Modern warm','warm'],['Scandinavian','scandi'],['Classic luxe','luxe'],['Minimal grey','minimal']]},
   livingFloor:{label:'Reception & hall floor',items:[['Calacatta marble','calacatta','#ECE8E1'],['Travertine','travFloor','#D7C8AE'],['Grey porcelain','greyPorc','#8F8E8B'],['Light oak','oakLight','#CDAA80'],['Walnut','walnutFloor','#6B4A33']]},
   bedFloor:{label:'Bedroom floor',items:[['Oak parquet','oak','#A8794F'],['Light oak','oakLight','#CDAA80'],['Walnut','walnutFloor','#6B4A33'],['Grey porcelain','greyPorc','#8F8E8B']]},
   paint:{label:'Wall paint',items:[['Linen','#EDE8E0'],['Warm white','#F5F1EA'],['Greige','#D6CDC0'],['Sand','#DCC7A8'],['Sage','#B9C1AA'],['Mist blue','#C6D0D8'],['Clay','#CFA98E'],['Charcoal','#5B5B5E']]},
@@ -993,9 +994,9 @@ const OPT={
   temp:{label:'Interior light colour',txt:1,items:[['Warm 2700K','#FFC98A'],['Neutral 4000K','#FFE7CC'],['Daylight 5000K','#F2F4FF']]}
 };
 const DESIGNS=[
-  {name:'Travertine & Bronze',sel:{facade:0,frames:0,livingFloor:0,bedFloor:0,paint:0,joinery:0,fabric:0,accent:0,metal:0}},
-  {name:'White & Oak',sel:{facade:1,frames:1,livingFloor:3,bedFloor:1,paint:1,joinery:1,fabric:1,accent:2,metal:1}},
-  {name:'Basalt & Brass',sel:{facade:2,frames:2,livingFloor:2,bedFloor:2,paint:2,joinery:2,fabric:2,accent:1,metal:0}}
+  {name:'Travertine & Bronze',sel:{style:0,facade:0,frames:0,livingFloor:0,bedFloor:0,paint:0,joinery:0,fabric:0,accent:0,metal:0}},
+  {name:'White & Oak',sel:{style:1,facade:1,frames:1,livingFloor:3,bedFloor:1,paint:1,joinery:1,fabric:1,accent:2,metal:1}},
+  {name:'Basalt & Brass',sel:{style:2,facade:2,frames:2,livingFloor:2,bedFloor:2,paint:2,joinery:2,fabric:2,accent:1,metal:0}}
 ];
 const SEL={time:0,temp:0};let BRIGHT=1,CURD=0,EXT_FOG='#C89A80',EXT_EXPO=.8,TEMP='#FFC98A';
 const TIMES={
@@ -1020,11 +1021,21 @@ function applyOpt(cat,i,silent){const it=OPT[cat].items[i];if(!it)return;SEL[cat
     case 'fabric':M.boucle.color.set(v);M.bedFab.color.set(v).multiplyScalar(.86);break;
     case 'accent':M.navyF.color.set(v);break;
     case 'metal':M.brass.color.set(v);M.brass.metalness=v==='#202022'?.45:1;M.brass.roughness=v==='#202022'?.45:.26;break;
+    case 'style':setStyle(v,silent);break;
     case 'time':setTime(v);break;
     case 'temp':setTemp(v);break;
   }
   bump(M.trav,.35);bump(floorMat.marble,.08);bump(floorMat.oak,.25);
   if(!silent){CURD=DESIGNS.findIndex(d=>Object.entries(d.sel).every(([c,j])=>SEL[c]===j));saveSel();renderDrawer();renderDesigns()}}
+const STYLES={
+  warm:{fabric:0,accent:1,joinery:0,metal:0,wood:'oak',tint:'#FFFFFF',rug:0},
+  scandi:{fabric:2,accent:0,joinery:3,metal:1,wood:'oak',tint:'#FFF1DE',bedFloor:1,paint:1,rug:2},
+  luxe:{fabric:4,accent:3,joinery:2,metal:0,wood:'walnut',tint:'#FFFFFF',livingFloor:0,bedFloor:2,paint:2,rug:3},
+  minimal:{fabric:2,accent:2,joinery:1,metal:1,wood:'oak',tint:'#E9E4DC',bedFloor:3,paint:0,rug:1}};
+let OAKMAP=null;
+function setStyle(k,silent){const st=STYLES[k];if(!st)return;['fabric','accent','joinery','metal','livingFloor','bedFloor','paint'].forEach(c=>{if(st[c]!==undefined)applyOpt(c,st[c],true)});
+  if(!OAKMAP)OAKMAP=M.oak.map;M.oak.map=st.wood==='walnut'?(M.walnut.map||OAKMAP):OAKMAP;M.oak.color.set(st.tint);M.oak.needsUpdate=true;
+  PLACED.forEach(({k:kind,g})=>{if(kind==='rug')g.traverse(o=>{if(o.isMesh&&o.material.userData.v!==undefined){o.material.map=RUGS[(o.material.userData.v+st.rug)%4];o.material.needsUpdate=true}})})}
 function applyDesign(d){CURD=d;Object.entries(DESIGNS[d].sel).forEach(([c,i])=>applyOpt(c,i,true));saveSel();renderDrawer();renderDesigns()}
 function saveSel(){try{localStorage.setItem('r151-sel',JSON.stringify({SEL,BRIGHT}))}catch(e){}}
 function loadSel(){try{const o=JSON.parse(localStorage.getItem('r151-sel')||'null');if(o&&o.SEL){Object.entries(o.SEL).forEach(([c,i])=>OPT[c]&&applyOpt(c,i,true));if(o.BRIGHT)setBright(o.BRIGHT);CURD=DESIGNS.findIndex(d=>Object.entries(d.sel).every(([c,j])=>SEL[c]===j));return true}}catch(e){}return false}
@@ -1168,7 +1179,7 @@ function renderQTO(){const Q=computeQTO();const tabs=[['apt','Apartment'],['floo
    WALK CONTROLS · twin joysticks (left = move, right = look), zoom, WASD
    ===================================================================== */
 const JOY={L:{x:0,y:0},R:{x:0,y:0}},KEYS={};
-function bindJoy(el,st){const knob=el.querySelector('i');let id=null;const R=46;
+function bindJoy(el,st){const knob=el.querySelector('i');let id=null;const R=30;
   const set=(e)=>{const r=el.getBoundingClientRect();let x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2);const d=Math.hypot(x,y);if(d>R){x*=R/d;y*=R/d}knob.style.transform=`translate(${x}px,${y}px)`;st.x=x/R;st.y=y/R};
   el.addEventListener('pointerdown',e=>{id=e.pointerId;el.setPointerCapture(id);set(e);e.preventDefault()});
   el.addEventListener('pointermove',e=>{if(e.pointerId===id)set(e)});
@@ -1213,7 +1224,7 @@ async function startPhoto(){if(PTON){stopPhoto();return}const pt=ptSetup();if(!p
   const {bvh,textures,materials}=res,geo=bvh.geometry,m=pt.mat;
   m.bvh.updateFrom(bvh);m.attributesArray.updateFrom(geo.attributes.normal,geo.attributes.tangent,geo.attributes.uv,geo.attributes.color);m.materialIndexAttribute.updateFrom(geo.attributes.materialIndex);
   const ts=MOBILE?512:1024;m.textures.setTextures(pt.R2,ts,ts,textures);m.materials.updateFrom(materials,textures);m.lights.updateFrom(res.lights);
-  const sky=await new Promise(r=>loadSky(ext.visible?SKY_KEY:'day',r));m.envMapInfo.updateFrom(sky.bg);
+  const sky=await new Promise(r=>loadSky(ext.visible?SKY_KEY:'day',r));m.envMapInfo.updateFrom(sky.hdr||sky.bg);
   m.environmentIntensity=ext.visible?1:1.4;m.bounces=ext.visible?4:6;m.filterGlossyFactor=.5;
   const k=MOBILE?.5:.8;pt.R2.setSize(stage.clientWidth,stage.clientHeight,false);pt.R2.domElement.style.display='block';pt.r.setSize(Math.round(stage.clientWidth*k*Math.min(devicePixelRatio,1.5)),Math.round(stage.clientHeight*k*Math.min(devicePixelRatio,1.5)));pt.r.reset();
   PTP.copy(camera.position);PTQ.copy(camera.quaternion);PTON=true;photoBtn.classList.add('on');photoBtn.textContent='Exit photo';}

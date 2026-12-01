@@ -650,7 +650,7 @@ function palm(x,z,h,parent,seed){const g=new THREE.Group();g.position.set(x,0,z)
   const pl=new THREE.Mesh(new THREE.ExtrudeGeometry(shapeOf(fillet(plinthPts,P.bandR)),{depth:BASE,bevelEnabled:false}),M.granite);pl.geometry.rotateX(-Math.PI/2);pl.castShadow=pl.receiveShadow=true;ext.add(pl);
   // entrance steps + canopy + sign
   for(let i=0;i<3;i++)mk(BXG(4.2,.2,.45),M.granite,0,.1+i*.2,-1.35+i*.45-.45*2+.9,ext);
-  mk(BXG(4.6,.22,2.8),M.bronze,0,BASE+3.0,-1.25,ext);mk(BXG(4.3,.02,2.5),M.led,0,BASE+2.885,-1.25,ext,false);
+  mk(BXG(4.6,.22,2.8),M.bronze,0,BASE+3.0,-1.25,ext);mk(BXG(4.3,.02,2.5),STD({color:'#D9CFC2',emissive:'#FFE3BF',emissiveIntensity:.18,roughness:.8}),0,BASE+2.885,-1.25,ext,false);
   
   const sf=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.65),new THREE.MeshBasicMaterial({map:signTex,transparent:true,color:new THREE.Color(2.2,1.8,1.3)}));sf.position.set(-3.0,BASE+1.6,-.17);sf.rotation.y=Math.PI;sf.scale.x=-1;ext.add(sf);
 
@@ -698,8 +698,33 @@ function palm(x,z,h,parent,seed){const g=new THREE.Group();g.position.set(x,0,z)
   }
   // centre bay: glazing + fins + crown
   const bh=TOP-BASE;
-  const bayGlass=mk(BXG(bayX1-bayX0-.2,bh,.05),STD({color:'#140E0A',emissive:'#FFFFFF',emissiveMap:T.litWin,emissiveIntensity:1.1,roughness:.2}),0,BASE+bh/2,-.2,ext,false);
-  for(let x=bayX0+.12;x<=bayX1-.1;x+=.3)mk(BXG(.07,bh+1.2,.42),M.fin,x,BASE+(bh+1.2)/2,-.48,ext);
+  const EY=BASE+3.1,bh2=TOP-EY;
+  const bayGlass=mk(BXG(bayX1-bayX0-.2,bh2,.05),STD({color:'#140E0A',emissive:'#FFFFFF',emissiveMap:T.litWin,emissiveIntensity:1.1,roughness:.2}),0,EY+bh2/2,-.2,ext,false);
+  for(let x=bayX0+.12;x<=bayX1-.1;x+=.3)mk(BXG(.07,TOP+1.2-EY,.42),M.fin,x,(EY+TOP+1.2)/2,-.48,ext);
+  // ---- main entrance: glazed double door into a lit lobby ----
+  {const PW=bayX1-bayX0-.02,DH=2.95,zD=-.24,y0=BASE;
+   const lobMat=STD({color:'#F3E6D2',emissive:'#FFD9A6',emissiveIntensity:.55,roughness:.8});
+   mk(BXG(PW,DH,.05),lobMat,0,y0+DH/2,1.9,ext,false);
+   mk(BXG(PW,.03,2.1),STD({color:'#E9E3DA',roughness:.25,metalness:0}),0,y0+.015,.85,ext,false);
+   mk(BXG(PW,.05,2.1),STD({color:'#EFE9E0',emissive:'#FFE7C4',emissiveIntensity:.25,roughness:.9}),0,y0+DH,.85,ext,false);
+   [-1,1].forEach(sx=>mk(BXG(.05,DH,2.1),M.trav0,sx*PW/2,y0+DH/2,.85,ext,false));
+   [-.6,.6].forEach(x=>mk(CYG(.06,.06,.02,16),M.lampX,x,y0+DH-.03,.85,ext,false));
+   mk(BXG(.9,1.25,.04),STD({color:'#6B5240',roughness:.6}),0,y0+1.5,1.86,ext,false);mk(BXG(.8,1.15,.01),STD({color:'#C9B9A0',emissive:'#FFE2B8',emissiveIntensity:.15}),0,y0+1.5,1.83,ext,false);
+   const lp=new THREE.PointLight('#FFD3A0',1.2,6,2);lp.position.set(0,y0+2.5,.8);ext.add(lp);
+   // glass + bronze frame
+   mk(BXG(PW,DH,.02),STD({color:'#9FB0B8',roughness:.04,metalness:.2,transparent:true,opacity:.22,depthWrite:false}),0,y0+DH/2,zD,ext,false);
+   const fr=(w,h,x,y)=>mk(BXG(w,h,.1),M.frame,x,y,zD,ext);
+   [-PW/2,-.8,-.02,.02,.8,PW/2].forEach(x=>fr(.07,DH,x,y0+DH/2));
+   fr(PW,.09,0,y0+2.45);fr(PW,.08,0,y0+.04);fr(PW,.08,0,y0+DH-.04);
+   [-.11,.11].forEach(x=>{mk(BXG(.035,1.3,.035),M.brass,x,y0+1.12,zD-.11,ext);[.55,1.7].forEach(y=>mk(BXG(.02,.02,.08),M.brass,x,y0+y,zD-.07,ext))});
+   mk(BXG(PW+.3,.04,.5),M.granite,0,y0+.02,zD-.3,ext);
+   mk(BXG(1.6,.02,.55),STD({color:'#2B2724',roughness:1}),0,y0+.012,zD-.55,ext);
+   // canopy lights, wall sconces, intercom
+   [-1.3,0,1.3].forEach(x=>mk(CYG(.07,.07,.02,16),M.lampX,x,y0+2.88,-1.0,ext,false));
+   const sp=new THREE.SpotLight('#FFC892',2.4,9,.9,.6,1.4);sp.position.set(0,y0+2.85,-1.1);sp.target.position.set(0,0,-1.6);ext.add(sp,sp.target);
+   [bayX0-.1,bayX1+.1].forEach(x=>{mk(BXG(.09,.42,.05),M.frame,x,y0+1.95,-.88,ext);mk(BXG(.06,.36,.02),M.lampX,x,y0+1.95,-.91,ext,false)});
+   mk(BXG(.13,.22,.02),M.frame,bayX1+.1,y0+1.35,-.87,ext);mk(BXG(.06,.04,.01),M.lampX,bayX1+.1,y0+1.4,-.885,ext,false);
+  }
   mk(BXG(bayX1-bayX0+.5,.35,.7),M.bronze,0,TOP+.95,-.48,ext);[bayX0-.1,bayX1+.1].forEach(x=>mk(BXG(.22,bh+1.3,.75),M.bronze,x,BASE+(bh+1.3)/2,-.48,ext));
   // roof: parapet glass, pergolas, stair penthouse, planting
   const roofY=TOP+.15;
@@ -934,7 +959,7 @@ function renderCrumbs(){
   crumbs.innerHTML='';items.forEach(([t,fn],i)=>{const b=document.createElement('button');b.textContent=t;if(i===items.length-1)b.className='cur';b.onclick=fn;crumbs.appendChild(b)});
 }
 function panelBuilding(){
-  panel.innerHTML=`<div class="eyebrow">Explore residences</div><h2>Select a floor</h2><p class="sub">Two mirrored three-bedroom apartments on every floor, ≈ ${AREA} m² net each.</p><div class="list" id="fl"></div><div class="row"><button class="cta ghost" id="bStg">Construction stages</button><button class="cta ghost" id="bQto">Quantities</button></div><p class="note">Drag to orbit · scroll to zoom · hover the building to preview a floor.</p>`;$('bStg').onclick=goBuild;$('bQto').onclick=()=>goQTO('bld');
+  panel.innerHTML=`<div class="eyebrow">Explore residences</div><h2>Select a floor</h2><p class="sub">Two mirrored three-bedroom apartments on every floor, ≈ ${AREA} m² net each.</p><div class="list" id="fl"></div><div class="row"><button class="cta ghost" id="bEnt">Entrance</button><button class="cta ghost" id="bStg">Construction stages</button><button class="cta ghost" id="bQto">Quantities</button></div><p class="note">Drag to orbit · scroll to zoom · hover the building to preview a floor.</p>`;$('bStg').onclick=goBuild;$('bEnt').onclick=goEntrance;$('bQto').onclick=()=>goQTO('bld');
   const fl=$('fl');for(let f=NF-1;f>=0;f--){const b=document.createElement('button');b.className='item';b.innerHTML=`<span class="n">${P.floorCodes[f]}</span><span>${P.floors[f]}<small>Apartments ${aptName(f,'A')} · ${aptName(f,'B')}</small></span><span class="v">VIEW →</span>`;b.onmouseenter=()=>hoverFloor(f);b.onmouseleave=()=>hoverFloor(null);b.onclick=()=>goFloor(f);fl.appendChild(b)}
 }
 function panelFloor(f){
@@ -986,6 +1011,7 @@ function goBuilding(){
   const run=()=>{exitBuild();panel.classList.remove('wide');mode='building';floorSel=null;setView('ext');hlApt.forEach(h=>{h.A.visible=h.B.visible=false});hero.classList.remove('hide');orbit(10,95);{const [hp,ht]=heroCam();fly(hp,ht,swap?.01:1.6)};panelBuilding();renderCrumbs();renderBar();clearHots();setHint(null)};
   swap?fadeSwap(run):run();
 }
+function goEntrance(){if(mode!=='building'&&mode!=='intro'){goBuilding();setTimeout(goEntrance,1700);return}hero.classList.add('hide');if(MOBILE){document.body.classList.add('pmin');syncTog()}orbit(3,95);fly(PORTRAIT()?V(-1.4,2.0,-8.6):V(-2.4,1.9,-7.6),V(0,1.55,0),1.6)}
 function goFloor(f){
   const swap=mode==='dollhouse'||mode==='walk';
   const run=()=>{exitBuild();panel.classList.remove('wide');mode='floor';floorSel=f;setView('ext');hoverFloor(null);hero.classList.add('hide');orbit(10,70);
@@ -1356,7 +1382,7 @@ camera.position.set(-70,62,-110);controls.target.set(0,4,10);
 mode='building';panelBuilding();renderCrumbs();
 requestAnimationFrame(t=>{last=t;loop(t)});
 setTimeout(()=>{$('loader').classList.add('done');{const [hp,ht]=heroCam();fly(hp,ht,3.2)}},300);
-window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2(x,y),camera);return r.intersectObjects(scene.children,true).slice(0,4).map(h=>[h.object.type,h.object.geometry.type,JSON.stringify(h.object.geometry.parameters||{}).slice(0,80),h.distance.toFixed(1),h.object.material.type,h.object.material.color&&h.object.material.color.getHexString()].join(' '))};window.__app={startPhoto,setSimple,JOY,stopPlay,goBuild,goQTO,setStage,applyDesign,applyOpt,toggleDims:()=>document.getElementById('tDims').click(),goFloor,enterApt,goRoom,goDollhouse,goBuilding,hoverFloor,hoverApt,cam:camera,controls};
+window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2(x,y),camera);return r.intersectObjects(scene.children,true).slice(0,4).map(h=>[h.object.type,h.object.geometry.type,JSON.stringify(h.object.geometry.parameters||{}).slice(0,80),h.distance.toFixed(1),h.object.material.type,h.object.material.color&&h.object.material.color.getHexString()].join(' '))};window.__app={goEntrance,startPhoto,setSimple,JOY,stopPlay,goBuild,goQTO,setStage,applyDesign,applyOpt,toggleDims:()=>document.getElementById('tDims').click(),goFloor,enterApt,goRoom,goDollhouse,goBuilding,hoverFloor,hoverApt,cam:camera,controls};
 })();
 </script>
 

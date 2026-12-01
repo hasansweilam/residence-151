@@ -163,6 +163,33 @@ body.walking .panel{max-height:calc(100% - 360px)}
   .crumbs{display:none}
   .hint{display:none}
 }
+
+.ptog{display:none;pointer-events:auto;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(12px,env(safe-area-inset-right,0px));background:var(--glass2);border:1px solid var(--line2);color:var(--paper);padding:7px 12px;font-size:12px;border-radius:18px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer}
+.fq{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+.fq .hd{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:6px 0}
+.fq .sw{display:flex;flex-wrap:wrap;gap:6px}
+.fq .sw button{background:transparent;border:1px solid var(--line2);color:var(--muted);padding:6px 10px;font-size:12px;cursor:pointer}
+.fq .sw button.on{color:var(--paper);border-color:var(--blue);background:rgba(79,139,214,.22)}
+@media (max-width:760px),(max-height:520px){
+  .ptog{display:block}
+  body.pmin .panel{display:none!important}
+  body.walking:not(.pmin) .panel{display:block;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);max-height:46vh}
+  body.walking .panel .plan{display:none}
+  body.walking:not(.pmin) .joy,body.walking:not(.pmin) .zoom{display:none!important}
+  .brand small{display:none}
+  .tools{left:12px;right:12px;max-width:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;pointer-events:auto;top:calc(env(safe-area-inset-top,0px) + 52px)}
+  .tools::-webkit-scrollbar{display:none}
+  .tools button{white-space:nowrap;flex:none}
+  .tools .seg{flex:none}
+  .hero{top:calc(env(safe-area-inset-top,0px) + 100px)}
+  .hero h1{font-size:34px;margin-top:6px}
+  body:not(.pmin) .hero{display:none}
+  .drawer{top:calc(env(safe-area-inset-top,0px) + 96px);max-height:calc(100% - 190px)}
+}
+@media (max-height:520px){
+  .panel{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);right:12px;left:auto;width:340px;max-height:60vh}
+  .hero{display:none}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -197,6 +224,7 @@ body.walking .panel{max-height:calc(100% - 360px)}
 </div>
 <aside class="ui drawer" id="drawer" hidden></aside>
 <aside class="ui panel" id="panel"></aside>
+<button class="ui ptog" id="pTog" aria-expanded="true">Hide options</button>
 <div class="ui joy" id="joyL" hidden aria-label="Move"><i></i><span>MOVE</span></div>
 <div class="ui joy r" id="joyR" hidden aria-label="Look around"><i></i><span>LOOK</span></div>
 <div class="ui zoom" id="zoomB" hidden><button data-z="-6" aria-label="Zoom in">+</button><button data-z="6" aria-label="Zoom out">−</button></div>
@@ -255,7 +283,7 @@ const PROJECT={
     {k:'b1',n:'Bedroom 1',s:'BED 1',d:['4.52 × 3.85','4.35 × 3.95'],floor:'oak',p:[[282,1062],[720,1035],[770,1085],[770,1382],[332,1432]],eye:[735,1350],look:[470,1110]},
     {k:'b2',n:'Bedroom 2',s:'BED 2',d:['3.97 × 3.95','3.92 × 3.95'],floor:'oak',p:[[334,1442],[770,1390],[770,1778],[405,1815]],eye:[650,1755],look:[480,1465]},
     {k:'bath',n:'Bathroom',s:'BATH',d:['2.70 × 2.30','2.70 × 2.30'],floor:'tile',p:[[418,1818],[692,1795],[705,2003],[445,2033]],eye:[675,1965],look:[480,1860]},
-    {k:'b3',n:'Master bedroom',s:'MASTER',d:['4.44 × 3.95','4.47 × 3.94'],floor:'oak',p:[[415,2045],[792,2002],[885,2002],[885,2432],[455,2432]],eye:[500,2130],look:[870,2245]},
+    {k:'b3',n:'Master bedroom',s:'MASTER',d:['4.44 × 3.95','4.47 × 3.94'],floor:'oak',p:[[415,2045],[792,2002],[885,2002],[885,2432],[455,2432]],eye:[790,2068],look:[560,2330]},
     {k:'ft',n:'Front terrace',s:'TER',d:['3.00 wide','3.00 wide'],terrace:1,floor:'deck',p:[[165,85],[450,85],[450,208],[165,208]],eye:[430,190],look:[170,100]},
     {k:'rt',n:'Rear terrace',s:'TER',d:['≈ 3.8 wide','≈ 3.8 wide'],terrace:1,floor:'deck',p:[[510,2435],[885,2435],[885,2525],[510,2525]],eye:[860,2470],look:[540,2500]}
   ],
@@ -263,12 +291,47 @@ const PROJECT={
          {c:[770,1190],w:.9,t:'door'},{c:[770,1505],w:.9,t:'door'},{c:[698,1900],w:.8,t:'door'},{c:[745,2006],w:.9,t:'door'}],
   windows:[{c:[599,92],w:2.4,k:'full'},{c:[307,210],w:2.4,k:'full'},{c:[270,724],w:.6,k:'high'},{c:[278,918],w:1.4,k:'kit'},
            {c:[307,1247],w:1.6,k:'std'},{c:[370,1628],w:1.6,k:'std'},{c:[431,1925],w:.6,k:'high'},{c:[435,2238],w:1.6,k:'std'},{c:[670,2432],w:2.6,k:'full'}],
-  furniture:[
-    // living
+  // furniture layouts per room: [layout 1, layout 2, layout 3]
+  layouts:{
+    liv:[[
     ['rug',[345,470],7,{w:3.2,d:2.4,v:1}],['sofa',[340,365],7,{w:2.7,chaise:-1}],['coffee',[350,492],0],
     ['armchair',[478,505],-100],['sideTable',[478,420],0],['tvWall',[382,637],-173,{w:3.0}],
     ['arcLamp',[205,300],125],['plant',[470,128],0,{t:'fiddle',h:1.8}],['plant',[212,628],0,{t:'olive',h:1.5}],
-    ['dining',[620,355],90,{l:2.1}],['pendantBar',[620,355],90,{l:1.5}],['sideboard',[736,530],-90,{w:1.4}],['art',[736,530],-90,{w:1.1,h:.8,y:1.62,v:0}],
+    ['dining',[620,355],90,{l:2.1}],['pendantBar',[620,355],90,{l:1.5}],['sideboard',[736,530],-90,{w:1.4}],['art',[736,530],-90,{w:1.1,h:.8,y:1.62,v:0}]
+    ],[
+    ['rug',[592,330],90,{w:3.0,d:2.3,v:2}],['sofa',[700,330],-90,{w:2.5}],['coffee',[592,330],90],
+    ['armchair',[465,255],70],['armchair',[465,410],110],['sideTable',[722,170],0],['arcLamp',[700,505],-140],
+    ['dining',[330,470],7,{l:2.1}],['pendantBar',[330,470],7,{l:1.5}],['sideboard',[382,637],-173,{w:1.8}],['art',[382,637],-173,{w:1.3,h:.9,y:1.62,v:0}],
+    ['plant',[200,240],0,{t:'fiddle',h:1.8}],['plant',[215,600],0,{t:'olive',h:1.5}]
+    ],[
+    ['rug',[390,440],7,{w:3.2,d:2.6,v:3}],['sofa',[405,575],-173,{w:2.6,chaise:1}],['coffee',[392,445],7],
+    ['armchair',[315,300],15],['armchair',[455,285],-5],['sideTable',[385,290],0],['arcLamp',[230,575],60],
+    ['dining',[625,420],90,{l:1.9}],['pendantBar',[625,420],90,{l:1.4}],['sideboard',[736,230],-90,{w:1.6}],['art',[736,230],-90,{w:1.2,h:.8,y:1.62,v:3}],
+    ['plant',[470,128],0,{t:'fiddle',h:1.8}],['plant',[720,560],0,{t:'olive',h:1.4}]
+    ]],
+    b1:[[
+    ['bedPanel',[500,1060],3.5,{w:3.4}],['bed',[500,1060],3.5,{w:1.8,l:2.1,acc:'terra'}],['night',[364,1069],3.5],['night',[636,1052],3.5],
+    ['wardrobe',[560,1394],-173.5,{l:2.4}],['rug',[500,1225],3.5,{w:2.7,d:2.0,v:2}],['armchair',[372,1330],55],['floorLamp',[322,1385],0]
+    ],[
+    ['bedPanel',[540,1408],-173.5,{w:3.0}],['bed',[540,1408],-173.5,{w:1.8,l:2.1,acc:'terra'}],['night',[410,1423],-173.5],['night',[670,1393],-173.5],
+    ['wardrobe',[480,1056],3.5,{l:2.4}],['rug',[540,1240],3.5,{w:2.7,d:2.0,v:1}],['armchair',[700,1110],-130],['floorLamp',[735,1070],0]
+    ],[
+    ['bedPanel',[540,1408],-173.5,{w:3.0}],['bed',[540,1408],-173.5,{w:1.6,l:2.0,acc:'olive'}],['night',[420,1422],-173.5],['night',[660,1394],-173.5],
+    ['wardrobe',[480,1056],3.5,{l:2.4}],['rug',[540,1240],3.5,{w:2.4,d:1.8,v:3}],['desk',[319,1250],82,{w:1.4}],['floorLamp',[740,1090],0]
+    ]],
+    b3:[[
+    ['bedPanel',[873,2235],-90,{w:3.8,wood:1}],['bed',[873,2235],-90,{w:1.8,l:2.1,acc:'navy'}],['night',[873,2103],-90],['night',[873,2367],-90],
+    ['wardrobe',[560,2040],6.5,{l:2.4,mirror:1}],['rug',[700,2235],-90,{w:2.9,d:2.3,v:1}],['armchair',[525,2365],40],['sideTable',[600,2395],0],['plant',[860,2408],0,{t:'fiddle',h:1.5}]
+    ],[
+    ['bedPanel',[560,2034],6.5,{w:2.9,wood:1}],['bed',[560,2034],6.5,{w:1.8,l:2.1,acc:'navy'}],['night',[452,2047],6.5],['night',[672,2022],6.5],
+    ['wardrobe',[873,2235],-90,{l:2.4,mirror:1}],['rug',[580,2230],6.5,{w:2.9,d:2.3,v:2}],['armchair',[525,2365],40],['sideTable',[600,2395],0],['plant',[860,2408],0,{t:'fiddle',h:1.5}]
+    ],[
+    ['bedPanel',[560,2034],6.5,{w:2.9,wood:1}],['bed',[560,2034],6.5,{w:1.8,l:2.1,acc:'terra'}],['night',[452,2047],6.5],['night',[672,2022],6.5],
+    ['wardrobe',[873,2235],-90,{l:2.4,mirror:1}],['rug',[600,2240],6.5,{w:2.6,d:2.0,v:0}],['desk',[447,2238],84,{w:1.3}],['armchair',[760,2380],-30],['plant',[530,2400],0,{t:'olive',h:1.4}]
+    ]]
+  },
+  furniture:[
+    // living
     // hall
     ['console',[788,805],-90,{w:1.1}],['rug',[828,1450],0,{w:.8,d:7.2,v:3}],['art',[873,1240],-90,{w:.8,h:1.1,y:1.5,v:1}],['art',[873,1660],-90,{w:.8,h:1.1,y:1.5,v:2}],['plant',[856,1962],0,{t:'snake',h:1}],
     // kitchen
@@ -277,16 +340,12 @@ const PROJECT={
     // wc
     ['toilet',[340,761],-172],['vanity',[420,662],6.2,{w:.6,small:1}],
     // bedroom 1
-    ['bedPanel',[500,1060],3.5,{w:3.4}],['bed',[500,1060],3.5,{w:1.8,l:2.1,acc:'terra'}],['night',[364,1069],3.5],['night',[636,1052],3.5],
-    ['wardrobe',[560,1394],-173.5,{l:2.4}],['rug',[500,1225],3.5,{w:2.7,d:2.0,v:2}],['armchair',[372,1330],55],['floorLamp',[322,1385],0],
     // bedroom 2
     ['bed',[540,1429],6.8,{w:1.4,l:2.0,acc:'olive'}],['art',[540,1429],6.8,{w:1.2,h:.7,y:1.65,v:3}],['night',[436,1442],6.8],['night',[644,1419],6.8],
     ['desk',[560,1787],-174.2,{w:1.4}],['wardrobe',[758,1660],-90,{l:1.7}],['rug',[540,1590],6.8,{w:2.0,d:1.5,v:1}],
     // bath
     ['vanity',[545,1819],4.8,{w:1.2}],['toilet',[640,1999],-173.4],['shower',[498,1968],6,{w:.95,d:1.0}],
     // master
-    ['bedPanel',[873,2235],-90,{w:3.8,wood:1}],['bed',[873,2235],-90,{w:1.8,l:2.1,acc:'navy'}],['night',[873,2103],-90],['night',[873,2367],-90],
-    ['wardrobe',[560,2040],6.5,{l:2.4,mirror:1}],['rug',[700,2235],-90,{w:2.9,d:2.3,v:1}],['armchair',[525,2365],40],['sideTable',[600,2395],0],['plant',[860,2408],0,{t:'fiddle',h:1.5}],
     // terraces
     ['outChair',[255,148],180],['outChair',[372,148],180],['outTable',[313,146],0],['planter',[188,110],0,{w:.4,d:.4}],['planter',[430,110],0,{w:.4,d:.4}],
     ['outChair',[600,2478],180],['outChair',[720,2478],180],['outTable',[660,2478],0],['planter',[535,2490],0,{w:.4,d:.4}],['planter',[858,2490],0,{w:.4,d:.4}]
@@ -504,7 +563,7 @@ function loadSky(k,cb){if(SKYT[k])return cb(SKYT[k]);const [n,L]=SKYF[k];const i
     const t=new THREE.DataTexture(f,w,h,THREE.RGBAFormat,THREE.HalfFloatType);t.mapping=THREE.EquirectangularReflectionMapping;t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;const tb=new THREE.DataTexture(fb,w,h,THREE.RGBAFormat,THREE.HalfFloatType);tb.mapping=THREE.EquirectangularReflectionMapping;tb.magFilter=tb.minFilter=THREE.LinearFilter;tb.needsUpdate=true;SKYT[k]={bg:tb,hdr:t,env:pmrem.fromEquirectangular(t).texture};cb(SKYT[k])}catch(e){console.warn('sky',e)}};img.src=ASSET+'env/'+n+'.png'}
 function useSky(k){SKY_KEY=k;loadSky(k,s=>{if(SKY_KEY!==k)return;CUR_SKY=s;if(ext.visible){scene.background=s.bg;scene.environment=s.env;skyExt.visible=false}})}
 // models
-const MODELS={};const PLACED=[];
+const MODELS={};const PLACED=[];const LAYG={};function setLayout(i){Object.values(LAYG).forEach(a=>a.forEach((lg,j)=>lg.visible=j===i));if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true}
 const MODEL_FILES=['modern_arm_chair_01','modern_coffee_table_01','side_table_01','pachira_aquatica_01','calathea_orbifolia_01','outdoor_table_chair_set_01'];
 function part(f,names){const src=MODELS[f];if(!src)return null;const g=new THREE.Group();src.children.forEach(c=>{if(!names||names.some(nm=>c.name.endsWith(nm)))g.add(c.clone())});g.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(g);const cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2;g.position.set(-cx,-b.min.y,-cz);const w=new THREE.Group();w.add(g);w.userData.h=b.max.y-b.min.y;w.userData.size=[b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z];return w}
 function swapModels(){
@@ -807,6 +866,7 @@ function buildInterior(){
     const [cx,cz]=W(centroid(r.p));const pl=new THREE.PointLight('#FFD6A8',r.k==='hall'?.35:.5,7,2);pl.position.set(cx,H-.4,cz);g.add(pl);
   });
   P.furniture.forEach(it=>placeFurniture(it,g));
+  Object.entries(P.layouts||{}).forEach(([rk,ls])=>{LAYG[rk]=ls.map((items,li)=>{const lg=new THREE.Group();lg.visible=li===0;items.forEach(it=>placeFurniture(it,lg));g.add(lg);return lg})});
   // stair core as a solid block beside the unit
   Object.values(P.core).forEach(c=>{const m=new THREE.Mesh(new THREE.ExtrudeGeometry(shapeOf(c.map(W)),{depth:.4,bevelEnabled:false}),M.stoneD);m.geometry.rotateX(-Math.PI/2);g.add(m)});
   // lights
@@ -825,7 +885,7 @@ function initPost(){
     composer=new THREE.EffectComposer(renderer,rt);
     renderPass=new THREE.RenderPass(scene,camera);composer.addPass(renderPass);
     if(!MOBILE){ssao=new THREE.SSAOPass(scene,camera,size.x,size.y);ssao.beautyRenderTarget.dispose();ssao.beautyRenderTarget=new THREE.WebGLRenderTarget(size.x,size.y,{type:THREE.HalfFloatType});ssao.kernelRadius=.32;ssao.minDistance=.00004;ssao.maxDistance=.006;ssao.enabled=false;composer.addPass(ssao)}
-    bloom=new THREE.UnrealBloomPass(new THREE.Vector2(size.x,size.y),.42,.55,.92);composer.addPass(bloom);
+    bloom=new THREE.UnrealBloomPass(new THREE.Vector2(size.x,size.y),.42,.55,.92);if(!MOBILE)composer.addPass(bloom);
     aces=new THREE.ShaderPass(THREE.ACESFilmicToneMappingShader);aces.uniforms.exposure.value=1;composer.addPass(aces);
     gamma=new THREE.ShaderPass(THREE.GammaCorrectionShader);composer.addPass(gamma);
     const vig=new THREE.ShaderPass(THREE.VignetteShader);vig.uniforms.offset.value=1.05;vig.uniforms.darkness.value=1.05;composer.addPass(vig);
@@ -888,12 +948,17 @@ function panelApt(){
   P.rooms.filter(r=>r.k!=='hall').forEach(r=>{const b=document.createElement('button');b.className='item two';b.innerHTML=`<span>${r.n}</span><span class="v">${r.d[i]}</span>`;b.onclick=()=>goRoom(r.k);$('rl').appendChild(b)});
   $('walk').onclick=()=>goRoom('liv');$('aq').onclick=()=>goQTO('apt');wirePlan();
 }
+function furnChips(){let h='<div class="fq"><div class="hd">Furniture style</div><div class="sw txt">';OPT.style.items.forEach((it,i)=>h+=`<button data-c="style" data-i="${i}" class="${SEL.style===i?'on':''}">${it[0]}</button>`);h+='</div><div class="hd">Layout</div><div class="sw txt">';OPT.layout.items.forEach((it,i)=>h+=`<button data-c="layout" data-i="${i}" class="${SEL.layout===i?'on':''}">${it[0]}</button>`);return h+'</div></div>'}
+function wireChips(){panel.querySelectorAll('.fq button[data-c]').forEach(b=>b.onclick=()=>{applyOpt(b.dataset.c,+b.dataset.i);panel.querySelectorAll('.fq button[data-c="'+b.dataset.c+'"]').forEach(x=>x.classList.toggle('on',x===b))})}
 function panelWalk(){
   const i=curUnit==='A'?0:1,r=roomSel;
-  panel.innerHTML=`<div class="eyebrow">Apartment ${aptName(floorSel,curUnit)}</div><h2>${r.n}</h2><p class="sub">${r.d[i]!=='—'?r.d[i]+' m':'Connects the reception to the bedrooms'}</p>${planSVG('walk')}<div class="row"><button class="cta ghost" id="pv">← Previous</button><button class="cta" id="nx">Next room →</button></div><p class="note">Left stick or W A S D to walk · right stick or drag to look · + / − to zoom · door markers change rooms.</p>`;
-  const idx=P.rooms.findIndex(x=>x.k===r.k);$('pv').onclick=()=>goRoom(P.rooms[(idx-1+P.rooms.length)%P.rooms.length].k);$('nx').onclick=()=>goRoom(P.rooms[(idx+1)%P.rooms.length].k);wirePlan();
+  panel.innerHTML=`<div class="eyebrow">Apartment ${aptName(floorSel,curUnit)}</div><h2>${r.n}</h2><p class="sub">${r.d[i]!=='—'?r.d[i]+' m':'Connects the reception to the bedrooms'}</p>${planSVG('walk')}<div class="row"><button class="cta ghost" id="pv">← Previous</button><button class="cta" id="nx">Next room →</button></div>${furnChips()}<p class="note">Left stick or W A S D to walk · right stick or drag to look · + / − to zoom · door markers change rooms.</p>`;
+  const idx=P.rooms.findIndex(x=>x.k===r.k);$('pv').onclick=()=>goRoom(P.rooms[(idx-1+P.rooms.length)%P.rooms.length].k);$('nx').onclick=()=>goRoom(P.rooms[(idx+1)%P.rooms.length].k);wirePlan();wireChips();
 }
-function renderBar(){const w=mode==='walk';['joyL','joyR','zoomB'].forEach(i=>document.getElementById(i).hidden=!w);document.body.classList.toggle('walking',w);
+function syncTog(){const t=document.getElementById('pTog');const min=document.body.classList.contains('pmin');t.textContent=min?'☰ Options':'✕ Hide';t.setAttribute('aria-expanded',!min)}
+document.getElementById('pTog').onclick=()=>{document.body.classList.toggle('pmin');if(!document.body.classList.contains('pmin')&&!drawer.hidden)document.getElementById('tFin').click();syncTog()};
+let lastMode='';
+function renderBar(){const w=mode==='walk';if(mode!==lastMode){if(MOBILE)document.body.classList.toggle('pmin',w);lastMode=mode;syncTog()}['joyL','joyR','zoomB'].forEach(i=>document.getElementById(i).hidden=!w);document.body.classList.toggle('walking',w);
   if(mode!=='walk'&&mode!=='dollhouse'){bar.hidden=true;return}
   bar.hidden=false;bar.innerHTML='';
   const d=document.createElement('button');d.textContent='Overview';d.className=mode==='dollhouse'?'on':'';d.onclick=()=>goDollhouse();bar.appendChild(d);
@@ -908,7 +973,7 @@ function setView(v){ // 'ext' | 'doll' | 'walk'
   scene.fog=isExt?new THREE.Fog(EXT_FOG,140,560):null;
   camera.near=isExt?.3:.05;camera.far=isExt?900:80;baseFov=v==='walk'?70:40;applyFov();
   if(ssao)ssao.enabled=!isExt;if(renderPass)renderPass.enabled=isExt||!ssao;
-  if(bloom){bloom.strength=isExt?.5:.3;bloom.threshold=isExt?1.1:1.2}
+  if(bloom){bloom.strength=isExt?.35:.22;bloom.threshold=isExt?1.4:1.35}
   if(aces)aces.uniforms.exposure.value=isExt?EXT_EXPO:(v==='walk'?.78:.62);document.getElementById('tDims').hidden=isExt;document.getElementById('fstyle').hidden=!isExt;if(typeof stopPhoto==='function')stopPhoto();
   sunX.shadow.needsUpdate=true;
 }
@@ -982,6 +1047,7 @@ function setFloorMap(mat,key){if(applyReal(mat,key,1))return;const base=getTex(k
 const OPT={
   facade:{label:'Facade finish',items:[['Travertine cladding','travertine','#D4C6AE'],['White render','render','#F1EFEA'],['Basalt stone','basalt','#4E4E51'],['Sandstone','sandstone','#CDB389'],['Paint · pure white','paint:#F4F2EE:#FFFFFF:#CFC8BE:#D8D2C8','#F4F2EE'],['Paint · sand two-tone','paint:#E6D9C6:#F8F5F0:#8C7861:#8C7861','#E6D9C6'],['Paint · grey & white','paint:#C9C8C4:#FFFFFF:#47484B:#FFFFFF','#B9B8B4'],['Paint · white, terracotta base','paint:#F2EEE8:#FFFFFF:#B0643F:#B0643F','#B0643F']]},
   frames:{label:'Frames & metalwork',items:[['Bronze','#3A2E25'],['Black','#1C1C1E'],['Brass','#B48A52'],['Champagne','#BFB08F']]},
+  layout:{label:'Furniture layout',txt:1,items:[['Layout 1',0],['Layout 2',1],['Layout 3',2]]},
   style:{label:'Interior furniture style',txt:1,items:[['Modern warm','warm'],['Scandinavian','scandi'],['Classic luxe','luxe'],['Minimal grey','minimal']]},
   livingFloor:{label:'Reception & hall floor',items:[['Calacatta marble','calacatta','#ECE8E1'],['Travertine','travFloor','#D7C8AE'],['Grey porcelain','greyPorc','#8F8E8B'],['Light oak','oakLight','#CDAA80'],['Walnut','walnutFloor','#6B4A33']]},
   bedFloor:{label:'Bedroom floor',items:[['Oak parquet','oak','#A8794F'],['Light oak','oakLight','#CDAA80'],['Walnut','walnutFloor','#6B4A33'],['Grey porcelain','greyPorc','#8F8E8B']]},
@@ -994,9 +1060,9 @@ const OPT={
   temp:{label:'Interior light colour',txt:1,items:[['Warm 2700K','#FFC98A'],['Neutral 4000K','#FFE7CC'],['Daylight 5000K','#F2F4FF']]}
 };
 const DESIGNS=[
-  {name:'Travertine & Bronze',sel:{style:0,facade:0,frames:0,livingFloor:0,bedFloor:0,paint:0,joinery:0,fabric:0,accent:0,metal:0}},
-  {name:'White & Oak',sel:{style:1,facade:1,frames:1,livingFloor:3,bedFloor:1,paint:1,joinery:1,fabric:1,accent:2,metal:1}},
-  {name:'Basalt & Brass',sel:{style:2,facade:2,frames:2,livingFloor:2,bedFloor:2,paint:2,joinery:2,fabric:2,accent:1,metal:0}}
+  {name:'Travertine & Bronze',sel:{layout:0,style:0,facade:0,frames:0,livingFloor:0,bedFloor:0,paint:0,joinery:0,fabric:0,accent:0,metal:0}},
+  {name:'White & Oak',sel:{layout:1,style:1,facade:1,frames:1,livingFloor:3,bedFloor:1,paint:1,joinery:1,fabric:1,accent:2,metal:1}},
+  {name:'Basalt & Brass',sel:{layout:2,style:2,facade:2,frames:2,livingFloor:2,bedFloor:2,paint:2,joinery:2,fabric:2,accent:1,metal:0}}
 ];
 const SEL={time:0,temp:0};let BRIGHT=1,CURD=0,EXT_FOG='#C89A80',EXT_EXPO=.8,TEMP='#FFC98A';
 const TIMES={
@@ -1022,6 +1088,7 @@ function applyOpt(cat,i,silent){const it=OPT[cat].items[i];if(!it)return;SEL[cat
     case 'accent':M.navyF.color.set(v);break;
     case 'metal':M.brass.color.set(v);M.brass.metalness=v==='#202022'?.45:1;M.brass.roughness=v==='#202022'?.45:.26;break;
     case 'style':setStyle(v,silent);break;
+    case 'layout':setLayout(v);break;
     case 'time':setTime(v);break;
     case 'temp':setTemp(v);break;
   }

@@ -585,7 +585,7 @@ function swapModels(){
   setClassic(OPT.style.items[SEL.style||0][1]==='luxe');
   intr.traverse(o=>{if(o.isMesh&&o.material&&o.material.map&&o.material.map.anisotropy<4)o.material.map.anisotropy=8})}
 function setClassic(on){CLASSIC.forEach(g=>{(g.userData.par||[]).forEach(c=>c.visible=!on);g.children.forEach(c=>{if(c.userData.classic)c.visible=on})});if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true}
-function loadModels(){const GL=new THREE.GLTFLoader();let n=0;const done=()=>{if(++n===MODEL_FILES.length)swapModels()};const ok=f=>g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});MODELS[f]=g.scene;done()};MODEL_FILES.forEach(f=>GL.load(ASSET+'models/'+f+'.json',ok(f),undefined,()=>GL.load('https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/'+f+'/'+f+'_1k.gltf',ok(f),undefined,e=>{console.warn('model',f,e);done()})))}
+function loadModels(){const LM=new THREE.LoadingManager();LM.setURLModifier(u=>u.replace(/\/Models\/gltf\/1k\/([^/]+)\/textures\//,'/Models/jpg/1k/$1/'));const GL=new THREE.GLTFLoader(LM);let n=0;const done=()=>{if(++n===MODEL_FILES.length)swapModels()};const ok=f=>g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});MODELS[f]=g.scene;done()};MODEL_FILES.forEach(f=>GL.load(ASSET+'models/'+f+'.json',ok(f),undefined,()=>GL.load('https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/'+f+'/'+f+'_1k.gltf',ok(f),undefined,e=>{console.warn('model',f,e);done()})))}
 
 /* ---------------- wall builder ---------------- */
 function openingsOn(p,q,list,tol){const dx=q[0]-p[0],dz=q[1]-p[1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,out=[];

@@ -669,9 +669,12 @@ function palm(x,z,h,parent,seed){const g=new THREE.Group();g.position.set(x,0,z)
   [[-15,-10.8],[15,-10.8]].forEach(([x,z])=>{mk(CYG(.06,.09,6,12),M.bronze,x,3,z,ext);mk(BXG(.18,.08,1.2),M.bronze,x,6,z+.5,ext);mk(BXG(.14,.02,.9),M.lampX,x,5.95,z+.55,ext,false);const pl=new THREE.PointLight('#FFC98F',2,16,2);pl.position.set(x,5.6,z+.6);ext.add(pl)});
   // neighbours
   const nb=STD({map:T.neighbor,color:'#B9B2A6',emissive:'#FFFFFF',emissiveMap:T.neighborE,emissiveIntensity:.45,roughness:.8});M.nb=nb;
-  [[-15.5,11,15,18.2,22],[15.5,11,15,15.4,22],[-30.6,11,15,16,22],[30.6,11,15,19.4,22],[-34,-64,18,10,12],[0,-66,16,14,12],[34,-64,18,12,12],[-30,44,18,18,14],[30,46,18,12,14]].forEach(([x,z,w,h,d])=>{const g=new THREE.BoxGeometry(w,h,d);scaleUV(g,w/3,h/3.2);mk(g,nb,x,h/2,z,ext);mk(BXG(w+.4,.3,d+.4),M.band,x,h+.15,z,ext)});
+  [[-19.5,11,15,18.2,22],[19.5,11,15,15.4,22],[-38.5,11,15,16,22],[38.5,11,15,19.4,22],[-34,-64,18,10,12],[0,-66,16,14,12],[34,-64,18,12,12],[-30,44,18,18,14],[30,46,18,12,14]].forEach(([x,z,w,h,d])=>{const g=new THREE.BoxGeometry(w,h,d);scaleUV(g,w/3,h/3.2);mk(g,nb,x,h/2,z,ext);mk(BXG(w+.4,.3,d+.4),M.band,x,h+.15,z,ext)});
   for(let i=0;i<14;i++){const a=i/14*Math.PI*2,r=70+(i%3)*20;bush(3+(i%4),ext,Math.cos(a)*r,2,Math.sin(a)*r+20)}
 
+  // plot boundary walls with arched panels (side lot lines + front fence)
+  {const bw=STD({color:'#D9C7A6',roughness:.9}),cap=STD({color:'#EFE6D6',roughness:.8});[-1,1].forEach(sx=>{const x=sx*10.3;mk(BXG(.25,2.2,25.5),bw,x,1.1,11.25,ext);mk(BXG(.35,.08,25.6),cap,x,2.24,11.25,ext);for(let z=0;z<24;z+=2.6){mk(BXG(.27,1.5,1.9),STD({color:'#CDB894',roughness:.95}),x,.95,z+.6,ext);mk(BXG(.32,2.4,.35),cap,x,1.2,z-.7,ext)}
+    mk(BXG(3.8,1.1,.25),bw,sx*8.3,.55,-1.4,ext);mk(BXG(3.9,.08,.35),cap,sx*8.3,1.14,-1.4,ext);[6.5,10.2].forEach(px=>mk(BXG(.4,1.5,.4),cap,sx*px,.75,-1.4,ext))})}
   ext.userData.siteN=ext.children.length;
   // plinth
   const plinthPts=P.band.map(W);

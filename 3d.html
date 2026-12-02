@@ -251,7 +251,7 @@ body.walking .panel{max-height:calc(100% - 360px)}
   <button id="tPhoto" hidden title="Path-traced still image (beta)">Photo render</button>
 </div>
 <aside class="ui drawer" id="drawer" hidden></aside>
-<div class="pr" id="pr" hidden role="dialog" aria-label="Photoreal render"><img id="prImg" alt=""><div class="pr-bar"><div class="pr-cap" id="prCap"></div><div style="display:flex;gap:8px"><button id="prAll">All renders</button><button class="gold" id="prX">Back to 3D</button></div></div></div>
+<div class="pr" id="pr" hidden role="dialog" aria-label="Photoreal render"><img id="prImg" alt=""><div class="pr-bar"><div class="pr-cap" id="prCap"></div><div style="display:flex;gap:8px"><button id="prAll">All renders</button><button class="gold" id="prX">Walk in 3D</button></div></div></div>
 <div class="gal" id="gal" hidden role="dialog" aria-label="Rendered views"><div class="gal-in"><div class="gal-hd"><div><div class="eyebrow">Residence 151</div><h2>Rendered views</h2><p>Photoreal concept renders of the proposed design. Final materials and details follow the approved drawings.</p></div><button class="gal-x" id="galX" aria-label="Close gallery">✕</button></div><div class="gal-grid" id="galGrid"></div></div>
 <div class="gal-lb" id="galLb" hidden><img id="galImg" alt=""><div class="gal-cap" id="galCap"></div><button class="gal-nav p" id="galP" aria-label="Previous">‹</button><button class="gal-nav n" id="galN" aria-label="Next">›</button><button class="gal-x lb" id="galLbX" aria-label="Close">✕</button></div></div>
 <aside class="ui panel" id="panel"></aside>
@@ -1103,7 +1103,7 @@ function goDollhouse(instant){
   fromWalk?fadeSwap(run):run();
 }
 function walkTo(pos,dir,dur,done){controls.minDistance=0;controls.maxDistance=Infinity;controls.enableZoom=false;fly(pos,pos.clone().add(dir.clone().multiplyScalar(.5)),dur,()=>{controls.rotateSpeed=-.3;controls.minDistance=.5;controls.maxDistance=.5;controls.minPolarAngle=.55;controls.maxPolarAngle=Math.PI-.55;done&&done()})}
-function goRoom(k,keepCam){PRK=k;
+function goRoom(k,keepCam){PRK=k;if(window.__prAuto)__prAuto(k);
   const r=roomsA.find(x=>x.k===k);const wasWalk=mode==='walk';
   const run=()=>{roomSel=r;mode='walk';setView('walk');setCeilings(!r.terrace);clearHots();
     if(!keepCam){const e=L2W(r.eye,1.58),l=L2W(r.look,1.42);const dir=l.clone().sub(e).normalize();
@@ -1454,7 +1454,7 @@ const RENDERS=[['P_exterior.jpg','Design 1 · golden hour'],['P_reception.jpg','
 var PRK=window.PRK||'hero';const PRM={hero:0,liv:1,kit:2,b1:3,b2:8,b3:8,bath:9,ent:7};
 (function(){const pr=document.getElementById('pr'),im=document.getElementById('prImg'),cap=document.getElementById('prCap');
   const open=()=>{let k=PRM[PRK];if(PRK==='hero'){const d=[...document.querySelectorAll('#designs button')].findIndex(b=>b.classList.contains('on'));const paint=(document.querySelector('#fstyle button[data-s="1"]')||{}).classList?.contains('on');k=paint?6:d===1?4:d===2?5:0}if(PRK&&PRK.startsWith('bath'))k=9;if(k===undefined){document.getElementById('tGal').click();return}const r=RENDERS[k];im.src='renders/'+r[0];im.alt=r[1];cap.innerHTML='<b>'+r[1]+'</b>Photoreal render of this exact view';pr.hidden=false};
-  document.getElementById('tPR').onclick=open;document.getElementById('prX').onclick=()=>{pr.hidden=true};document.getElementById('prAll').onclick=()=>{pr.hidden=true;document.getElementById('tGal').click()};
+  document.getElementById('tPR').onclick=open;window.__prAuto=k=>{clearTimeout(window.__prT);if(PRM[k]===undefined&&!(k||'').startsWith('bath'))return;window.__prT=setTimeout(()=>{if(PRK===k)open()},1700)};document.getElementById('prX').onclick=()=>{pr.hidden=true};document.getElementById('prAll').onclick=()=>{pr.hidden=true;document.getElementById('tGal').click()};
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!pr.hidden)pr.hidden=true})})();
 (function(){const gal=document.getElementById('gal'),grid=document.getElementById('galGrid'),lb=document.getElementById('galLb'),im=document.getElementById('galImg'),cap=document.getElementById('galCap');let cur=0;
   RENDERS.forEach(([f,t],i)=>{const fg=document.createElement('figure');fg.innerHTML=`<img loading="lazy" src="renders/${f}" alt="${t}"><figcaption>${t}</figcaption>`;fg.onclick=()=>show(i);grid.appendChild(fg)});

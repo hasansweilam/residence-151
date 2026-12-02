@@ -1081,7 +1081,7 @@ function goBuilding(){PRK='hero';
   const run=()=>{exitBuild();panel.classList.remove('wide');mode='building';floorSel=null;setView('ext');hlApt.forEach(h=>{h.A.visible=h.B.visible=false});hero.classList.remove('hide');orbit(10,95);{const [hp,ht]=heroCam();fly(hp,ht,swap?.01:1.6)};panelBuilding();renderCrumbs();renderBar();clearHots();setHint(null)};
   swap?fadeSwap(run):run();
 }
-function goEntrance(){if(mode!=='building'&&mode!=='intro'){goBuilding();setTimeout(goEntrance,1700);return}hero.classList.add('hide');if(MOBILE){document.body.classList.add('pmin');syncTog()}orbit(3,95);fly(PORTRAIT()?V(-1.4,2.0,-8.6):V(-2.4,1.9,-7.6),V(0,1.55,0),1.6)}
+function goEntrance(){PRK='ent';if(mode!=='building'&&mode!=='intro'){goBuilding();setTimeout(goEntrance,1700);return}hero.classList.add('hide');if(MOBILE){document.body.classList.add('pmin');syncTog()}orbit(3,95);fly(PORTRAIT()?V(-1.4,2.0,-8.6):V(-2.4,1.9,-7.6),V(0,1.55,0),1.6)}
 function goFloor(f){
   const swap=mode==='dollhouse'||mode==='walk';
   const run=()=>{exitBuild();panel.classList.remove('wide');mode='floor';floorSel=f;setView('ext');hoverFloor(null);hero.classList.add('hide');orbit(10,70);
@@ -1450,10 +1450,10 @@ function loop(now){
 document.getElementById('tDoors').onclick=()=>setDoors(!DOORS_OPEN);
 function setDoors(o){DOORS_OPEN=o;const b=document.getElementById('tDoors');b.textContent=o?'Doors: open':'Doors: closed';b.setAttribute('aria-pressed',o);b.classList.toggle('on',!o);setHint(o?'Doors opened':'Doors closed · walk through a door to open it')}
 const _dw=new THREE.Vector3();function doorAnim(dt){let moved=false;DOORLEAVES.forEach(d=>{if(!DOORS_OPEN&&mode==='walk'&&intr.visible){d.getWorldPosition(_dw);_dw.y=camera.position.y;const dd=_dw.distanceTo(camera.position);if(dd<1.5)d.userData.force=1;else if(dd>2.6)d.userData.force=0}else d.userData.force=0;const want=DOORS_OPEN||d.userData.force?1:0;if(d.userData.t!==want){const st=dt*1.6;d.userData.t=want>d.userData.t?Math.min(want,d.userData.t+st):Math.max(want,d.userData.t-st);const e=d.userData.t*d.userData.t*(3-2*d.userData.t);d.rotation.y=d.userData.r0+(d.userData.r1-d.userData.r0)*e;moved=true}});if(moved)sunX.shadow.needsUpdate=true}
-const RENDERS=[['P_exterior.jpg','Exterior · golden hour'],['P_reception.jpg','Reception & dining'],['P_kitchen.jpg','Kitchen & coffee corner'],['P_bedroom.jpg','Master bedroom']];
-var PRK=window.PRK||'hero';const PRM={hero:0,liv:1,kit:2,b1:3,b2:3,b3:3};
+const RENDERS=[['P_exterior.jpg','Design 1 · golden hour'],['P_reception.jpg','Reception & dining'],['P_kitchen.jpg','Kitchen & coffee corner'],['P_bedroom.jpg','Master bedroom'],['P_exterior_d2.jpg','Design 2 · limestone & timber'],['P_exterior_d3.jpg','Design 3 · dark brick & gold'],['P_exterior_paint.jpg','Simple paint facade'],['P_entrance.jpg','Main entrance · dusk'],['P_bedroom2.jpg','Second bedroom'],['P_bathroom.jpg','Bathroom'],['P_exterior_dusk.jpg','Blue hour']];
+var PRK=window.PRK||'hero';const PRM={hero:0,liv:1,kit:2,b1:3,b2:8,b3:8,bath:9,ent:7};
 (function(){const pr=document.getElementById('pr'),im=document.getElementById('prImg'),cap=document.getElementById('prCap');
-  const open=()=>{const k=PRM[PRK];if(k===undefined){document.getElementById('tGal').click();return}const r=RENDERS[k];im.src='renders/'+r[0];im.alt=r[1];cap.innerHTML='<b>'+r[1]+'</b>Photoreal render of this exact view';pr.hidden=false};
+  const open=()=>{let k=PRM[PRK];if(PRK==='hero'){const d=[...document.querySelectorAll('#designs button')].findIndex(b=>b.classList.contains('on'));const paint=(document.querySelector('#fstyle button[data-s="1"]')||{}).classList?.contains('on');k=paint?6:d===1?4:d===2?5:0}if(PRK&&PRK.startsWith('bath'))k=9;if(k===undefined){document.getElementById('tGal').click();return}const r=RENDERS[k];im.src='renders/'+r[0];im.alt=r[1];cap.innerHTML='<b>'+r[1]+'</b>Photoreal render of this exact view';pr.hidden=false};
   document.getElementById('tPR').onclick=open;document.getElementById('prX').onclick=()=>{pr.hidden=true};document.getElementById('prAll').onclick=()=>{pr.hidden=true;document.getElementById('tGal').click()};
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!pr.hidden)pr.hidden=true})})();
 (function(){const gal=document.getElementById('gal'),grid=document.getElementById('galGrid'),lb=document.getElementById('galLb'),im=document.getElementById('galImg'),cap=document.getElementById('galCap');let cur=0;

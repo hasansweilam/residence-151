@@ -84,6 +84,17 @@ a{color:inherit}
   .cap{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 48px)}
 }
 @media (prefers-reduced-motion:reduce){.stage img{transform:none!important}.cap .t{transition:none}}
+.opts{padding-block:clamp(64px,10vw,120px) 0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.opts .wrap{max-width:1200px;margin:0 auto}
+.opts h2{font-family:var(--display);font-weight:400;font-size:clamp(32px,5vw,56px);line-height:1.05;margin:10px 0 14px}
+.opts h2 em{color:var(--sand)}
+.opts>.wrap>p{color:var(--mute);max-width:60ch;margin:0 0 28px}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.ogrid figure{margin:0;position:relative;overflow:hidden;background:#111}
+.ogrid img{display:block;width:100%;aspect-ratio:1478/800;object-fit:cover;transition:transform .8s ease}
+.ogrid figure:hover img{transform:scale(1.03)}
+.ogrid figcaption{position:absolute;left:0;right:0;bottom:0;padding:28px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#F3EDE3;font-size:13px}
+.ogrid figcaption b{display:block;font-family:var(--display);font-weight:500;font-size:20px}
 </style>
 <style>*,*::before,*::after{box-sizing:border-box}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
@@ -103,9 +114,13 @@ a{color:inherit}
     <figure><img src="story/st2_frame.jpg" alt="Reinforced concrete frame rising to five levels"></figure>
     <figure><img src="story/st3_brick.jpg" alt="Red clay brick infill between the concrete frame"></figure>
     <figure><img src="story/st4_finishing.jpg" alt="Finished travertine facade with glass balconies"></figure>
+    <figure><img src="renders/P_entrance.jpg" alt="Main entrance at dusk"></figure>
     <figure><img src="renders/P_reception.jpg" alt="Reception and dining room"></figure>
-    <figure><img src="renders/P_kitchen.jpg" alt="Kitchen coffee corner"></figure>
-    <figure><img src="renders/P_bedroom.jpg" alt="Bedroom"></figure>
+    <figure><img style="object-position:72% 50%" src="renders/P_kitchen.jpg" alt="Kitchen coffee corner"></figure>
+    <figure><img src="renders/P_bedroom.jpg" alt="Master bedroom"></figure>
+    <figure><img src="renders/P_bedroom2.jpg" alt="Second bedroom"></figure>
+    <figure><img src="renders/P_bathroom.jpg" alt="Bathroom"></figure>
+    <figure><img src="renders/P_exterior_dusk.jpg" alt="Residence 151 at blue hour"></figure>
     <div class="cap" id="cap" aria-live="polite">
       <div class="t">
         <div class="eyebrow" id="eb">Plot 151 · Ground + 4 floors</div>
@@ -118,6 +133,20 @@ a{color:inherit}
   </div>
   <div class="steps" id="steps"></div>
 </div>
+
+<section class="opts" id="facades">
+  <div class="wrap">
+    <div class="eyebrow">Facade options</div>
+    <h2>One building, <em>four faces.</em></h2>
+    <p>The same plan and openings, dressed four ways, including a clean painted finish with no cladding.</p>
+    <div class="ogrid">
+      <figure><img loading="lazy" src="renders/P_exterior.jpg" alt="Design 1, travertine and bronze"><figcaption><b>Design 1</b>Travertine · bronze frames · white fins</figcaption></figure>
+      <figure><img loading="lazy" src="renders/P_exterior_d2.jpg" alt="Design 2, limestone and timber"><figcaption><b>Design 2</b>Limestone · charcoal frames · timber slats</figcaption></figure>
+      <figure><img loading="lazy" src="renders/P_exterior_d3.jpg" alt="Design 3, dark brick and champagne gold"><figcaption><b>Design 3</b>Dark brick · champagne gold frames</figcaption></figure>
+      <figure><img loading="lazy" src="renders/P_exterior_paint.jpg" alt="Painted plaster facade"><figcaption><b>Simple paint</b>Sand plaster · white bands · no cladding</figcaption></figure>
+    </div>
+  </div>
+</section>
 
 <section class="outro" id="homes">
   <div class="wrap">
@@ -148,9 +177,13 @@ const CH=[
   {e:'Stage 02 · Structure',h:'The frame',i:'rises',t:'Columns, beams and flat slabs for the ground floor and four upper floors, with the cantilevered balconies and the central stair core.',r:'Structure'},
   {e:'Stage 03 · Masonry',h:'Brick',i:'by brick',t:'Red clay brick infill between the concrete frame, with the openings for the full-height glass doors left ready.',r:'Masonry'},
   {e:'Stage 04 · Finishes',h:'The final',i:'touches',t:'Travertine cladding, bronze aluminium frames, frameless glass balconies and the white fin bay over the entrance.',r:'Finishes'},
+  {e:'Arrival · Entrance',h:'A warm',i:'welcome',t:'Bronze-framed double doors, a travertine lobby, granite steps and soft wall sconces under the white canopy.',r:'Entrance'},
   {e:'Inside · Reception & dining',h:'Living',i:'in light',t:'About 6.0 × 4.7 m of reception and dining, opening onto the front terrace through floor-to-ceiling glass.',r:'Reception'},
   {e:'Inside · Kitchen',h:'Morning',i:'coffee',t:'A coffee corner beside the kitchen: navy joinery, marble top, oak slats and warm light under the shelves.',r:'Kitchen'},
-  {e:'Inside · Bedrooms',h:'Welcome',i:'home',t:'Three bedrooms per apartment, the master with its own terrace at the rear of the building.',r:'Bedrooms'}
+  {e:'Inside · Master bedroom',h:'Welcome',i:'home',t:'The master bedroom: padded headboard wall, cove lighting and herringbone oak underfoot.',r:'Bedroom'},
+  {e:'Inside · Second bedroom',h:'Room',i:'to grow',t:'Two more bedrooms in every apartment, each with a wide window, oak parquet and space for a desk.',r:'Bedroom 2'},
+  {e:'Inside · Bathroom',h:'Quiet',i:'luxury',t:'Walk-in glass shower with a brass rain head, floating oak vanity and a backlit round mirror.',r:'Bath'},
+  {e:'Evening · Blue hour',h:'Lights',i:'on',t:'After sunset the interiors glow behind the glass, between its neighbours on a quiet street.',r:'Evening'}
 ];
 const stage=document.getElementById('stage'),figs=[...stage.querySelectorAll('figure')],steps=document.getElementById('steps'),
   cap=document.getElementById('cap'),eb=document.getElementById('eb'),hd=document.getElementById('hd'),tx=document.getElementById('tx'),

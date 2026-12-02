@@ -241,9 +241,6 @@ body.walking .panel{max-height:calc(100% - 360px)}
 
 <div class="ui tools" id="tools">
   <div class="seg" id="designs" role="group" aria-label="Design option"></div>
-  <button id="tPR" style="color:#1a1208;background:#C9A46A;border-color:#C9A46A;font-weight:600">&#10022; Photoreal</button>
-  <button id="tGal">Gallery</button>
-  <button id="tFilm" onclick="location.href='story.html'" style="color:var(--paper);border-color:#C9A46A">Photoreal film</button>
   <button id="tFin" aria-expanded="false">Finishes &amp; lighting</button>
   <div class="seg" id="fstyle" role="group" aria-label="Facade style"><button data-s="0" class="on">Facade: detailed</button><button data-s="1">Simple paint</button></div>
   <button id="tDims" aria-pressed="false">Dimensions</button>
@@ -1454,12 +1451,12 @@ const RENDERS=[['P_exterior.jpg','Design 1 · golden hour'],['P_reception.jpg','
 var PRK=window.PRK||'hero';const PRM={hero:0,liv:1,kit:2,b1:3,b2:8,b3:8,bath:9,ent:7};
 (function(){const pr=document.getElementById('pr'),im=document.getElementById('prImg'),cap=document.getElementById('prCap');
   const open=()=>{let k=PRM[PRK];if(PRK==='hero'){const d=[...document.querySelectorAll('#designs button')].findIndex(b=>b.classList.contains('on'));const paint=(document.querySelector('#fstyle button[data-s="1"]')||{}).classList?.contains('on');k=paint?6:d===1?4:d===2?5:0}if(PRK&&PRK.startsWith('bath'))k=9;if(k===undefined){document.getElementById('tGal').click();return}const r=RENDERS[k];im.src='renders/'+r[0];im.alt=r[1];cap.innerHTML='<b>'+r[1]+'</b>Photoreal render of this exact view';pr.hidden=false};
-  document.getElementById('tPR').onclick=open;window.__prAuto=k=>{clearTimeout(window.__prT);if(PRM[k]===undefined&&!(k||'').startsWith('bath'))return;window.__prT=setTimeout(()=>{if(PRK===k)open()},1700)};document.getElementById('prX').onclick=()=>{pr.hidden=true};document.getElementById('prAll').onclick=()=>{pr.hidden=true;document.getElementById('tGal').click()};
+  window.__prAuto=k=>{return;clearTimeout(window.__prT);if(PRM[k]===undefined&&!(k||'').startsWith('bath'))return;window.__prT=setTimeout(()=>{if(PRK===k)open()},1700)};document.getElementById('prX').onclick=()=>{pr.hidden=true};document.getElementById('prAll').onclick=()=>{pr.hidden=true;document.getElementById('tGal').click()};
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!pr.hidden)pr.hidden=true})})();
 (function(){const gal=document.getElementById('gal'),grid=document.getElementById('galGrid'),lb=document.getElementById('galLb'),im=document.getElementById('galImg'),cap=document.getElementById('galCap');let cur=0;
   RENDERS.forEach(([f,t],i)=>{const fg=document.createElement('figure');fg.innerHTML=`<img loading="lazy" src="renders/${f}" alt="${t}"><figcaption>${t}</figcaption>`;fg.onclick=()=>show(i);grid.appendChild(fg)});
   const show=i=>{cur=(i+RENDERS.length)%RENDERS.length;im.src='renders/'+RENDERS[cur][0];im.alt=cap.textContent=RENDERS[cur][1];lb.hidden=false};
-  document.getElementById('tGal').onclick=()=>{gal.hidden=false};document.getElementById('galX').onclick=()=>{gal.hidden=true};
+  document.getElementById('galX').onclick=()=>{gal.hidden=true};
   document.getElementById('galLbX').onclick=()=>{lb.hidden=true};document.getElementById('galP').onclick=()=>show(cur-1);document.getElementById('galN').onclick=()=>show(cur+1);
   let sx=null;lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)show(cur+(dx<0?1:-1));sx=null});
   addEventListener('keydown',e=>{if(gal.hidden)return;if(e.key==='Escape'){if(!lb.hidden)lb.hidden=true;else gal.hidden=true}if(!lb.hidden&&e.key==='ArrowRight')show(cur+1);if(!lb.hidden&&e.key==='ArrowLeft')show(cur-1)})})();

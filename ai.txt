@@ -1,0 +1,3 @@
+# Sweilam Engineering: no AI training or scraping permitted
+User-Agent: *
+Disallow: /

@@ -10,3 +10,7 @@ Finishes, furniture and the structural grid are illustrative. Quantities are pre
 
 Textures, sky HDRIs and some furniture/plant models are from Poly Haven (CC0).
 Photo render uses three-gpu-pathtracer 0.0.16 and three-mesh-bvh 0.5.24 (MIT), bundled in lib/.
+
+
+---
+© 2026 Sweilam Engineering. All rights reserved. Proprietary: no copying, derivative works or AI/ML training or scraping without written permission. See [LICENSE](LICENSE).

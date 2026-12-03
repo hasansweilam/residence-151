@@ -230,6 +230,34 @@ body.walking .panel{max-height:calc(100% - 360px)}
 .mep-legend b{font-size:13px}.mep-legend span{display:flex;align-items:center;gap:8px}.mep-legend i{width:12px;height:12px;flex:none;border-radius:2px}
 .mep-legend a{margin-top:4px;text-align:center;background:#C9A46A;color:#1a1208;text-decoration:none;padding:8px 10px;font-weight:600}
 .mep-legend[hidden],.mep-tip[hidden]{display:none!important}
+.mep-stage{display:flex;gap:0;margin-top:4px;border:1px solid rgba(255,255,255,.18)}
+.mep-stage button{flex:1;background:transparent;color:#C8CFDA;border:0;border-right:1px solid rgba(255,255,255,.12);padding:6px 4px;font:600 11px/1.2 inherit;cursor:pointer}
+.mep-stage button:last-child{border-right:0}.mep-stage button.on{background:#C9A46A;color:#14181F}
+.mep-legend .db-open{color:#C9A46A;text-decoration:underline;margin:0;padding:0;background:none;display:inline;font-weight:600}
+.db-modal{position:fixed;inset:0;z-index:60;background:rgba(6,10,18,.62);display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)}
+.db-modal[hidden]{display:none!important}
+.db-card{background:#111823;color:#E9EDF3;border:1px solid rgba(201,164,106,.5);max-width:760px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:18px 18px 14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.db-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}
+.db-head b{display:block;font-size:16px;color:#fff}.db-head span{display:block;font-size:12px;color:#AEB6C2;margin-top:3px}
+.db-x{background:none;border:1px solid rgba(255,255,255,.25);color:#fff;width:32px;height:32px;cursor:pointer;flex:none}
+.db-box{background:linear-gradient(#F1EFEA,#E4E1DA);border:10px solid #D9D5CC;border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:12px;overflow-x:auto}
+.db-rail{display:flex;gap:0;width:max-content;background:repeating-linear-gradient(90deg,#8E949B 0 2px,#A8AEB5 2px 4px);padding:6px 4px;min-width:min-content}
+.dbm{--w:1;width:calc(var(--w)*44px);height:84px;flex:none;background:#FBFBF8;border:1px solid #C9C6BE;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5px 2px;color:#1B2230;position:relative}
+.dbm i{display:block;width:14px;height:22px;background:#2B3340;border-radius:2px;margin-top:2px}
+.dbm b{font:700 13px/1 Inter,Arial,sans-serif}.dbm em{font:600 10px/1 Inter,Arial,sans-serif;font-style:normal;color:#4A5465}
+.dbm.main{background:#FFF3DB}.dbm.main i{background:#C0392B;width:30px}
+.dbm.rcd{background:#E7F0FF}.dbm.rcd i{background:#2D6BD8;width:30px}
+.dbm.r1{box-shadow:inset 0 -4px 0 #2D6BD8}.dbm.r2{box-shadow:inset 0 -4px 0 #18A39A}
+.dbm.spare{background:#E9E6DF}.dbm.spare i{background:#C9C5BC}.dbm.spare em{color:#8A8F98}
+.db-key{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:11px;color:#C8CFDA;margin:10px 0}
+.db-key .k{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:5px;border:1px solid #666}
+.k.main{background:#FFF3DB}.k.rcd{background:#E7F0FF}.k.r1{background:#2D6BD8}.k.r2{background:#18A39A}.k.mcb{background:#FBFBF8}.k.spare{background:#E9E6DF}
+.db-tab{width:100%;border-collapse:collapse;font-size:12px}
+.db-tab th{text-align:left;color:#C9A46A;font-weight:600;border-bottom:1px solid rgba(255,255,255,.18);padding:6px}
+.db-tab td{border-bottom:1px solid rgba(255,255,255,.07);padding:6px;vertical-align:top}
+.db-note{font-size:11px;color:#8F98A6;margin:10px 0 0}
+@media (max-width:640px){.dbm{width:calc(var(--w)*36px);height:74px}.db-card{padding:14px}}
+
 .mep-legend.min>*:not(b){display:none!important}.mep-legend .mep-tg{display:inline-block;transition:transform .2s;color:#C9A46A}.mep-legend.min .mep-tg{transform:rotate(-90deg)}
 .mep-legend .mep-sum{color:#fff;font-weight:600;border-top:1px solid rgba(255,255,255,.14);padding-top:6px}
 .mep-legend .mep-hint{color:#C9A46A;font-size:11px}
@@ -2888,7 +2916,7 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
    "h": 1.6,
    "mods": 0,
    "c": null,
-   "label": "Apartment DB 24-way flush (hallway)",
+   "label": "Apartment DB 36-way flush, 3 rows (hallway)",
    "nx": -1.0,
    "ny": 0.0,
    "ang": 1.5708,
@@ -2896,7 +2924,7 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
    "blanks": 0,
    "cap": 0,
    "tag": "E51",
-   "txt": "Apartment DB 24-way flush (hallway)"
+   "txt": "Apartment DB 36-way flush, 3 rows (hallway)"
   },
   {
    "room": "hall",
@@ -4966,6 +4994,253 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
   "ceiling_boxes": 25,
   "junction_boxes": 12,
   "lv_m": 48.1,
+  "db": {
+   "ways": 36,
+   "rows": [
+    [
+     {
+      "t": "main",
+      "w": 2,
+      "a": 63,
+      "label": "Main switch 2P",
+      "sub": "Feeder 16 mm\u00b2 from the meter"
+     },
+     {
+      "t": "rcd",
+      "w": 2,
+      "a": 40,
+      "label": "RCD 1 \u2013 wet areas & heaters",
+      "sub": "2P 40 A \u00b7 30 mA"
+     },
+     {
+      "t": "mcb",
+      "w": 1,
+      "a": 16,
+      "id": "P5",
+      "label": "Sockets \u2013 bathroom & guest WC",
+      "wire": 2.5,
+      "rcd": 1
+     },
+     {
+      "t": "mcb",
+      "w": 1,
+      "a": 20,
+      "id": "H1",
+      "label": "Water heater \u2013 bathroom 50 L",
+      "wire": 4,
+      "rcd": 1
+     },
+     {
+      "t": "mcb",
+      "w": 1,
+      "a": 20,
+      "id": "H2",
+      "label": "Water heater \u2013 kitchen 30 L",
+      "wire": 4,
+      "rcd": 1
+     },
+     {
+      "t": "spare",
+      "w": 1
+     },
+     {
+      "t": "spare",
+      "w": 1
+     },
+     {
+      "t": "spare",
+      "w": 1
+     },
+     {
+      "t": "spare",
+      "w": 1
+     },
+     {
+      "t": "spare",
+      "w": 1
+     }
+    ],
+    [
+     {
+      "t": "rcd",
+      "w": 2,
+      "a": 40,
+      "label": "RCD 2 \u2013 kitchen & terraces",
+      "sub": "2P 40 A \u00b7 30 mA"
+     },
+     {
+      "t": "mcb",
+      "w": 1,
+      "a": 16,
+      "id": "P1",
+      "label": "Sockets \u2013 reception & front terrace",
+      "wire": 2.5,
+      "rcd": 2
+     },
+     {
+      "t": "mcb",
+      "w": 1,
+      "a": 16,
+      "id": "P3",
+      "label": "Sockets \u2013 master bedroom, hallway, rear terrace",
+      "wire": 2.5,
+      "rcd": 2
+     },
+     {
+      "t": "mcb",
+      "w": 1,
+      "a": 16,
+      "id": "P4",
+      "label": "Sockets \u2013 kitchen worktop & hood",
+      "wire": 2.5,
+      "rcd": 2
+     },
+     {
+      "t": "mcb",
+      "w": 1,
+      "a": 16,
+      "id": "K1",
+      "label": "Fridge (dedicated)",
+      "wire": 2.5,
+      "rcd": 2
+     },
+     {
+      "t": "mcb",
+      "w": 1,
+      "a": 16,
+      "id": "K2",
+      "label": "Washing machine (dedicated)",
+      "wire": 2.5,
+      "rcd": 2
+     },
+     {
+      "t": "mcb",
+      "w": 1,
+      "a": 16,
+      "id": "K3",
+      "label": "Dishwasher (dedicated)",
+      "wire": 2.5,
+      "rcd": 2
+     },
+     {
+      "t": "spare",
+      "w": 1
+     },
+     {
+      "t": "spare",
+      "w": 1
+     },
+     {
+      "t": "spare",
+      "w": 1
+     },
+     {
+      "t": "spare",
+      "w": 1
+     }
+    ],
+    [
+     {
+      "t": "mcb",
+      "w": 1,
+      "a": 10,
+      "id": "L1",
+      "label": "Lighting \u2013 reception, hallway, front terrace",
+      "wire": 1.5,
+      "rcd": 0
+     },
+     {
+      "t": "mcb",
+      "w": 1,
+      "a": 10,
+      "id": "L2",
+      "label": "Lighting \u2013 bedrooms 1, 2, master, rear terrace",
+      "wire": 1.5,
+      "rcd": 0
+     },
+     {
+      "t": "mcb",
+      "w": 1,
+      "a": 10,
+      "id": "L3",
+      "label": "Lighting \u2013 kitchen, guest WC, bathroom",
+      "wire": 1.5,
+      "rcd": 0
+     },
+     {
+      "t": "mcb",
+      "w": 1,
+      "a": 16,
+      "id": "P2",
+      "label": "Sockets \u2013 bedroom 1 & bedroom 2",
+      "wire": 2.5,
+      "rcd": 0
+     },
+     {
+      "t": "mcb",
+      "w": 1,
+      "a": 20,
+      "id": "K4",
+      "label": "Built-in oven / microwave (dedicated)",
+      "wire": 4,
+      "rcd": 0
+     },
+     {
+      "t": "mcb",
+      "w": 1,
+      "a": 25,
+      "id": "A1",
+      "label": "Split AC \u2013 reception 2.25 HP",
+      "wire": 4,
+      "rcd": 0
+     },
+     {
+      "t": "mcb",
+      "w": 1,
+      "a": 20,
+      "id": "A2",
+      "label": "Split AC \u2013 bedroom 1 1.5 HP",
+      "wire": 4,
+      "rcd": 0
+     },
+     {
+      "t": "mcb",
+      "w": 1,
+      "a": 20,
+      "id": "A3",
+      "label": "Split AC \u2013 bedroom 2 1.5 HP",
+      "wire": 4,
+      "rcd": 0
+     },
+     {
+      "t": "mcb",
+      "w": 1,
+      "a": 20,
+      "id": "A4",
+      "label": "Split AC \u2013 master 1.5 HP",
+      "wire": 4,
+      "rcd": 0
+     },
+     {
+      "t": "spare",
+      "w": 1
+     },
+     {
+      "t": "spare",
+      "w": 1
+     },
+     {
+      "t": "spare",
+      "w": 1
+     }
+    ]
+   ],
+   "main": 63,
+   "feeder": 16,
+   "demand_w": 12752,
+   "demand_a": 61.6,
+   "used": 24
+  },
   "plumbing": {
    "fittings": [
     {
@@ -7494,7 +7769,7 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
   function wallPos(q,out){if(q._ok)return[q._x+q._nx*out,q._z+q._nz*out];const P2=Wp(q.x,q.y),nx=q.nx||0,nz=q.ny||0,back=1.5/SC-out;return[P2[0]-nx*back,P2[1]-nz*back]}
   function plateOf(q){
     const g=new THREE.Group();const ct=q.content||[];
-    if(q.kind==='db'){g.add(mesh(BXG(.38,.5,.02),WHITE,0,0,.01));g.add(mesh(BXG(.34,.012,.004),GREY,0,.12,.022));g.add(mesh(BXG(.07,.012,.004),GREY,.13,-.05,.022))}
+    if(q.kind==='db'){g.add(mesh(BXG(.4,.62,.02),WHITE,0,0,.01));g.add(mesh(BXG(.36,.012,.004),GREY,0,.17,.022));g.add(mesh(BXG(.36,.012,.004),GREY,0,-.05,.022));g.add(mesh(BXG(.08,.014,.006),GREY,.14,-.2,.023))}
     else if(q.kind==='tel'){g.add(mesh(BXG(.3,.3,.016),WHITE,0,0,.008));g.add(mesh(BXG(.26,.01,.004),GREY,0,.1,.018))}
     else if(q.kind==='intercom'){g.add(mesh(BXG(.1,.2,.035),WHITE,0,0,.018));g.add(mesh(BXG(.06,.04,.004),DARK,0,.05,.037))}
     else if(q.kind==='fan'){g.add(mesh(BXG(.2,.2,.03),WHITE,0,0,.015));for(let i=-3;i<=3;i++)g.add(mesh(BXG(.16,.008,.004),GREY,0,i*.022,.032))}
@@ -7507,6 +7782,8 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
         else if(k==='socket16'||k==='socket20'||k==='ip55')put(2,cx=>{g.add(mesh(new THREE.CylinderGeometry(.021,.021,.006,20).rotateX(Math.PI/2),k==='ip55'?GREY:MOD,cx,0,.012));[-.0095,.0095].forEach(dx=>g.add(mesh(new THREE.CylinderGeometry(.0025,.0025,.004,8).rotateX(Math.PI/2),DARK,cx+dx,0,.0155)))});
         else put(1,cx=>{g.add(mesh(BXG(.023,.05,.005),MOD,cx,0,.011));g.add(mesh(new THREE.CylinderGeometry(.005,.005,.003,10).rotateX(Math.PI/2),DARK,cx,-.008,.0145))})});
       for(let i=0;i<(q.blanks||0);i++)put(1,cx=>g.add(mesh(BXG(.023,.05,.003),MOD,cx,0,.0105)))}
+    {const bw=q.kind==='db'?.42:q.kind==='tel'?.3:q.kind==='intercom'?.08:q.kind==='fan'?.18:q.kind==='light'?.09:(q.cap||3)*.026+.02,bh=q.kind==='db'?.64:q.kind==='tel'?.3:q.kind==='intercom'?.16:q.kind==='fan'?.18:q.kind==='light'?.09:.075;
+      const bb=mesh(BXG(bw,bh,.006),std('#5E5A55',.9),0,0,.003);bb.userData.bb=1;bb.visible=false;g.add(bb)}
     const [px,pz]=wallPos(q,.001);g.position.set(px,q.h,pz);g.rotation.y=Math.atan2(q.nx||0,q.ny||1);
     g.userData.q=q;g.traverse(o=>{if(o.isMesh){o.userData.mep=q;o.castShadow=false;o.receiveShadow=false;hits.push(o)}});return g}
   function mesh(geo,m,x,y,z){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);return o}
@@ -7523,7 +7800,7 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
     const V=THREE.Vector3;
     plates.children.forEach(g=>{const q=g.userData.q;if(!q)return;
       const tryAt=(P2,nx,nz,offs)=>{const tx=-nz,tz=nx;
-      const half=q.kind==='db'?.24:q.kind==='tel'?.17:((q.cap||3)*.026+.04)/2+.03;
+      const half=q.kind==='db'?.25:q.kind==='tel'?.17:((q.cap||3)*.026+.04)/2+.03;
       for(const s of offs){
         const o=intr.localToWorld(new V(P2[0]+nx*.45+tx*s,q.h,P2[1]+nz*.45+tz*s));
         const t=intr.localToWorld(new V(P2[0]-nx*.6+tx*s,q.h,P2[1]-nz*.6+tz*s));
@@ -7562,7 +7839,7 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
       q._x=best.lp.x;q._z=best.lp.z;q._nx=best.ln.x;q._nz=best.ln.z});
     if(cur){const k=cur;show(k,true)}}
   // keep the plates inside the interior group (it is cleared on every rebuild)
-  setInterval(()=>{if(typeof intr!=='undefined'&&plates.parent!==intr){intr.add(plates);if(grp&&grp.parent!==intr)intr.add(grp);setTimeout(snapPlates,60);fixLabels()}},400);
+  setInterval(()=>{if(typeof intr!=='undefined'&&plates.parent!==intr){intr.add(plates);if(grp&&grp.parent!==intr)intr.add(grp);setTimeout(snapPlates,60);setTimeout(()=>{if(stage!=='finished')setStage(stage,true)},140);fixLabels()}},400);
   // in walk mode show tags only for the room you are standing in (no clutter through walls)
   setInterval(()=>{if(!grp||cur!=='elec')return;let rk=null;try{rk=(mode==='walk'&&roomSel)?roomSel.k:null}catch(e){}
     const cp=camera.position,wp=new THREE.Vector3();grp.children.forEach(o=>{if(o.userData.room){o.visible=!rk||o.userData.room===rk;if(o.visible&&o.isSprite){o.getWorldPosition(wp);if(wp.distanceTo(cp)<.9)o.visible=false}}})},250);
@@ -7593,9 +7870,9 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
       if(q.kind==='light'&&q.h>2.6){const P2=Wp(q.x,q.y);const m=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.02,16),mat(c));m.position.set(P2[0],CEIL-.005,P2[1]);g.add(m);return}
       if(q._ok!==true)return;
       const [px,pz]=wallPos(q,.007);
-      const ring=new THREE.Mesh(BXG(q.kind==='db'?.44:(q.cap||3)*.026+.07,q.kind==='db'?.56:.12,.003),mat(c));ring.position.set(px,q.h,pz);ring.rotation.y=Math.atan2(q._nx,q._nz);ring.userData.room=q.room;
+      const ring=new THREE.Mesh(BXG(q.kind==='db'?.46:(q.cap||3)*.026+.07,q.kind==='db'?.68:.12,.003),mat(c));ring.position.set(px,q.h,pz);ring.rotation.y=Math.atan2(q._nx,q._nz);ring.userData.room=q.room;
       ring.material.polygonOffset=true;ring.material.polygonOffsetFactor=1;g.add(ring);
-      if(q.tag){const s=label(q.tag+(q.cap?' · '+q.cap+'M':''),c);const [lx,lz]=wallPos(q,.05);s.position.set(lx,q.h+(q.kind==='db'?.36:.13),lz);s.userData.mep=q;s.userData.room=q.room;g.add(s)}
+      if(q.tag){const s=label(q.tag+(q.cap?' · '+q.cap+'M':''),c);const [lx,lz]=wallPos(q,.05);s.position.set(lx,q.h+(q.kind==='db'?.42:.13),lz);s.userData.mep=q;s.userData.room=q.room;g.add(s)}
       // vertical chase in the wall: box -> slab
       if(conduits){const t=top(q);const c0=(D.apt.circuits||[]).find(c=>c.id===q.c)||{};INF=q.c?{t:`${q.tag||''} wall chase · circuit ${q.c}`,d:`Wire 3 × ${c0.wire} mm²${q.kind==='switch'?' + switched returns':''}`,s:`Conduit ${c0.conduit} mm · box at ${q.h.toFixed(2)} m`}:{t:(q.tag||'')+' low-voltage conduit',d:'TV coax / SAT / CAT6 in 20 mm conduit to the media box',s:''};seg(g,[t[0],q.h+(q.kind==='db'?.25:.05),t[1]],[t[0],CEIL,t[1]],.009,c,1);INF=null}});
     if(conduits){
@@ -7661,27 +7938,69 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
       tip.style.left=Math.min(e.clientX+14,innerWidth-290)+'px';tip.style.top=Math.max(8,e.clientY-10)+'px';tip.hidden=false;return true}
     if(!h||!h.object.userData.mep){tip.hidden=true;return false}
     const q=h.object.userData.mep;
-    tip.innerHTML=`<b>${q.tag||''} · ${RN[q.room]||q.room}</b><span dir="rtl">${q.txt||q.label}</span><small>${q.label}<br>Height ${q.h.toFixed(2)} m to box centre${q.c?' · circuit '+q.c:''}</small>`;
+    tip.innerHTML=`<b>${q.tag||''} · ${RN[q.room]||q.room}</b><span dir="rtl">${q.kind==='db'?'لوحة الشقة – اضغط لفتحها':(q.txt||q.label)}</span><small>${q.label}<br>Height ${q.h.toFixed(2)} m to box centre${q.c?' · circuit '+q.c:''}${q.kind==='db'?'<br><b style="color:#C9A46A">Click / tap to open and see every breaker</b>':''}</small>`;
     tip.style.left=Math.min(e.clientX+14,innerWidth-250)+'px';tip.style.top=Math.max(8,e.clientY-10)+'px';tip.hidden=false;return true}
   renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')pick(e)});
   renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')pick(e)});
+
+  /* ---------- construction stage: finished / painted & empty / brick (rough) ---------- */
+  let stage='finished';
+  const brickTex=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#B9B2A6';x.fillRect(0,0,512,512);
+    const rows=13,rh=512/rows,bw=512/4;for(let r=0;r<rows;r++){const off=(r%2)*bw/2;for(let i=-1;i<5;i++){const h=10+((r*7+i*13)%9);x.fillStyle=`hsl(${12+(i*5+r*3)%10},${48+(r*11+i*7)%14}%,${38+(r*5+i*9)%9}%)`;x.fillRect(i*bw+off+3,r*rh+3,bw-6,rh-6)}}
+    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t})();
+  const BRICK=new THREE.MeshStandardMaterial({map:brickTex,roughness:.95}),SCREED=std('#9E9A92',.95),CONC=std('#B2AEA6',.95);
+  function meterUV(geo){const g=geo.clone(),p=g.parameters||{},uv=g.attributes.uv;if(!uv||!p.width)return g;const W_=p.width,H_=p.height,D_=p.depth;
+    const sz=[[D_,H_],[D_,H_],[W_,D_],[W_,D_],[W_,H_],[W_,H_]];for(let f=0;f<6;f++)for(let k=0;k<4;k++){const i=f*4+k;uv.setXY(i,uv.getX(i)*sz[f][0],uv.getY(i)*sz[f][1])}uv.needsUpdate=true;return g}
+  function setStage(s,quiet){stage=s;if(typeof intr==='undefined')return;const brick=s==='brick',empty=s!=='finished';
+    try{PLACED.forEach(p=>{p.g.visible=!empty})}catch(e){}
+    try{DOORLEAVES.forEach(d=>{d.visible=!brick})}catch(e){}
+    intr.traverse(o=>{if(!o.isMesh||isFurn2(o))return;const u=o.userData;
+      if(u.wall){if(brick){if(!u._m){u._m=o.material;u._g=o.geometry;u._bg=meterUV(o.geometry)}o.material=BRICK;o.geometry=u._bg}else if(u._m){o.material=u._m;o.geometry=u._g}}
+      else if(u.ceiling||u.room!==undefined&&o.geometry&&o.geometry.type==='ShapeGeometry'){if(brick){if(!u._m)u._m=o.material;o.material=u.ceiling?CONC:SCREED}else if(u._m)o.material=u._m}
+      else{try{if(o.material===M.skirt||u._skirt){u._skirt=1;o.visible=!brick}else if(o.material===M.curtain||u._curt){u._curt=1;o.visible=!empty}else if(o.material===M.marbleT||u._sill){u._sill=1;o.visible=!brick}}catch(e){}}});
+    plates.children.forEach(g=>g.children.forEach(c=>{c.visible=c.userData.bb?brick:!brick}));
+    document.querySelectorAll('.mep-stage button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+    if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true}
+  const STAGE_UI=()=>`<div class="mep-stage" role="group" aria-label="Construction stage"><button data-s="finished">Finished</button><button data-s="painted">Painted · empty</button><button data-s="brick">Brick</button></div>`;
+  /* ---------- apartment DB: open it to see every breaker ---------- */
+  const dbm=document.createElement('div');dbm.className='db-modal';dbm.hidden=true;document.body.appendChild(dbm);
+  function openDB(){const B=D.apt.db;if(!B)return;tip.hidden=true;
+    const mod=m=>{if(m.t==='spare')return`<div class="dbm spare" style="--w:1" title="Spare way"><i></i><em>spare</em></div>`;
+      const k=m.t==='main'?'main':m.t==='rcd'?'rcd':'mcb';const nm=m.t==='mcb'?m.id:m.t==='main'?'MAIN':'RCD';
+      return`<div class="dbm ${k}${m.rcd?' r'+m.rcd:''}" style="--w:${m.w}" title="${m.label}${m.wire?' · '+m.wire+' mm²':''}"><i></i><b>${m.a}A</b><em>${nm}</em></div>`};
+    const all=B.rows.flat().filter(m=>m.t!=='spare');
+    dbm.innerHTML=`<div class="db-card" role="dialog" aria-label="Apartment distribution board">
+      <div class="db-head"><div><b>Apartment DB · ${B.ways}-way flush, 3 rows</b><span>Hallway, 1.60 m to centre · demand ${(B.demand_w/1000).toFixed(1)} kW ≈ ${B.demand_a} A → main ${B.main} A · feeder ${B.feeder} mm²</span></div><button class="db-x" aria-label="Close">✕</button></div>
+      <div class="db-box">${B.rows.map(r=>`<div class="db-rail">${r.map(mod).join('')}</div>`).join('')}</div>
+      <div class="db-key"><span><i class="k main"></i>Main switch</span><span><i class="k rcd"></i>RCD 30 mA</span><span><i class="k r1"></i>On RCD 1</span><span><i class="k r2"></i>On RCD 2</span><span><i class="k mcb"></i>MCB</span><span><i class="k spare"></i>Spare way</span></div>
+      <table class="db-tab"><thead><tr><th>Way</th><th>Breaker</th><th>Feeds</th><th>Wire</th></tr></thead><tbody>${all.map(m=>`<tr><td>${m.t==='mcb'?m.id:m.t==='main'?'Main':'RCD'}</td><td><b>${m.a} A</b>${m.t==='main'?' 2P':m.t==='rcd'?' 2P 30 mA':' 1P'}</td><td>${m.label}${m.sub?' · '+m.sub:''}</td><td>${m.wire?m.wire+' mm²':m.t==='main'?B.feeder+' mm²':'–'}</td></tr>`).join('')}</tbody></table>
+      <p class="db-note">${all.filter(m=>m.t==='mcb').length} circuits + main + 2 RCDs = ${B.used} modules in ${B.ways} ways (${B.ways-B.used} spare). Same schedule on the “DB Schedule” sheet in the Excel take-off.</p></div>`;
+    dbm.hidden=false;dbm.querySelector('.db-x').onclick=()=>dbm.hidden=true}
+  dbm.addEventListener('click',e=>{if(e.target===dbm)dbm.hidden=true});addEventListener('keydown',e=>{if(e.key==='Escape')dbm.hidden=true});
+  let pdn=null;renderer.domElement.addEventListener('pointerdown',e=>{pdn=[e.clientX,e.clientY]});
+  renderer.domElement.addEventListener('pointerup',e=>{if(!pdn||Math.hypot(e.clientX-pdn[0],e.clientY-pdn[1])>6)return;
+    const r=renderer.domElement.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,camera);
+    const list=hits.filter(o=>o.visible&&o.userData.mep&&o.userData.mep.kind==='db').concat(grp?grp.children.filter(o=>o.isSprite&&o.userData.mep&&o.userData.mep.kind==='db'):[]);
+    const h=ray.intersectObjects(list,false)[0];if(h)setTimeout(openDB,30)});
   function show(kind,keep){
     if(grp){grp.parent&&grp.parent.remove(grp);grp=null}
     if(!keep)cur=cur===kind?null:kind;
     tip.hidden=true;
     ['tElec','tPlumb'].forEach(id=>{const b=document.getElementById(id),on=(id==='tElec')===(cur==='elec')&&!!cur;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
     const lg=document.getElementById('mepLegend');
-    if(!cur){lg.hidden=true;return}
+    if(!cur){lg.hidden=true;if(stage!=='finished')setStage('finished');return}
     grp=cur==='elec'?buildElec():buildPlumb();grp.traverse(o=>{o.castShadow=false;o.receiveShadow=false});intr.add(grp);fixLabels();
     const a=D.apt,c=a.counts,bx=a.boxes;
     lg.innerHTML=cur==='elec'?
-      `<b>Electrical · per apartment</b><span><i style="background:#FF8A3D"></i>Switch boxes by each door · 1.30 m · ${c['1-way switch piece 16 A']} switches</span><span><i style="background:#3D8BFF"></i>Socket box on every wall · 0.40 m (kitchen 1.10, bath 1.40) · ${c['Schuko socket 16 A with shutters']} sockets</span><span><i style="background:#27D3E0"></i>AC 20 A + 45 A isolator · 2.30 m · ${c['AC outlet 20 A + 25 A isolator']}</span><span><i style="background:#FF4D4D"></i>Dedicated 20 A (fridge, washer, dishwasher, oven, heaters 1.80 m) · ${c['Dedicated outlet 16/20 A (with DP switch for heaters)']}</span><span><i style="background:#B46BFF"></i>TV · SAT · DATA 0.40 m · intercom 1.50 m</span><span><i style="background:#E8E8E8"></i>DB 24-way flush in the hallway · 1.60 m</span><span class="mep-sum">Wires: lighting 1.5 mm² · sockets 2.5 mm² · AC, oven, heaters 4 mm² · feeder per floor in Excel</span><span class="mep-sum">Frames: ${bx.single||0}× 3M · ${bx.quad||0}× 4M · ${bx.six||0}× 6M · blanks (سدادات) ${c['Blank module (سدادة)']}</span><span class="mep-hint">Hover or tap a box or a wire to see its contents, wire size and breaker</span><label class="mep-chk"><input type="checkbox" id="mepCond" ${conduits?'checked':''}> Show wiring routes (conduits)</label><a href="mep/R151_MEP_Takeoff.xlsx" download>Download Excel take-off</a>`:
-      `<b>Plumbing · per apartment</b><span><i style="background:#2F7BFF"></i>Cold PPR 25/20 mm ${a.plumbing.cold_m} m</span><span><i style="background:#FF4040"></i>Hot PPR 20 mm ${a.plumbing.hot_m} m · 2 wall heaters</span><span><i style="background:#B9BDC2"></i>UPVC 50 mm ${a.plumbing.d50_m} m · 75 mm ${a.plumbing.d75_m} m</span><span><i style="background:#8B6B4A"></i>UPVC 110 mm ${a.plumbing.d110_m} m + own 2 stacks</span><span><i style="background:#C9A46A"></i>Manifolds, valves and fittings (balls = elbows)</span><span class="mep-hint">Hover or tap a pipe, fitting or fixture to see its size and every piece it needs</span><a href="mep/R151_MEP_Takeoff.xlsx" download>Download Excel take-off</a>`;
+      `<b>Electrical · per apartment</b><span><i style="background:#FF8A3D"></i>Switch boxes by each door · 1.30 m · ${c['1-way switch piece 16 A']} switches</span><span><i style="background:#3D8BFF"></i>Socket box on every wall · 0.40 m (kitchen 1.10, bath 1.40) · ${c['Schuko socket 16 A with shutters']} sockets</span><span><i style="background:#27D3E0"></i>AC 20 A + 45 A isolator · 2.30 m · ${c['AC outlet 20 A + 25 A isolator']}</span><span><i style="background:#FF4D4D"></i>Dedicated 20 A (fridge, washer, dishwasher, oven, heaters 1.80 m) · ${c['Dedicated outlet 16/20 A (with DP switch for heaters)']}</span><span><i style="background:#B46BFF"></i>TV · SAT · DATA 0.40 m · intercom 1.50 m</span><span><i style="background:#E8E8E8"></i>DB 36-way flush in the hallway · 1.60 m · <a href="#" class="db-open">open it ▸</a></span><span class="mep-sum">Wires: lighting 1.5 mm² · sockets 2.5 mm² · AC, oven, heaters 4 mm² · feeder per floor in Excel</span><span class="mep-sum">Frames: ${bx.single||0}× 3M · ${bx.quad||0}× 4M · ${bx.six||0}× 6M · blanks (سدادات) ${c['Blank module (سدادة)']}</span><span class="mep-hint">Hover or tap a box or a wire to see its contents, wire size and breaker</span>${STAGE_UI()}<label class="mep-chk"><input type="checkbox" id="mepCond" ${conduits?'checked':''}> Show wiring routes (conduits)</label><a href="mep/R151_MEP_Takeoff.xlsx" download>Download Excel take-off</a>`:
+      `<b>Plumbing · per apartment</b><span><i style="background:#2F7BFF"></i>Cold PPR 25/20 mm ${a.plumbing.cold_m} m</span><span><i style="background:#FF4040"></i>Hot PPR 20 mm ${a.plumbing.hot_m} m · 2 wall heaters</span><span><i style="background:#B9BDC2"></i>UPVC 50 mm ${a.plumbing.d50_m} m · 75 mm ${a.plumbing.d75_m} m</span><span><i style="background:#8B6B4A"></i>UPVC 110 mm ${a.plumbing.d110_m} m + own 2 stacks</span><span><i style="background:#C9A46A"></i>Manifolds, valves and fittings (balls = elbows)</span><span class="mep-hint">Hover or tap a pipe, fitting or fixture to see its size and every piece it needs</span>${STAGE_UI()}<a href="mep/R151_MEP_Takeoff.xlsx" download>Download Excel take-off</a>`;
     {const t=lg.querySelector('b');if(t){t.style.cursor='pointer';t.insertAdjacentHTML('beforeend',' <span class="mep-tg">▾</span>');if(innerWidth<640&&!lg.dataset.open)lg.classList.add('min');t.onclick=()=>{lg.classList.toggle('min');lg.dataset.open=lg.classList.contains('min')?'':'1'}}}
+    lg.querySelectorAll('.mep-stage button').forEach(b=>{b.classList.toggle('on',b.dataset.s===stage);b.onclick=()=>setStage(b.dataset.s)});
+    {const o=lg.querySelector('.db-open');if(o)o.onclick=e=>{e.preventDefault();openDB()}}
     const cb=document.getElementById('mepCond');if(cb)cb.onchange=()=>{conduits=cb.checked;show(cur,true)};
     lg.hidden=false}
   document.getElementById('tExit').onclick=()=>{if(cur)show(cur);goBuilding()};document.getElementById('tElec').onclick=()=>show('elec');document.getElementById('tPlumb').onclick=()=>show('plumb');
-  window.__mep={show,off:()=>{if(cur)show(cur)},plates};
+  window.__mep={show,off:()=>{if(cur)show(cur)},plates,openDB,setStage};
 })();
 
 window.__app={M,floorMat,scene,ext,intr,skyExt,goEntrance,startPhoto,setSimple,JOY,stopPlay,goBuild,goQTO,setStage,applyDesign,applyOpt,toggleDims:()=>document.getElementById('tDims').click(),goFloor,enterApt,goRoom,goDollhouse,goBuilding,hoverFloor,hoverApt,cam:camera,controls};

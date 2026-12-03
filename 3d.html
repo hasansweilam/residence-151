@@ -226,6 +226,10 @@ body.walking .panel{max-height:calc(100% - 360px)}
 .pr-cap{color:#F3EDE3;font-size:14px}.pr-cap b{display:block;font-family:var(--display);font-size:20px;font-weight:500}
 .pr-bar button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;padding:9px 14px;cursor:pointer;font-size:13px;white-space:nowrap}
 .pr-bar button.gold{background:#C9A46A;color:#1a1208;border-color:#C9A46A}
+.mep-legend{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:12;pointer-events:auto;background:rgba(10,16,28,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);padding:12px 14px;color:#EDE7DC;font-size:12px;display:flex;flex-direction:column;gap:6px;max-width:300px}
+.mep-legend b{font-size:13px}.mep-legend span{display:flex;align-items:center;gap:8px}.mep-legend i{width:12px;height:12px;flex:none;border-radius:2px}
+.mep-legend a{margin-top:4px;text-align:center;background:#C9A46A;color:#1a1208;text-decoration:none;padding:8px 10px;font-weight:600}
+.tools button.on{color:#fff;border-color:#C9A46A}
 </style>
 </head>
 <body>
@@ -255,10 +259,13 @@ body.walking .panel{max-height:calc(100% - 360px)}
   <button id="tFin" aria-expanded="false">Finishes &amp; lighting</button>
   <div class="seg" id="fstyle" role="group" aria-label="Facade style"><button data-s="0" class="on">Facade: detailed</button><button data-s="1">Simple paint</button></div>
   <button id="tDims" aria-pressed="false">Dimensions</button>
+  <button id="tElec" aria-pressed="false" hidden>Electrical</button>
+  <button id="tPlumb" aria-pressed="false" hidden>Plumbing</button>
   <button id="tDoors" aria-pressed="true" hidden>Doors: open</button>
   <button id="tPhoto" hidden title="Path-traced still image (beta)">Photo render</button>
 </div>
 <aside class="ui drawer" id="drawer" hidden></aside>
+<div class="ui mep-legend" id="mepLegend" hidden></div>
 <div class="pr" id="pr" hidden role="dialog" aria-label="Photoreal render"><img id="prImg" alt=""><div class="pr-bar"><div class="pr-cap" id="prCap"></div><div style="display:flex;gap:8px"><button id="prAll">All renders</button><button class="gold" id="prX">Walk in 3D</button></div></div></div>
 <div class="gal" id="gal" hidden role="dialog" aria-label="Rendered views"><div class="gal-in"><div class="gal-hd"><div><div class="eyebrow">Residence 151</div><h2>Rendered views</h2><p>Photoreal concept renders of the proposed design. Final materials and details follow the approved drawings.</p></div><button class="gal-x" id="galX" aria-label="Close gallery">✕</button></div><div class="gal-grid" id="galGrid"></div></div>
 <div class="gal-lb" id="galLb" hidden><img id="galImg" alt=""><div class="gal-cap" id="galCap"></div><button class="gal-nav p" id="galP" aria-label="Previous">‹</button><button class="gal-nav n" id="galN" aria-label="Next">›</button><button class="gal-x lb" id="galLbX" aria-label="Close">✕</button></div></div>
@@ -1077,7 +1084,7 @@ function setView(v){ // 'ext' | 'doll' | 'walk'
   camera.near=isExt?.3:.05;camera.far=isExt?900:80;baseFov=v==='walk'?70:40;applyFov();
   if(ssao)ssao.enabled=!isExt;if(renderPass)renderPass.enabled=isExt||!ssao;
   if(bloom){bloom.strength=isExt?.35:.22;bloom.threshold=isExt?1.4:1.35}
-  if(aces)aces.uniforms.exposure.value=isExt?EXT_EXPO:(v==='walk'?.78:.62);document.getElementById('tDims').hidden=isExt;document.getElementById('tDoors').hidden=isExt;document.getElementById('fstyle').hidden=!isExt;if(typeof stopPhoto==='function')stopPhoto();
+  if(aces)aces.uniforms.exposure.value=isExt?EXT_EXPO:(v==='walk'?.78:.62);document.getElementById('tDims').hidden=isExt;document.getElementById('tElec').hidden=isExt;document.getElementById('tPlumb').hidden=isExt;if(isExt&&window.__mep)__mep.off();document.getElementById('tDoors').hidden=isExt;document.getElementById('fstyle').hidden=!isExt;if(typeof stopPhoto==='function')stopPhoto();
   sunX.shadow.needsUpdate=true;
 }
 function applyFov(){const a=camera.aspect,min=1.45;camera.fov=a<min?2*Math.atan(Math.tan(baseFov*D2R/2)*Math.min(2.2,min/a))/D2R:baseFov;camera.updateProjectionMatrix()}
@@ -1477,7 +1484,70 @@ camera.position.set(-70,62,-110);controls.target.set(0,4,10);
 mode='building';panelBuilding();renderCrumbs();
 requestAnimationFrame(t=>{last=t;loop(t)});
 setTimeout(()=>{$('loader').classList.add('done');{const [hp,ht]=heroCam();fly(hp,ht,3.2)}},300);
-window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2(x,y),camera);return r.intersectObjects(scene.children,true).slice(0,4).map(h=>[h.object.type,h.object.geometry.type,JSON.stringify(h.object.geometry.parameters||{}).slice(0,80),h.distance.toFixed(1),h.object.material.type,h.object.material.color&&h.object.material.color.getHexString()].join(' '))};window.__app={M,floorMat,scene,ext,intr,skyExt,goEntrance,startPhoto,setSimple,JOY,stopPlay,goBuild,goQTO,setStage,applyDesign,applyOpt,toggleDims:()=>document.getElementById('tDims').click(),goFloor,enterApt,goRoom,goDollhouse,goBuilding,hoverFloor,hoverApt,cam:camera,controls};
+window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2(x,y),camera);return r.intersectObjects(scene.children,true).slice(0,4).map(h=>[h.object.type,h.object.geometry.type,JSON.stringify(h.object.geometry.parameters||{}).slice(0,80),h.distance.toFixed(1),h.object.material.type,h.object.material.color&&h.object.material.color.getHexString()].join(' '))};window.MEPDATA={"DB":[690,612],"RISER":[885,640],"S1":[286,776],"S2":[442,2022],"WATER_IN":[292,790],"routes":{"L1":[[690,612],[720,660],[740.0,702.9],[640,690],[528.0,620.9],[525.8,391.4],[630.7,460.1],[420.8,322.6],[315.9,253.9],[307.5,146.5],[828,760],[828,1100],[828,1450],[828,1800]],"L2":[[690,612],[648.0,1238.9],[762.0,1247.6],[762.0,1562.6],[635.1,1648.8],[504.4,1563.8],[501.6,1159.5],[615.9,2139.6],[756.9,2225.6],[785.4,2010.8],[697.5,2480.0]],"L3":[[690,612],[516.8,742.8],[499.6,879.4],[670.1,964.1],[395.8,708.2],[395.8,708.2],[375.8,688.2],[545.0,1892.2],[565.0,1912.2],[565.0,1912.2],[693.9,1953.2]],"P1":[[690,612],[701.4,598.1],[740.0,346.0],[599.0,100.0],[458.0,151.0],[307.5,218.0],[250.5,93.0],[206.4,436.3],[375.0,639.6]],"P2":[[690,612],[501.5,1056.5],[314.9,1245.9],[550.1,1399.1],[552.9,1423.9],[762.0,1322.6],[762.0,1700.4],[586.7,1788.5],[377.4,1627.0]],"P3":[[690,612],[703.4,615.9],[877.0,1452.5],[762.0,1639.4],[491.3,2044.3],[443.0,2237.7],[622.5,2443.0],[670.0,2424.0],[877.0,2217.0]],"P4":[[690,612],[670.0,963.2],[482.5,1018.1],[450,1005],[435.4,774.4],[286.5,918.1]],"P5":[[690,612],[515.6,724.5],[400.4,754.6],[390.9,662.0],[277.9,722.9],[439.4,1924.5],[574.1,2010.1],[555.7,1814.5],[686.6,1837.1]],"K1":[[690,612],[600,960]],"K2":[[690,612],[300,1010]],"K3":[[690,612],[560,990]],"K4":[[690,612],[470,1000]],"H1":[[690,612],[445,1840]],"H2":[[690,612],[300,860]],"A1":[[690,612],[494.7,100.0]],"A2":[[690,612],[332.4,1375.4]],"A3":[[690,612],[402.2,1757.6]],"A4":[[690,612],[820.5,2424.0]]},"points":[{"kind":"light","x":315.9,"y":253.9,"h":2.9,"mods":0,"c":"L1"},{"kind":"light","x":420.8,"y":322.6,"h":2.9,"mods":0,"c":"L1"},{"kind":"light","x":525.8,"y":391.4,"h":2.9,"mods":0,"c":"L1"},{"kind":"light","x":630.7,"y":460.1,"h":2.9,"mods":0,"c":"L1"},{"kind":"switch","x":528.0,"y":620.9,"h":1.2,"mods":4,"c":"L1"},{"kind":"socket","x":307.5,"y":218.0,"h":0.3,"mods":2,"c":"P1"},{"kind":"socket","x":458.0,"y":151.0,"h":0.3,"mods":2,"c":"P1"},{"kind":"socket","x":599.0,"y":100.0,"h":0.3,"mods":2,"c":"P1"},{"kind":"socket","x":740.0,"y":346.0,"h":0.3,"mods":2,"c":"P1"},{"kind":"socket","x":701.4,"y":598.1,"h":0.3,"mods":2,"c":"P1"},{"kind":"socket","x":375.0,"y":639.6,"h":0.3,"mods":2,"c":"P1"},{"kind":"socket","x":206.4,"y":436.3,"h":0.3,"mods":2,"c":"P1"},{"kind":"ac","x":494.7,"y":100.0,"h":2.2,"mods":2,"c":"A1"},{"kind":"tv","x":443.3,"y":357.0,"h":0.45,"mods":3,"c":null},{"kind":"light","x":640,"y":690,"h":2.9,"mods":0,"c":"L1"},{"kind":"light","x":720,"y":660,"h":2.9,"mods":0,"c":"L1"},{"kind":"light","x":828,"y":760,"h":2.9,"mods":0,"c":"L1"},{"kind":"light","x":828,"y":1100,"h":2.9,"mods":0,"c":"L1"},{"kind":"light","x":828,"y":1450,"h":2.9,"mods":0,"c":"L1"},{"kind":"light","x":828,"y":1800,"h":2.9,"mods":0,"c":"L1"},{"kind":"switch","x":740.0,"y":702.9,"h":1.2,"mods":6,"c":"L1"},{"kind":"socket","x":703.4,"y":615.9,"h":0.3,"mods":2,"c":"P3"},{"kind":"socket","x":877.0,"y":1452.5,"h":0.3,"mods":2,"c":"P3"},{"kind":"socket","x":762.0,"y":1639.4,"h":0.3,"mods":2,"c":"P3"},{"kind":"light","x":499.6,"y":879.4,"h":2.9,"mods":0,"c":"L3"},{"kind":"switch","x":670.1,"y":964.1,"h":1.2,"mods":1,"c":"L3"},{"kind":"socket","x":435.4,"y":774.4,"h":1.1,"mods":2,"c":"P4"},{"kind":"socket","x":670.0,"y":963.2,"h":1.1,"mods":2,"c":"P4"},{"kind":"socket","x":482.5,"y":1018.1,"h":1.1,"mods":2,"c":"P4"},{"kind":"socket","x":286.5,"y":918.1,"h":1.1,"mods":2,"c":"P4"},{"kind":"light","x":395.8,"y":708.2,"h":2.9,"mods":0,"c":"L3"},{"kind":"light","x":395.8,"y":708.2,"h":2.1,"mods":0,"c":"L3"},{"kind":"fan","x":375.8,"y":688.2,"h":2.6,"mods":0,"c":"L3"},{"kind":"switch","x":516.8,"y":742.8,"h":1.2,"mods":3,"c":"L3"},{"kind":"socket","x":390.9,"y":662.0,"h":1.4,"mods":2,"c":"P5"},{"kind":"socket","x":515.6,"y":724.5,"h":1.4,"mods":2,"c":"P5"},{"kind":"socket","x":400.4,"y":754.6,"h":1.4,"mods":2,"c":"P5"},{"kind":"socket","x":277.9,"y":722.9,"h":1.4,"mods":2,"c":"P5"},{"kind":"light","x":501.6,"y":1159.5,"h":2.9,"mods":0,"c":"L2"},{"kind":"light","x":648.0,"y":1238.9,"h":2.9,"mods":0,"c":"L2"},{"kind":"switch","x":762.0,"y":1247.6,"h":1.2,"mods":2,"c":"L2"},{"kind":"socket","x":501.5,"y":1056.5,"h":0.3,"mods":2,"c":"P2"},{"kind":"socket","x":762.0,"y":1322.6,"h":0.3,"mods":2,"c":"P2"},{"kind":"socket","x":550.1,"y":1399.1,"h":0.3,"mods":2,"c":"P2"},{"kind":"socket","x":314.9,"y":1245.9,"h":0.3,"mods":2,"c":"P2"},{"kind":"ac","x":332.4,"y":1375.4,"h":2.2,"mods":2,"c":"A2"},{"kind":"tv","x":544.8,"y":1199.2,"h":0.45,"mods":3,"c":null},{"kind":"light","x":504.4,"y":1563.8,"h":2.9,"mods":0,"c":"L2"},{"kind":"light","x":635.1,"y":1648.8,"h":2.9,"mods":0,"c":"L2"},{"kind":"switch","x":762.0,"y":1562.6,"h":1.2,"mods":2,"c":"L2"},{"kind":"socket","x":552.9,"y":1423.9,"h":0.3,"mods":2,"c":"P2"},{"kind":"socket","x":762.0,"y":1700.4,"h":0.3,"mods":2,"c":"P2"},{"kind":"socket","x":586.7,"y":1788.5,"h":0.3,"mods":2,"c":"P2"},{"kind":"socket","x":377.4,"y":1627.0,"h":0.3,"mods":2,"c":"P2"},{"kind":"ac","x":402.2,"y":1757.6,"h":2.2,"mods":2,"c":"A3"},{"kind":"tv","x":539.8,"y":1606.2,"h":0.45,"mods":3,"c":null},{"kind":"light","x":565.0,"y":1912.2,"h":2.9,"mods":0,"c":"L3"},{"kind":"light","x":565.0,"y":1912.2,"h":2.1,"mods":0,"c":"L3"},{"kind":"fan","x":545.0,"y":1892.2,"h":2.6,"mods":0,"c":"L3"},{"kind":"switch","x":693.9,"y":1953.2,"h":1.2,"mods":3,"c":"L3"},{"kind":"socket","x":555.7,"y":1814.5,"h":1.4,"mods":2,"c":"P5"},{"kind":"socket","x":686.6,"y":1837.1,"h":1.4,"mods":2,"c":"P5"},{"kind":"socket","x":574.1,"y":2010.1,"h":1.4,"mods":2,"c":"P5"},{"kind":"socket","x":439.4,"y":1924.5,"h":1.4,"mods":2,"c":"P5"},{"kind":"light","x":615.9,"y":2139.6,"h":2.9,"mods":0,"c":"L2"},{"kind":"light","x":756.9,"y":2225.6,"h":2.9,"mods":0,"c":"L2"},{"kind":"switch","x":785.4,"y":2010.8,"h":1.2,"mods":2,"c":"L2"},{"kind":"socket","x":491.3,"y":2044.3,"h":0.3,"mods":2,"c":"P3"},{"kind":"socket","x":877.0,"y":2217.0,"h":0.3,"mods":2,"c":"P3"},{"kind":"socket","x":670.0,"y":2424.0,"h":0.3,"mods":2,"c":"P3"},{"kind":"socket","x":443.0,"y":2237.7,"h":0.3,"mods":2,"c":"P3"},{"kind":"ac","x":820.5,"y":2424.0,"h":2.2,"mods":2,"c":"A4"},{"kind":"tv","x":656.4,"y":2182.6,"h":0.45,"mods":3,"c":null},{"kind":"light","x":307.5,"y":146.5,"h":2.9,"mods":0,"c":"L1"},{"kind":"socket","x":250.5,"y":93.0,"h":0.3,"mods":2,"c":"P1"},{"kind":"light","x":697.5,"y":2480.0,"h":2.9,"mods":0,"c":"L2"},{"kind":"socket","x":622.5,"y":2443.0,"h":0.3,"mods":2,"c":"P3"},{"kind":"ded","x":300,"y":1010,"h":0.5,"mods":2,"c":"K2"},{"kind":"ded","x":560,"y":990,"h":0.5,"mods":2,"c":"K3"},{"kind":"ded","x":600,"y":960,"h":0.5,"mods":2,"c":"K1"},{"kind":"ded","x":470,"y":1000,"h":0.9,"mods":2,"c":"K4"},{"kind":"ded","x":300,"y":860,"h":1.9,"mods":2,"c":"H2"},{"kind":"ded","x":445,"y":1840,"h":1.9,"mods":2,"c":"H1"},{"kind":"socket","x":450,"y":1005,"h":2.1,"mods":2,"c":"P4"},{"kind":"db","x":690,"y":612,"h":1.6,"mods":0,"c":null},{"kind":"tel","x":640,"y":618,"h":0.4,"mods":0,"c":null},{"kind":"intercom","x":738,"y":720,"h":1.5,"mods":1,"c":null},{"kind":"bell","x":760,"y":700,"h":1.4,"mods":1,"c":null}],"apt":{"counts":{"Ceiling light point (octagonal ceiling box)":23,"1-way switch piece 16 A":23,"Blank module (\u0633\u062f\u0627\u062f\u0629)":56,"Schuko socket 16 A with shutters":35,"AC outlet 20 A + 25 A isolator":4,"TV coax socket":4,"SAT socket":4,"DATA socket CAT6":4,"Exhaust fan point":2,"Weatherproof socket IP55 16 A":2,"Dedicated outlet 16/20 A (with DP switch for heaters)":6,"Intercom handset (apartment)":1,"Doorbell push":1},"plumbing":{"cold_m":57.5,"hot_m":23.1,"d50_m":29.9,"d110_m":4.3,"fixtures":[{"room":"wc","x":340,"y":761,"cold_m":2.0,"hot_m":null,"drain":110,"to":"S1"},{"room":"wc","x":370,"y":745,"cold_m":1.5,"hot_m":3.7,"drain":null,"to":null},{"room":"wc","x":420,"y":662,"cold_m":1.7,"hot_m":5.3,"drain":50,"to":"S1"},{"room":"wc","x":400,"y":705,"cold_m":null,"hot_m":null,"drain":50,"to":"S1"},{"room":"kit","x":292,"y":915,"cold_m":2.4,"hot_m":2.3,"drain":50,"to":"S1"},{"room":"kit","x":560,"y":990,"cold_m":3.3,"hot_m":null,"drain":50,"to":"S1"},{"room":"kit","x":300,"y":1010,"cold_m":2.8,"hot_m":null,"drain":50,"to":"S1"},{"room":"kit","x":300,"y":860,"cold_m":3.0,"hot_m":null,"drain":null,"to":null},{"room":"kit","x":420,"y":900,"cold_m":null,"hot_m":null,"drain":50,"to":"S1"},{"room":"bath","x":640,"y":1999,"cold_m":3.1,"hot_m":null,"drain":110,"to":"S2"},{"room":"bath","x":610,"y":1985,"cold_m":2.5,"hot_m":5.2,"drain":null,"to":null},{"room":"bath","x":545,"y":1819,"cold_m":1.9,"hot_m":2.9,"drain":50,"to":"S2"},{"room":"bath","x":498,"y":1968,"cold_m":2.0,"hot_m":3.7,"drain":50,"to":"S2"},{"room":"bath","x":560,"y":1915,"cold_m":null,"hot_m":null,"drain":50,"to":"S2"},{"room":"bath","x":445,"y":1840,"cold_m":2.8,"hot_m":null,"drain":null,"to":null}]}}};
+/* ===== MEP layers (electrical / plumbing) – generated take-off, unit A coordinates (unit B mirrors with the interior) ===== */
+(function(){
+  const D=window.MEPDATA;if(!D)return;
+  const COL={light:'#FFD54A',fan:'#FFD54A',switch:'#FF8A3D',socket:'#3D8BFF',ac:'#27D3E0',ded:'#FF4D4D',tv:'#B46BFF',tel:'#B46BFF',intercom:'#B46BFF',bell:'#B46BFF',db:'#E8E8E8'};
+  const CC={light:'#FFD54A',socket:'#3D8BFF',ded:'#FF4D4D',ac:'#27D3E0'};
+  const mats={};const mat=c=>mats[c]||(mats[c]=new THREE.MeshBasicMaterial({color:c,depthTest:false,transparent:true,opacity:.95}));
+  const glow=c=>mat(c);
+  let grp=null,cur=null;
+  const Wp=(x,y)=>W([x,y]);
+  function seg(g,a,b,r,c){ // straight pipe/conduit between two world points
+    const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),L=va.distanceTo(vb);if(L<0.01)return;
+    const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,6,1),mat(c));m.position.copy(va).add(vb).multiplyScalar(.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),vb.clone().sub(va).normalize());g.add(m)}
+  function manh(g,p,q,y,r,c){const A=Wp(p[0],p[1]),B=Wp(q[0],q[1]);seg(g,[A[0],y,A[1]],[B[0],y,A[1]],r,c);seg(g,[B[0],y,A[1]],[B[0],y,B[1]],r,c)}
+  function marker(g,q,c,s){const P=Wp(q.x,q.y);const m=new THREE.Mesh(BXG(s[0],s[1],s[2]),glow(c));m.position.set(P[0],q.h,P[1]);g.add(m);return m}
+  function buildElec(){
+    const g=new THREE.Group();const CEIL=P.ceiling-0.04;
+    D.points.forEach(q=>{const c=COL[q.kind]||'#fff';
+      if(q.kind==='light'||q.kind==='fan'){const P2=Wp(q.x,q.y);const m=new THREE.Mesh(new THREE.SphereGeometry(.08,12,8),glow(c));m.position.set(P2[0],q.h>2.5?CEIL-.05:q.h,P2[1]);g.add(m)}
+      else if(q.kind==='db')marker(g,q,c,[.42,.6,.42]);
+      else marker(g,q,c,q.mods>3?[.2,.2,.2]:[.16,.16,.16]);
+      if(q.h<CEIL&&q.kind!=='light'){const P2=Wp(q.x,q.y);seg(g,[P2[0],q.h,P2[1]],[P2[0],CEIL,P2[1]],.012,c)}});
+    const byId={};D.points.forEach(q=>{if(q.c)(byId[q.c]=byId[q.c]||[]).push(q)});
+    Object.entries(D.routes).forEach(([id,path])=>{const kind=id[0]==='L'?'light':id[0]==='P'?'socket':id[0]==='A'?'ac':'ded';const c=CC[kind];const y=CEIL-({light:0,socket:.05,ded:.1,ac:.15})[kind];
+      for(let i=0;i<path.length-1;i++)manh(g,path[i],path[i+1],y,.018,c)});
+    // DB drop to ceiling and the feeder from the riser
+    const db=Wp(D.DB[0],D.DB[1]),rs=Wp(D.RISER[0],D.RISER[1]);seg(g,[db[0],1.9,db[1]],[db[0],CEIL,db[1]],.03,'#E8E8E8');manh(g,D.RISER,D.DB,CEIL,.03,'#E8E8E8');
+    seg(g,[rs[0],-0.3,rs[1]],[rs[0],P.ceiling+.3,rs[1]],.09,'#9AA3AD');
+    return g}
+  function buildPlumb(){
+    const g=new THREE.Group();const fx=D.apt.plumbing.fixtures;
+    const grp={wc:[400,720],kit:[400,940],bath:[540,1910]},heat={kit:[300,860],wc:[300,860],bath:[445,1840]};
+    const yC=.32,yH=.42,yD=.06;
+    // cold main
+    [['wc'],['kit']].forEach(([k])=>manh(g,D.WATER_IN,grp[k],yC,.02,'#2F7BFF'));
+    manh(g,D.WATER_IN,[828,790],yC,.02,'#2F7BFF');manh(g,[828,790],grp.bath,yC,.02,'#2F7BFF');
+    fx.forEach(f=>{const P2=Wp(f.x,f.y);
+      const m=new THREE.Mesh(BXG(.22,.22,.22),glow(f.drain===110?'#C9A46A':'#EDEDED'));m.position.set(P2[0],.11,P2[1]);g.add(m);
+      if(f.cold_m){manh(g,grp[f.room],[f.x,f.y],yC,.022,'#2F7BFF');seg(g,[P2[0],yC,P2[1]],[P2[0],.6,P2[1]],.022,'#2F7BFF')}
+      if(f.hot_m){manh(g,heat[f.room],[f.x,f.y],yH,.022,'#FF4040');seg(g,[P2[0],yH,P2[1]],[P2[0],.6,P2[1]],.022,'#FF4040')}
+      if(f.drain){manh(g,[f.x,f.y],f.to==='S1'?D.S1:D.S2,yD,f.drain===110?.06:.035,f.drain===110?'#8B6B4A':'#9E9E9E')}});
+    [D.S1,D.S2].forEach(s=>{const P2=Wp(s[0],s[1]);seg(g,[P2[0],-.35,P2[1]],[P2[0],P.ceiling+.3,P2[1]],.055,'#8B6B4A')});
+    const wi=Wp(D.WATER_IN[0],D.WATER_IN[1]);seg(g,[wi[0],-.35,wi[1]],[wi[0],P.ceiling+.3,wi[1]],.02,'#2F7BFF');
+    [[445,1840],[300,860]].forEach(h=>{const P2=Wp(h[0],h[1]);const m=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.55,16),glow('#FF7A59'));m.position.set(P2[0],1.9,P2[1]);g.add(m)});
+    return g}
+  function setFurniture(on){intr.traverse(o=>{if(o.userData&&o.userData.furn!==undefined)o.visible=on})}
+  function show(kind){
+    if(grp){intr.remove(grp);grp=null}
+    cur=cur===kind?null:kind;
+    document.getElementById('tElec').classList.toggle('on',cur==='elec');document.getElementById('tPlumb').classList.toggle('on',cur==='plumb');
+    document.getElementById('tElec').setAttribute('aria-pressed',cur==='elec');document.getElementById('tPlumb').setAttribute('aria-pressed',cur==='plumb');
+    const lg=document.getElementById('mepLegend');
+    if(!cur){lg.hidden=true;if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true;return}
+    grp=cur==='elec'?buildElec():buildPlumb();grp.traverse(o=>{o.castShadow=false;o.receiveShadow=false;o.renderOrder=999});intr.add(grp);
+    const a=D.apt;
+    lg.innerHTML=cur==='elec'?
+      `<b>Electrical layer · per apartment</b><span><i style="background:#FFD54A"></i>Lighting points ${a.counts['Ceiling light point (octagonal ceiling box)']} · switch pieces ${a.counts['1-way switch piece 16 A']}</span><span><i style="background:#3D8BFF"></i>Socket boxes ${a.counts['Schuko socket 16 A with shutters']} (one on every wall)</span><span><i style="background:#27D3E0"></i>AC outlets ${a.counts['AC outlet 20 A + 25 A isolator']}</span><span><i style="background:#FF4D4D"></i>Dedicated (fridge, washer, dishwasher, oven, heaters) ${a.counts['Dedicated outlet 16/20 A (with DP switch for heaters)']}</span><span><i style="background:#B46BFF"></i>TV · SAT · DATA · intercom</span><span><i style="background:#E8E8E8"></i>DB behind the entrance door · feeder from the core riser</span><a href="mep/R151_MEP_Takeoff.xlsx" download>Download Excel take-off</a>`:
+      `<b>Plumbing layer · per apartment</b><span><i style="background:#2F7BFF"></i>Cold PPR ${a.plumbing.cold_m} m</span><span><i style="background:#FF4040"></i>Hot PPR ${a.plumbing.hot_m} m · 2 heaters</span><span><i style="background:#B8B8B8"></i>UPVC 50 mm ${a.plumbing.d50_m} m</span><span><i style="background:#8B6B4A"></i>UPVC 110 mm ${a.plumbing.d110_m} m + 2 stacks</span><a href="mep/R151_MEP_Takeoff.xlsx" download>Download Excel take-off</a>`;
+    lg.hidden=false;if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true}
+  document.getElementById('tElec').onclick=()=>show('elec');document.getElementById('tPlumb').onclick=()=>show('plumb');
+  window.__mep={show,off:()=>{if(cur)show(cur)}};
+})();
+window.__app={M,floorMat,scene,ext,intr,skyExt,goEntrance,startPhoto,setSimple,JOY,stopPlay,goBuild,goQTO,setStage,applyDesign,applyOpt,toggleDims:()=>document.getElementById('tDims').click(),goFloor,enterApt,goRoom,goDollhouse,goBuilding,hoverFloor,hoverApt,cam:camera,controls};
 })();
 </script>
 

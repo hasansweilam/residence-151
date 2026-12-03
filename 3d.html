@@ -230,6 +230,7 @@ body.walking .panel{max-height:calc(100% - 360px)}
 .mep-legend b{font-size:13px}.mep-legend span{display:flex;align-items:center;gap:8px}.mep-legend i{width:12px;height:12px;flex:none;border-radius:2px}
 .mep-legend a{margin-top:4px;text-align:center;background:#C9A46A;color:#1a1208;text-decoration:none;padding:8px 10px;font-weight:600}
 .mep-legend[hidden],.mep-tip[hidden]{display:none!important}
+.mep-legend.min>*:not(b){display:none!important}.mep-legend .mep-tg{display:inline-block;transition:transform .2s;color:#C9A46A}.mep-legend.min .mep-tg{transform:rotate(-90deg)}
 .mep-legend .mep-sum{color:#fff;font-weight:600;border-top:1px solid rgba(255,255,255,.14);padding-top:6px}
 .mep-legend .mep-hint{color:#C9A46A;font-size:11px}
 .mep-legend .mep-chk{display:flex;gap:8px;align-items:center;cursor:pointer}
@@ -1514,8 +1515,8 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
   2022
  ],
  "WATER_IN": [
-  292,
-  790
+  798,
+  760
  ],
  "points": [
   {
@@ -2733,8 +2734,8 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
   {
    "room": "kit",
    "kind": "ded",
-   "x": 284.5,
-   "y": 1010.8,
+   "x": 284.2,
+   "y": 1004.4,
    "h": 0.4,
    "mods": 2,
    "c": "K2",
@@ -2754,15 +2755,15 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
   {
    "room": "kit",
    "kind": "ded",
-   "x": 561.9,
-   "y": 1014.2,
+   "x": 276.1,
+   "y": 838.8,
    "h": 0.4,
    "mods": 2,
    "c": "K3",
    "label": "Dishwasher outlet 20 A",
-   "nx": -0.1299,
-   "ny": -0.9915,
-   "ang": 3.0114,
+   "nx": 0.9988,
+   "ny": -0.0486,
+   "ang": -1.6194,
    "content": [
     "socket20"
    ],
@@ -2817,15 +2818,15 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
   {
    "room": "kit",
    "kind": "ded",
-   "x": 277.2,
-   "y": 860.6,
+   "x": 371.3,
+   "y": 775.2,
    "h": 1.8,
    "mods": 3,
    "c": "H2",
    "label": "Kitchen heater 30 L: 20 A outlet + 20 A switch with lamp",
-   "nx": 0.9988,
-   "ny": -0.0486,
-   "ang": -1.6194,
+   "nx": 0.1131,
+   "ny": 0.9936,
+   "ang": -0.1134,
    "content": [
     "socket20",
     "sw20"
@@ -2839,8 +2840,8 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
   {
    "room": "bath",
    "kind": "ded",
-   "x": 422.6,
-   "y": 1842.8,
+   "x": 421.3,
+   "y": 1832.3,
    "h": 1.8,
    "mods": 3,
    "c": "H1",
@@ -3247,8 +3248,8 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
     1000
    ],
    [
-    284.5,
-    1010.8
+    284.2,
+    1004.4
    ]
   ],
   "K3": [
@@ -3257,8 +3258,8 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
     1000
    ],
    [
-    561.9,
-    1014.2
+    276.1,
+    838.8
    ]
   ],
   "K4": [
@@ -3277,8 +3278,8 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
     1000
    ],
    [
-    422.6,
-    1842.8
+    421.3,
+    1832.3
    ]
   ],
   "H2": [
@@ -3287,8 +3288,8 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
     1000
    ],
    [
-    277.2,
-    860.6
+    371.3,
+    775.2
    ]
   ],
   "A1": [
@@ -4589,8 +4590,8 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
      {
       "room": "kit",
       "kind": "ded",
-      "x": 284.5,
-      "y": 1010.8,
+      "x": 284.2,
+      "y": 1004.4,
       "h": 0.4,
       "mods": 2,
       "c": "K2",
@@ -4608,11 +4609,11 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
       "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0633\u062f\u0627\u062f\u0629"
      }
     ],
-    "conduit_m": 9.4,
+    "conduit_m": 9.3,
     "wires": {
-     "L": 9.4,
-     "N": 9.4,
-     "E": 9.4,
+     "L": 9.3,
+     "N": 9.3,
+     "E": 9.3,
      "SW": 0
     }
    },
@@ -4629,15 +4630,15 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
      {
       "room": "kit",
       "kind": "ded",
-      "x": 561.9,
-      "y": 1014.2,
+      "x": 276.1,
+      "y": 838.8,
       "h": 0.4,
       "mods": 2,
       "c": "K3",
       "label": "Dishwasher outlet 20 A",
-      "nx": -0.1299,
-      "ny": -0.9915,
-      "ang": 3.0114,
+      "nx": 0.9988,
+      "ny": -0.0486,
+      "ang": -1.6194,
       "content": [
        "socket20"
       ],
@@ -4648,11 +4649,11 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
       "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0633\u062f\u0627\u062f\u0629"
      }
     ],
-    "conduit_m": 6.1,
+    "conduit_m": 11.3,
     "wires": {
-     "L": 6.1,
-     "N": 6.1,
-     "E": 6.1,
+     "L": 11.3,
+     "N": 11.3,
+     "E": 11.3,
      "SW": 0
     }
    },
@@ -4709,8 +4710,8 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
      {
       "room": "bath",
       "kind": "ded",
-      "x": 422.6,
-      "y": 1842.8,
+      "x": 421.3,
+      "y": 1832.3,
       "h": 1.8,
       "mods": 3,
       "c": "H1",
@@ -4729,11 +4730,11 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
       "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0645\u0641\u062a\u0627\u062d 20A \u0628\u0644\u0645\u0628\u0629"
      }
     ],
-    "conduit_m": 17.7,
+    "conduit_m": 17.6,
     "wires": {
-     "L": 17.7,
-     "N": 17.7,
-     "E": 17.7,
+     "L": 17.6,
+     "N": 17.6,
+     "E": 17.6,
      "SW": 0
     }
    },
@@ -4750,15 +4751,15 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
      {
       "room": "kit",
       "kind": "ded",
-      "x": 277.2,
-      "y": 860.6,
+      "x": 371.3,
+      "y": 775.2,
       "h": 1.8,
       "mods": 3,
       "c": "H2",
       "label": "Kitchen heater 30 L: 20 A outlet + 20 A switch with lamp",
-      "nx": 0.9988,
-      "ny": -0.0486,
-      "ang": -1.6194,
+      "nx": 0.1131,
+      "ny": 0.9936,
+      "ang": -0.1134,
       "content": [
        "socket20",
        "sw20"
@@ -4770,11 +4771,11 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
       "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0645\u0641\u062a\u0627\u062d 20A \u0628\u0644\u0645\u0628\u0629"
      }
     ],
-    "conduit_m": 11.0,
+    "conduit_m": 10.9,
     "wires": {
-     "L": 11.0,
-     "N": 11.0,
-     "E": 11.0,
+     "L": 10.9,
+     "N": 10.9,
+     "E": 10.9,
      "SW": 0
     }
    },
@@ -4968,1109 +4969,31 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
   "plumbing": {
    "fittings": [
     {
-     "where": "WC (floor mounted, concealed cistern line)",
-     "item": "PPR pipe cold",
-     "size": "20 mm PN20",
-     "qty": 2.0,
-     "rule": "Branch from the room manifold / heater, +15 % for bends and wall drops"
-    },
-    {
-     "where": "WC (floor mounted, concealed cistern line)",
-     "item": "PPR reducing tee",
-     "size": "25\u00d720 mm",
-     "qty": 1,
-     "rule": "Take-off from the main"
-    },
-    {
-     "where": "WC (floor mounted, concealed cistern line)",
-     "item": "PPR elbow 90\u00b0",
-     "size": "20 mm",
-     "qty": 3,
-     "rule": "One per change of direction + down/up into the wall"
-    },
-    {
-     "where": "WC (floor mounted, concealed cistern line)",
-     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
-     "size": "20 mm \u00d7 \u00bd\"",
-     "qty": 1,
-     "rule": "Wall outlet point"
-    },
-    {
-     "where": "WC (floor mounted, concealed cistern line)",
-     "item": "Angle valve (\u0645\u062d\u0628\u0633 \u0632\u0627\u0648\u064a\u0629)",
-     "size": "\u00bd\"",
-     "qty": 1,
-     "rule": "One per supply outlet"
-    },
-    {
-     "where": "WC (floor mounted, concealed cistern line)",
-     "item": "Flexible hose (\u0648\u0635\u0644\u0629 \u0645\u0631\u0646\u0629)",
-     "size": "\u00bd\" \u00d7 40 cm",
-     "qty": 1,
-     "rule": "Valve to fixture"
-    },
-    {
-     "where": "WC (floor mounted, concealed cistern line)",
-     "item": "UPVC drain pipe",
-     "size": "110 mm",
-     "qty": 1.3,
-     "rule": "To stack S1, +10 % and 0.5 m drop"
-    },
-    {
-     "where": "WC (floor mounted, concealed cistern line)",
-     "item": "UPVC elbow 87\u00b0",
-     "size": "110 mm",
-     "qty": 1,
-     "rule": "Fixture drop"
-    },
-    {
-     "where": "WC (floor mounted, concealed cistern line)",
-     "item": "WC pan connector (\u0648\u0635\u0644\u0629 \u0645\u0631\u062d\u0627\u0636)",
-     "size": "110 mm",
-     "qty": 1,
-     "rule": "Floor-mounted WC"
-    },
-    {
-     "where": "WC (floor mounted, concealed cistern line)",
-     "item": "UPVC Y-junction",
-     "size": "110\u00d7110 mm",
-     "qty": 1,
-     "rule": "Joins the branch to the stack line"
-    },
-    {
-     "where": "Bidet spray (shattaf) \u2013 guest WC",
-     "item": "PPR pipe cold",
-     "size": "20 mm PN20",
-     "qty": 1.5,
-     "rule": "Branch from the room manifold / heater, +15 % for bends and wall drops"
-    },
-    {
-     "where": "Bidet spray (shattaf) \u2013 guest WC",
-     "item": "PPR reducing tee",
-     "size": "25\u00d720 mm",
-     "qty": 1,
-     "rule": "Take-off from the main"
-    },
-    {
-     "where": "Bidet spray (shattaf) \u2013 guest WC",
-     "item": "PPR elbow 90\u00b0",
-     "size": "20 mm",
-     "qty": 3,
-     "rule": "One per change of direction + down/up into the wall"
-    },
-    {
-     "where": "Bidet spray (shattaf) \u2013 guest WC",
-     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
-     "size": "20 mm \u00d7 \u00bd\"",
-     "qty": 1,
-     "rule": "Wall outlet point"
-    },
-    {
-     "where": "Bidet spray (shattaf) \u2013 guest WC",
-     "item": "PPR pipe hot",
-     "size": "20 mm PN25",
-     "qty": 3.7,
-     "rule": "Branch from the room manifold / heater, +15 % for bends and wall drops"
-    },
-    {
-     "where": "Bidet spray (shattaf) \u2013 guest WC",
-     "item": "PPR equal tee",
-     "size": "20 mm",
-     "qty": 1,
-     "rule": "Take-off from the main"
-    },
-    {
-     "where": "Bidet spray (shattaf) \u2013 guest WC",
-     "item": "PPR elbow 90\u00b0",
-     "size": "20 mm",
-     "qty": 3,
-     "rule": "One per change of direction + down/up into the wall"
-    },
-    {
-     "where": "Bidet spray (shattaf) \u2013 guest WC",
-     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
-     "size": "20 mm \u00d7 \u00bd\"",
-     "qty": 1,
-     "rule": "Wall outlet point"
-    },
-    {
-     "where": "Bidet spray (shattaf) \u2013 guest WC",
-     "item": "Angle valve (\u0645\u062d\u0628\u0633 \u0632\u0627\u0648\u064a\u0629)",
-     "size": "\u00bd\"",
-     "qty": 2,
-     "rule": "One per supply outlet"
-    },
-    {
-     "where": "Wash basin \u2013 guest WC",
-     "item": "PPR pipe cold",
-     "size": "20 mm PN20",
-     "qty": 1.7,
-     "rule": "Branch from the room manifold / heater, +15 % for bends and wall drops"
-    },
-    {
-     "where": "Wash basin \u2013 guest WC",
-     "item": "PPR reducing tee",
-     "size": "25\u00d720 mm",
-     "qty": 1,
-     "rule": "Take-off from the main"
-    },
-    {
-     "where": "Wash basin \u2013 guest WC",
-     "item": "PPR elbow 90\u00b0",
-     "size": "20 mm",
-     "qty": 3,
-     "rule": "One per change of direction + down/up into the wall"
-    },
-    {
-     "where": "Wash basin \u2013 guest WC",
-     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
-     "size": "20 mm \u00d7 \u00bd\"",
-     "qty": 1,
-     "rule": "Wall outlet point"
-    },
-    {
-     "where": "Wash basin \u2013 guest WC",
-     "item": "PPR pipe hot",
-     "size": "20 mm PN25",
-     "qty": 5.3,
-     "rule": "Branch from the room manifold / heater, +15 % for bends and wall drops"
-    },
-    {
-     "where": "Wash basin \u2013 guest WC",
-     "item": "PPR equal tee",
-     "size": "20 mm",
-     "qty": 1,
-     "rule": "Take-off from the main"
-    },
-    {
-     "where": "Wash basin \u2013 guest WC",
-     "item": "PPR elbow 90\u00b0",
-     "size": "20 mm",
-     "qty": 3,
-     "rule": "One per change of direction + down/up into the wall"
-    },
-    {
-     "where": "Wash basin \u2013 guest WC",
-     "item": "PPR coupling (\u062c\u0644\u0628\u0629)",
-     "size": "20 mm",
-     "qty": 1,
-     "rule": "One every 4 m bar"
-    },
-    {
-     "where": "Wash basin \u2013 guest WC",
-     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
-     "size": "20 mm \u00d7 \u00bd\"",
-     "qty": 1,
-     "rule": "Wall outlet point"
-    },
-    {
-     "where": "Wash basin \u2013 guest WC",
-     "item": "Angle valve (\u0645\u062d\u0628\u0633 \u0632\u0627\u0648\u064a\u0629)",
-     "size": "\u00bd\"",
-     "qty": 2,
-     "rule": "One per supply outlet"
-    },
-    {
-     "where": "Wash basin \u2013 guest WC",
-     "item": "Flexible hose (\u0648\u0635\u0644\u0629 \u0645\u0631\u0646\u0629)",
-     "size": "\u00bd\" \u00d7 40 cm",
-     "qty": 2,
-     "rule": "Valve to fixture"
-    },
-    {
-     "where": "Wash basin \u2013 guest WC",
-     "item": "UPVC drain pipe",
-     "size": "50 mm",
-     "qty": 3.3,
-     "rule": "To stack S1, +10 % and 0.5 m drop"
-    },
-    {
-     "where": "Wash basin \u2013 guest WC",
-     "item": "UPVC elbow 87\u00b0",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Fixture drop"
-    },
-    {
-     "where": "Wash basin \u2013 guest WC",
-     "item": "UPVC elbow 45\u00b0",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Fall / direction change"
-    },
-    {
-     "where": "Wash basin \u2013 guest WC",
-     "item": "UPVC Y-junction / branch",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Into the floor trap or branch line"
-    },
-    {
-     "where": "Wash basin \u2013 guest WC",
-     "item": "Bottle trap (\u0633\u064a\u0641\u0648\u0646) + waste",
-     "size": "1\u00bc\"",
-     "qty": 1,
-     "rule": "Often supplied with the basin/sink \u2013 confirm"
-    },
-    {
-     "where": "Floor drain (gully trap) \u2013 guest WC",
-     "item": "UPVC drain pipe",
-     "size": "50 mm",
-     "qty": 2.6,
-     "rule": "To stack S1, +10 % and 0.5 m drop"
-    },
-    {
-     "where": "Floor drain (gully trap) \u2013 guest WC",
-     "item": "UPVC elbow 87\u00b0",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Fixture drop"
-    },
-    {
-     "where": "Floor drain (gully trap) \u2013 guest WC",
-     "item": "UPVC elbow 45\u00b0",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Fall / direction change"
-    },
-    {
-     "where": "Floor drain (gully trap) \u2013 guest WC",
-     "item": "Floor trap / gully (\u062c\u0627\u0644\u064a\u062a\u0631\u0627\u0628) 4 inlets + grating",
-     "size": "110 \u2192 50 mm",
-     "qty": 1,
-     "rule": "One per wet room"
-    },
-    {
-     "where": "Kitchen sink",
-     "item": "PPR pipe cold",
-     "size": "20 mm PN20",
-     "qty": 2.4,
-     "rule": "Branch from the room manifold / heater, +15 % for bends and wall drops"
-    },
-    {
-     "where": "Kitchen sink",
-     "item": "PPR reducing tee",
-     "size": "25\u00d720 mm",
-     "qty": 1,
-     "rule": "Take-off from the main"
-    },
-    {
-     "where": "Kitchen sink",
-     "item": "PPR elbow 90\u00b0",
-     "size": "20 mm",
-     "qty": 3,
-     "rule": "One per change of direction + down/up into the wall"
-    },
-    {
-     "where": "Kitchen sink",
-     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
-     "size": "20 mm \u00d7 \u00bd\"",
-     "qty": 1,
-     "rule": "Wall outlet point"
-    },
-    {
-     "where": "Kitchen sink",
-     "item": "PPR pipe hot",
-     "size": "20 mm PN25",
-     "qty": 2.3,
-     "rule": "Branch from the room manifold / heater, +15 % for bends and wall drops"
-    },
-    {
-     "where": "Kitchen sink",
-     "item": "PPR equal tee",
-     "size": "20 mm",
-     "qty": 1,
-     "rule": "Take-off from the main"
-    },
-    {
-     "where": "Kitchen sink",
-     "item": "PPR elbow 90\u00b0",
-     "size": "20 mm",
-     "qty": 3,
-     "rule": "One per change of direction + down/up into the wall"
-    },
-    {
-     "where": "Kitchen sink",
-     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
-     "size": "20 mm \u00d7 \u00bd\"",
-     "qty": 1,
-     "rule": "Wall outlet point"
-    },
-    {
-     "where": "Kitchen sink",
-     "item": "Angle valve (\u0645\u062d\u0628\u0633 \u0632\u0627\u0648\u064a\u0629)",
-     "size": "\u00bd\"",
-     "qty": 2,
-     "rule": "One per supply outlet"
-    },
-    {
-     "where": "Kitchen sink",
-     "item": "Flexible hose (\u0648\u0635\u0644\u0629 \u0645\u0631\u0646\u0629)",
-     "size": "\u00bd\" \u00d7 40 cm",
-     "qty": 2,
-     "rule": "Valve to fixture"
-    },
-    {
-     "where": "Kitchen sink",
-     "item": "UPVC drain pipe",
-     "size": "50 mm",
-     "qty": 2.2,
-     "rule": "To stack S1, +10 % and 0.5 m drop"
-    },
-    {
-     "where": "Kitchen sink",
-     "item": "UPVC elbow 87\u00b0",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Fixture drop"
-    },
-    {
-     "where": "Kitchen sink",
-     "item": "UPVC elbow 45\u00b0",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Fall / direction change"
-    },
-    {
-     "where": "Kitchen sink",
-     "item": "UPVC Y-junction / branch",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Into the floor trap or branch line"
-    },
-    {
-     "where": "Kitchen sink",
-     "item": "Bottle trap (\u0633\u064a\u0641\u0648\u0646) + waste",
-     "size": "1\u00bc\"",
-     "qty": 1,
-     "rule": "Often supplied with the basin/sink \u2013 confirm"
-    },
-    {
-     "where": "Dishwasher",
-     "item": "PPR pipe cold",
-     "size": "20 mm PN20",
-     "qty": 3.3,
-     "rule": "Branch from the room manifold / heater, +15 % for bends and wall drops"
-    },
-    {
-     "where": "Dishwasher",
-     "item": "PPR reducing tee",
-     "size": "25\u00d720 mm",
-     "qty": 1,
-     "rule": "Take-off from the main"
-    },
-    {
-     "where": "Dishwasher",
-     "item": "PPR elbow 90\u00b0",
-     "size": "20 mm",
-     "qty": 3,
-     "rule": "One per change of direction + down/up into the wall"
-    },
-    {
-     "where": "Dishwasher",
-     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
-     "size": "20 mm \u00d7 \u00bd\"",
-     "qty": 1,
-     "rule": "Wall outlet point"
-    },
-    {
-     "where": "Dishwasher",
-     "item": "Angle valve (\u0645\u062d\u0628\u0633 \u0632\u0627\u0648\u064a\u0629)",
-     "size": "\u00bd\"",
-     "qty": 1,
-     "rule": "One per supply outlet"
-    },
-    {
-     "where": "Dishwasher",
-     "item": "Flexible hose (\u0648\u0635\u0644\u0629 \u0645\u0631\u0646\u0629)",
-     "size": "\u00bd\" \u00d7 40 cm",
-     "qty": 1,
-     "rule": "Valve to fixture"
-    },
-    {
-     "where": "Dishwasher",
-     "item": "UPVC drain pipe",
-     "size": "50 mm",
-     "qty": 6.1,
-     "rule": "To stack S1, +10 % and 0.5 m drop"
-    },
-    {
-     "where": "Dishwasher",
-     "item": "UPVC elbow 87\u00b0",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Fixture drop"
-    },
-    {
-     "where": "Dishwasher",
-     "item": "UPVC elbow 45\u00b0",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Fall / direction change"
-    },
-    {
-     "where": "Dishwasher",
-     "item": "UPVC Y-junction / branch",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Into the floor trap or branch line"
-    },
-    {
-     "where": "Dishwasher",
-     "item": "Dishwasher spigot on sink trap",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Or a separate standpipe"
-    },
-    {
-     "where": "Washing machine",
-     "item": "PPR pipe cold",
-     "size": "20 mm PN20",
-     "qty": 2.8,
-     "rule": "Branch from the room manifold / heater, +15 % for bends and wall drops"
-    },
-    {
-     "where": "Washing machine",
-     "item": "PPR reducing tee",
-     "size": "25\u00d720 mm",
-     "qty": 1,
-     "rule": "Take-off from the main"
-    },
-    {
-     "where": "Washing machine",
-     "item": "PPR elbow 90\u00b0",
-     "size": "20 mm",
-     "qty": 3,
-     "rule": "One per change of direction + down/up into the wall"
-    },
-    {
-     "where": "Washing machine",
-     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
-     "size": "20 mm \u00d7 \u00bd\"",
-     "qty": 1,
-     "rule": "Wall outlet point"
-    },
-    {
-     "where": "Washing machine",
-     "item": "Washing-machine tap (\u0645\u062d\u0628\u0633 \u063a\u0633\u0627\u0644\u0629)",
-     "size": "\u00bd\" \u00d7 \u00be\"",
-     "qty": 1,
-     "rule": "Hose outlet"
-    },
-    {
-     "where": "Washing machine",
-     "item": "UPVC drain pipe",
-     "size": "50 mm",
-     "qty": 3.3,
-     "rule": "To stack S1, +10 % and 0.5 m drop"
-    },
-    {
-     "where": "Washing machine",
-     "item": "UPVC elbow 87\u00b0",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Fixture drop"
-    },
-    {
-     "where": "Washing machine",
-     "item": "UPVC elbow 45\u00b0",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Fall / direction change"
-    },
-    {
-     "where": "Washing machine",
-     "item": "UPVC Y-junction / branch",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Into the floor trap or branch line"
-    },
-    {
-     "where": "Washing machine",
-     "item": "Standpipe trap (\u0633\u064a\u0641\u0648\u0646 \u063a\u0633\u0627\u0644\u0629)",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Washing-machine drain"
-    },
-    {
-     "where": "Kitchen water heater 30 L",
-     "item": "PPR pipe cold",
-     "size": "20 mm PN20",
-     "qty": 3.0,
-     "rule": "Branch from the room manifold / heater, +15 % for bends and wall drops"
-    },
-    {
-     "where": "Kitchen water heater 30 L",
-     "item": "PPR reducing tee",
-     "size": "25\u00d720 mm",
-     "qty": 1,
-     "rule": "Take-off from the main"
-    },
-    {
-     "where": "Kitchen water heater 30 L",
-     "item": "PPR elbow 90\u00b0",
-     "size": "20 mm",
-     "qty": 3,
-     "rule": "One per change of direction + down/up into the wall"
-    },
-    {
-     "where": "Kitchen water heater 30 L",
-     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
-     "size": "20 mm \u00d7 \u00bd\"",
-     "qty": 2,
-     "rule": "Heater cold-in + hot-out"
-    },
-    {
-     "where": "Kitchen water heater 30 L",
-     "item": "Ball valve (\u0645\u062d\u0628\u0633) on heater inlet",
-     "size": "\u00bd\"",
-     "qty": 1,
-     "rule": "Isolates the heater"
-    },
-    {
-     "where": "Kitchen water heater 30 L",
-     "item": "Safety / pressure-relief valve (\u0635\u0645\u0627\u0645 \u0623\u0645\u0627\u0646)",
-     "size": "\u00bd\"",
-     "qty": 1,
-     "rule": "Usually supplied with the heater \u2013 confirm"
-    },
-    {
-     "where": "Kitchen water heater 30 L",
-     "item": "Flexible hose (\u0648\u0635\u0644\u0629 \u0645\u0631\u0646\u0629)",
-     "size": "\u00bd\" \u00d7 40 cm",
-     "qty": 2,
-     "rule": "Heater connections"
-    },
-    {
-     "where": "Floor drain \u2013 kitchen",
-     "item": "UPVC drain pipe",
-     "size": "50 mm",
-     "qty": 3.5,
-     "rule": "To stack S1, +10 % and 0.5 m drop"
-    },
-    {
-     "where": "Floor drain \u2013 kitchen",
-     "item": "UPVC elbow 87\u00b0",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Fixture drop"
-    },
-    {
-     "where": "Floor drain \u2013 kitchen",
-     "item": "UPVC elbow 45\u00b0",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Fall / direction change"
-    },
-    {
-     "where": "Floor drain \u2013 kitchen",
-     "item": "Floor trap / gully (\u062c\u0627\u0644\u064a\u062a\u0631\u0627\u0628) 4 inlets + grating",
-     "size": "110 \u2192 50 mm",
-     "qty": 1,
-     "rule": "One per wet room"
-    },
-    {
-     "where": "WC (floor mounted) \u2013 bathroom",
-     "item": "PPR pipe cold",
-     "size": "20 mm PN20",
-     "qty": 3.1,
-     "rule": "Branch from the room manifold / heater, +15 % for bends and wall drops"
-    },
-    {
-     "where": "WC (floor mounted) \u2013 bathroom",
-     "item": "PPR reducing tee",
-     "size": "25\u00d720 mm",
-     "qty": 1,
-     "rule": "Take-off from the main"
-    },
-    {
-     "where": "WC (floor mounted) \u2013 bathroom",
-     "item": "PPR elbow 90\u00b0",
-     "size": "20 mm",
-     "qty": 3,
-     "rule": "One per change of direction + down/up into the wall"
-    },
-    {
-     "where": "WC (floor mounted) \u2013 bathroom",
-     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
-     "size": "20 mm \u00d7 \u00bd\"",
-     "qty": 1,
-     "rule": "Wall outlet point"
-    },
-    {
-     "where": "WC (floor mounted) \u2013 bathroom",
-     "item": "Angle valve (\u0645\u062d\u0628\u0633 \u0632\u0627\u0648\u064a\u0629)",
-     "size": "\u00bd\"",
-     "qty": 1,
-     "rule": "One per supply outlet"
-    },
-    {
-     "where": "WC (floor mounted) \u2013 bathroom",
-     "item": "Flexible hose (\u0648\u0635\u0644\u0629 \u0645\u0631\u0646\u0629)",
-     "size": "\u00bd\" \u00d7 40 cm",
-     "qty": 1,
-     "rule": "Valve to fixture"
-    },
-    {
-     "where": "WC (floor mounted) \u2013 bathroom",
-     "item": "UPVC drain pipe",
-     "size": "110 mm",
-     "qty": 3.0,
-     "rule": "To stack S2, +10 % and 0.5 m drop"
-    },
-    {
-     "where": "WC (floor mounted) \u2013 bathroom",
-     "item": "UPVC elbow 87\u00b0",
-     "size": "110 mm",
-     "qty": 1,
-     "rule": "Fixture drop"
-    },
-    {
-     "where": "WC (floor mounted) \u2013 bathroom",
-     "item": "WC pan connector (\u0648\u0635\u0644\u0629 \u0645\u0631\u062d\u0627\u0636)",
-     "size": "110 mm",
-     "qty": 1,
-     "rule": "Floor-mounted WC"
-    },
-    {
-     "where": "WC (floor mounted) \u2013 bathroom",
-     "item": "UPVC Y-junction",
-     "size": "110\u00d7110 mm",
-     "qty": 1,
-     "rule": "Joins the branch to the stack line"
-    },
-    {
-     "where": "Bidet spray (shattaf) \u2013 bathroom",
-     "item": "PPR pipe cold",
-     "size": "20 mm PN20",
-     "qty": 2.5,
-     "rule": "Branch from the room manifold / heater, +15 % for bends and wall drops"
-    },
-    {
-     "where": "Bidet spray (shattaf) \u2013 bathroom",
-     "item": "PPR reducing tee",
-     "size": "25\u00d720 mm",
-     "qty": 1,
-     "rule": "Take-off from the main"
-    },
-    {
-     "where": "Bidet spray (shattaf) \u2013 bathroom",
-     "item": "PPR elbow 90\u00b0",
-     "size": "20 mm",
-     "qty": 3,
-     "rule": "One per change of direction + down/up into the wall"
-    },
-    {
-     "where": "Bidet spray (shattaf) \u2013 bathroom",
-     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
-     "size": "20 mm \u00d7 \u00bd\"",
-     "qty": 1,
-     "rule": "Wall outlet point"
-    },
-    {
-     "where": "Bidet spray (shattaf) \u2013 bathroom",
-     "item": "PPR pipe hot",
-     "size": "20 mm PN25",
-     "qty": 5.2,
-     "rule": "Branch from the room manifold / heater, +15 % for bends and wall drops"
-    },
-    {
-     "where": "Bidet spray (shattaf) \u2013 bathroom",
-     "item": "PPR equal tee",
-     "size": "20 mm",
-     "qty": 1,
-     "rule": "Take-off from the main"
-    },
-    {
-     "where": "Bidet spray (shattaf) \u2013 bathroom",
-     "item": "PPR elbow 90\u00b0",
-     "size": "20 mm",
-     "qty": 3,
-     "rule": "One per change of direction + down/up into the wall"
-    },
-    {
-     "where": "Bidet spray (shattaf) \u2013 bathroom",
-     "item": "PPR coupling (\u062c\u0644\u0628\u0629)",
-     "size": "20 mm",
-     "qty": 1,
-     "rule": "One every 4 m bar"
-    },
-    {
-     "where": "Bidet spray (shattaf) \u2013 bathroom",
-     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
-     "size": "20 mm \u00d7 \u00bd\"",
-     "qty": 1,
-     "rule": "Wall outlet point"
-    },
-    {
-     "where": "Bidet spray (shattaf) \u2013 bathroom",
-     "item": "Angle valve (\u0645\u062d\u0628\u0633 \u0632\u0627\u0648\u064a\u0629)",
-     "size": "\u00bd\"",
-     "qty": 2,
-     "rule": "One per supply outlet"
-    },
-    {
-     "where": "Wash basin / vanity \u2013 bathroom",
-     "item": "PPR pipe cold",
-     "size": "20 mm PN20",
-     "qty": 1.9,
-     "rule": "Branch from the room manifold / heater, +15 % for bends and wall drops"
-    },
-    {
-     "where": "Wash basin / vanity \u2013 bathroom",
-     "item": "PPR reducing tee",
-     "size": "25\u00d720 mm",
-     "qty": 1,
-     "rule": "Take-off from the main"
-    },
-    {
-     "where": "Wash basin / vanity \u2013 bathroom",
-     "item": "PPR elbow 90\u00b0",
-     "size": "20 mm",
-     "qty": 3,
-     "rule": "One per change of direction + down/up into the wall"
-    },
-    {
-     "where": "Wash basin / vanity \u2013 bathroom",
-     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
-     "size": "20 mm \u00d7 \u00bd\"",
-     "qty": 1,
-     "rule": "Wall outlet point"
-    },
-    {
-     "where": "Wash basin / vanity \u2013 bathroom",
-     "item": "PPR pipe hot",
-     "size": "20 mm PN25",
-     "qty": 2.9,
-     "rule": "Branch from the room manifold / heater, +15 % for bends and wall drops"
-    },
-    {
-     "where": "Wash basin / vanity \u2013 bathroom",
-     "item": "PPR equal tee",
-     "size": "20 mm",
-     "qty": 1,
-     "rule": "Take-off from the main"
-    },
-    {
-     "where": "Wash basin / vanity \u2013 bathroom",
-     "item": "PPR elbow 90\u00b0",
-     "size": "20 mm",
-     "qty": 3,
-     "rule": "One per change of direction + down/up into the wall"
-    },
-    {
-     "where": "Wash basin / vanity \u2013 bathroom",
-     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
-     "size": "20 mm \u00d7 \u00bd\"",
-     "qty": 1,
-     "rule": "Wall outlet point"
-    },
-    {
-     "where": "Wash basin / vanity \u2013 bathroom",
-     "item": "Angle valve (\u0645\u062d\u0628\u0633 \u0632\u0627\u0648\u064a\u0629)",
-     "size": "\u00bd\"",
-     "qty": 2,
-     "rule": "One per supply outlet"
-    },
-    {
-     "where": "Wash basin / vanity \u2013 bathroom",
-     "item": "Flexible hose (\u0648\u0635\u0644\u0629 \u0645\u0631\u0646\u0629)",
-     "size": "\u00bd\" \u00d7 40 cm",
-     "qty": 2,
-     "rule": "Valve to fixture"
-    },
-    {
-     "where": "Wash basin / vanity \u2013 bathroom",
-     "item": "UPVC drain pipe",
-     "size": "50 mm",
-     "qty": 4.0,
-     "rule": "To stack S2, +10 % and 0.5 m drop"
-    },
-    {
-     "where": "Wash basin / vanity \u2013 bathroom",
-     "item": "UPVC elbow 87\u00b0",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Fixture drop"
-    },
-    {
-     "where": "Wash basin / vanity \u2013 bathroom",
-     "item": "UPVC elbow 45\u00b0",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Fall / direction change"
-    },
-    {
-     "where": "Wash basin / vanity \u2013 bathroom",
-     "item": "UPVC Y-junction / branch",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Into the floor trap or branch line"
-    },
-    {
-     "where": "Wash basin / vanity \u2013 bathroom",
-     "item": "Bottle trap (\u0633\u064a\u0641\u0648\u0646) + waste",
-     "size": "1\u00bc\"",
-     "qty": 1,
-     "rule": "Often supplied with the basin/sink \u2013 confirm"
-    },
-    {
-     "where": "Shower (concealed mixer + rain head)",
-     "item": "PPR pipe cold",
-     "size": "20 mm PN20",
-     "qty": 2.0,
-     "rule": "Branch from the room manifold / heater, +15 % for bends and wall drops"
-    },
-    {
-     "where": "Shower (concealed mixer + rain head)",
-     "item": "PPR reducing tee",
-     "size": "25\u00d720 mm",
-     "qty": 1,
-     "rule": "Take-off from the main"
-    },
-    {
-     "where": "Shower (concealed mixer + rain head)",
-     "item": "PPR elbow 90\u00b0",
-     "size": "20 mm",
-     "qty": 3,
-     "rule": "One per change of direction + down/up into the wall"
-    },
-    {
-     "where": "Shower (concealed mixer + rain head)",
-     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
-     "size": "20 mm \u00d7 \u00bd\"",
-     "qty": 1,
-     "rule": "Wall outlet point"
-    },
-    {
-     "where": "Shower (concealed mixer + rain head)",
-     "item": "PPR pipe hot",
-     "size": "20 mm PN25",
-     "qty": 3.7,
-     "rule": "Branch from the room manifold / heater, +15 % for bends and wall drops"
-    },
-    {
-     "where": "Shower (concealed mixer + rain head)",
-     "item": "PPR equal tee",
-     "size": "20 mm",
-     "qty": 1,
-     "rule": "Take-off from the main"
-    },
-    {
-     "where": "Shower (concealed mixer + rain head)",
-     "item": "PPR elbow 90\u00b0",
-     "size": "20 mm",
-     "qty": 3,
-     "rule": "One per change of direction + down/up into the wall"
-    },
-    {
-     "where": "Shower (concealed mixer + rain head)",
-     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
-     "size": "20 mm \u00d7 \u00bd\"",
-     "qty": 1,
-     "rule": "Wall outlet point"
-    },
-    {
-     "where": "Shower (concealed mixer + rain head)",
-     "item": "Concealed shower mixer body (\u062e\u0644\u0627\u0637 \u062f\u0641\u0646)",
-     "size": "\u00bd\"",
-     "qty": 1,
-     "rule": "Fixed during the rough-in"
-    },
-    {
-     "where": "Shower (concealed mixer + rain head)",
-     "item": "UPVC drain pipe",
-     "size": "50 mm",
-     "qty": 1.8,
-     "rule": "To stack S2, +10 % and 0.5 m drop"
-    },
-    {
-     "where": "Shower (concealed mixer + rain head)",
-     "item": "UPVC elbow 87\u00b0",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Fixture drop"
-    },
-    {
-     "where": "Shower (concealed mixer + rain head)",
-     "item": "UPVC elbow 45\u00b0",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Fall / direction change"
-    },
-    {
-     "where": "Shower (concealed mixer + rain head)",
-     "item": "UPVC Y-junction / branch",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Into the floor trap or branch line"
-    },
-    {
-     "where": "Floor drain (gully trap) \u2013 bathroom",
-     "item": "UPVC drain pipe",
-     "size": "50 mm",
-     "qty": 3.1,
-     "rule": "To stack S2, +10 % and 0.5 m drop"
-    },
-    {
-     "where": "Floor drain (gully trap) \u2013 bathroom",
-     "item": "UPVC elbow 87\u00b0",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Fixture drop"
-    },
-    {
-     "where": "Floor drain (gully trap) \u2013 bathroom",
-     "item": "UPVC elbow 45\u00b0",
-     "size": "50 mm",
-     "qty": 1,
-     "rule": "Fall / direction change"
-    },
-    {
-     "where": "Floor drain (gully trap) \u2013 bathroom",
-     "item": "Floor trap / gully (\u062c\u0627\u0644\u064a\u062a\u0631\u0627\u0628) 4 inlets + grating",
-     "size": "110 \u2192 50 mm",
-     "qty": 1,
-     "rule": "One per wet room"
-    },
-    {
-     "where": "Bathroom water heater 50 L",
-     "item": "PPR pipe cold",
-     "size": "20 mm PN20",
-     "qty": 2.8,
-     "rule": "Branch from the room manifold / heater, +15 % for bends and wall drops"
-    },
-    {
-     "where": "Bathroom water heater 50 L",
-     "item": "PPR reducing tee",
-     "size": "25\u00d720 mm",
-     "qty": 1,
-     "rule": "Take-off from the main"
-    },
-    {
-     "where": "Bathroom water heater 50 L",
-     "item": "PPR elbow 90\u00b0",
-     "size": "20 mm",
-     "qty": 3,
-     "rule": "One per change of direction + down/up into the wall"
-    },
-    {
-     "where": "Bathroom water heater 50 L",
-     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
-     "size": "20 mm \u00d7 \u00bd\"",
-     "qty": 2,
-     "rule": "Heater cold-in + hot-out"
-    },
-    {
-     "where": "Bathroom water heater 50 L",
-     "item": "Ball valve (\u0645\u062d\u0628\u0633) on heater inlet",
-     "size": "\u00bd\"",
-     "qty": 1,
-     "rule": "Isolates the heater"
-    },
-    {
-     "where": "Bathroom water heater 50 L",
-     "item": "Safety / pressure-relief valve (\u0635\u0645\u0627\u0645 \u0623\u0645\u0627\u0646)",
-     "size": "\u00bd\"",
-     "qty": 1,
-     "rule": "Usually supplied with the heater \u2013 confirm"
-    },
-    {
-     "where": "Bathroom water heater 50 L",
-     "item": "Flexible hose (\u0648\u0635\u0644\u0629 \u0645\u0631\u0646\u0629)",
-     "size": "\u00bd\" \u00d7 40 cm",
-     "qty": 2,
-     "rule": "Heater connections"
-    },
-    {
-     "where": "Guest WC manifold",
-     "item": "Concealed stop valve cold (\u0645\u062d\u0628\u0633 \u062f\u0641\u0646)",
-     "size": "25 mm",
-     "qty": 1,
-     "rule": "Isolates the room"
-    },
-    {
-     "where": "Guest WC manifold",
-     "item": "Concealed stop valve hot (\u0645\u062d\u0628\u0633 \u062f\u0641\u0646)",
-     "size": "20 mm",
-     "qty": 1,
-     "rule": "Isolates the room (hot)"
-    },
-    {
-     "where": "Guest WC manifold",
-     "item": "PPR end cap / plug",
-     "size": "25 mm",
-     "qty": 1,
-     "rule": "Pressure test end of the manifold"
-    },
-    {
-     "where": "Kitchen manifold",
-     "item": "Concealed stop valve cold (\u0645\u062d\u0628\u0633 \u062f\u0641\u0646)",
-     "size": "25 mm",
-     "qty": 1,
-     "rule": "Isolates the room"
-    },
-    {
-     "where": "Kitchen manifold",
-     "item": "Concealed stop valve hot (\u0645\u062d\u0628\u0633 \u062f\u0641\u0646)",
-     "size": "20 mm",
-     "qty": 1,
-     "rule": "Isolates the room (hot)"
-    },
-    {
-     "where": "Kitchen manifold",
-     "item": "PPR end cap / plug",
-     "size": "25 mm",
-     "qty": 1,
-     "rule": "Pressure test end of the manifold"
-    },
-    {
-     "where": "Bathroom manifold",
-     "item": "Concealed stop valve cold (\u0645\u062d\u0628\u0633 \u062f\u0641\u0646)",
-     "size": "25 mm",
-     "qty": 1,
-     "rule": "Isolates the room"
-    },
-    {
-     "where": "Bathroom manifold",
-     "item": "Concealed stop valve hot (\u0645\u062d\u0628\u0633 \u062f\u0641\u0646)",
-     "size": "20 mm",
-     "qty": 1,
-     "rule": "Isolates the room (hot)"
-    },
-    {
-     "where": "Bathroom manifold",
-     "item": "PPR end cap / plug",
-     "size": "25 mm",
-     "qty": 1,
-     "rule": "Pressure test end of the manifold"
-    },
-    {
      "where": "Apartment cold main",
      "item": "PPR pipe cold main",
      "size": "25 mm PN20",
-     "qty": 28.5,
-     "rule": "Inlet valve \u2192 WC, kitchen and bathroom manifolds"
+     "qty": 20.7,
+     "rule": "Measured on the 3D route: inlet \u2192 hallway trunk \u2192 three manifolds (+ drops)"
     },
     {
      "where": "Apartment cold main",
      "item": "PPR elbow 90\u00b0",
      "size": "25 mm",
-     "qty": 8,
-     "rule": "Route bends (estimated from plan)"
+     "qty": 5,
+     "rule": "Counted on the route (bends + floor-to-wall at each manifold)"
     },
     {
      "where": "Apartment cold main",
      "item": "PPR equal tee",
      "size": "25 mm",
      "qty": 2,
-     "rule": "Split to the three manifolds"
+     "rule": "Trunk take-offs to the WC and kitchen"
     },
     {
      "where": "Apartment cold main",
      "item": "PPR coupling (\u062c\u0644\u0628\u0629)",
      "size": "25 mm",
-     "qty": 7,
+     "qty": 5,
      "rule": "One every 4 m bar"
     },
     {
@@ -6078,7 +5001,7 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
      "item": "Ball valve (\u0645\u062d\u0628\u0633 \u0631\u0626\u064a\u0633\u064a)",
      "size": "1\"",
      "qty": 1,
-     "rule": "At the apartment entrance after the riser"
+     "rule": "On the hallway wall at the entrance, 0.40 m"
     },
     {
      "where": "Apartment inlet",
@@ -6095,11 +5018,1026 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
      "rule": "Protects the riser"
     },
     {
-     "where": "Stack S1 (this floor)",
+     "where": "WC (concealed cistern) \u2013 guest WC",
+     "item": "PPR pipe cold",
+     "size": "20 mm PN20",
+     "qty": 4.4,
+     "rule": "Measured on the 3D route (floor run + wall drops)"
+    },
+    {
+     "where": "WC (concealed cistern) \u2013 guest WC",
+     "item": "PPR reducing tee",
+     "size": "25\u00d720 mm",
+     "qty": 1,
+     "rule": "Take-off from the manifold / heater header"
+    },
+    {
+     "where": "WC (concealed cistern) \u2013 guest WC",
+     "item": "PPR elbow 90\u00b0",
+     "size": "20 mm",
+     "qty": 3,
+     "rule": "Counted on the route: bends + down at the source + up at the wall"
+    },
+    {
+     "where": "WC (concealed cistern) \u2013 guest WC",
+     "item": "PPR coupling (\u062c\u0644\u0628\u0629)",
+     "size": "20 mm",
+     "qty": 1,
+     "rule": "One every 4 m bar"
+    },
+    {
+     "where": "Bidet spray (shattaf) \u2013 guest WC",
+     "item": "PPR pipe cold",
+     "size": "20 mm PN20",
+     "qty": 3.4,
+     "rule": "Measured on the 3D route (floor run + wall drops)"
+    },
+    {
+     "where": "Bidet spray (shattaf) \u2013 guest WC",
+     "item": "PPR reducing tee",
+     "size": "25\u00d720 mm",
+     "qty": 1,
+     "rule": "Take-off from the manifold / heater header"
+    },
+    {
+     "where": "Bidet spray (shattaf) \u2013 guest WC",
+     "item": "PPR elbow 90\u00b0",
+     "size": "20 mm",
+     "qty": 3,
+     "rule": "Counted on the route: bends + down at the source + up at the wall"
+    },
+    {
+     "where": "Bidet spray (shattaf) \u2013 guest WC",
+     "item": "PPR pipe hot",
+     "size": "20 mm PN25",
+     "qty": 3.1,
+     "rule": "Measured on the 3D route (floor run + wall drops)"
+    },
+    {
+     "where": "Bidet spray (shattaf) \u2013 guest WC",
+     "item": "PPR equal tee",
+     "size": "20 mm",
+     "qty": 1,
+     "rule": "Take-off from the manifold / heater header"
+    },
+    {
+     "where": "Bidet spray (shattaf) \u2013 guest WC",
+     "item": "PPR elbow 90\u00b0",
+     "size": "20 mm",
+     "qty": 3,
+     "rule": "Counted on the route: bends + down at the source + up at the wall"
+    },
+    {
+     "where": "Wash basin \u2013 guest WC",
+     "item": "PPR pipe cold",
+     "size": "20 mm PN20",
+     "qty": 3.3,
+     "rule": "Measured on the 3D route (floor run + wall drops)"
+    },
+    {
+     "where": "Wash basin \u2013 guest WC",
+     "item": "PPR reducing tee",
+     "size": "25\u00d720 mm",
+     "qty": 1,
+     "rule": "Take-off from the manifold / heater header"
+    },
+    {
+     "where": "Wash basin \u2013 guest WC",
+     "item": "PPR elbow 90\u00b0",
+     "size": "20 mm",
+     "qty": 3,
+     "rule": "Counted on the route: bends + down at the source + up at the wall"
+    },
+    {
+     "where": "Wash basin \u2013 guest WC",
+     "item": "PPR pipe hot",
+     "size": "20 mm PN25",
+     "qty": 4.8,
+     "rule": "Measured on the 3D route (floor run + wall drops)"
+    },
+    {
+     "where": "Wash basin \u2013 guest WC",
+     "item": "PPR equal tee",
+     "size": "20 mm",
+     "qty": 1,
+     "rule": "Take-off from the manifold / heater header"
+    },
+    {
+     "where": "Wash basin \u2013 guest WC",
+     "item": "PPR elbow 90\u00b0",
+     "size": "20 mm",
+     "qty": 3,
+     "rule": "Counted on the route: bends + down at the source + up at the wall"
+    },
+    {
+     "where": "Wash basin \u2013 guest WC",
+     "item": "PPR coupling (\u062c\u0644\u0628\u0629)",
+     "size": "20 mm",
+     "qty": 1,
+     "rule": "One every 4 m bar"
+    },
+    {
+     "where": "Kitchen sink",
+     "item": "PPR pipe cold",
+     "size": "20 mm PN20",
+     "qty": 6.3,
+     "rule": "Measured on the 3D route (floor run + wall drops)"
+    },
+    {
+     "where": "Kitchen sink",
+     "item": "PPR reducing tee",
+     "size": "25\u00d720 mm",
+     "qty": 1,
+     "rule": "Take-off from the manifold / heater header"
+    },
+    {
+     "where": "Kitchen sink",
+     "item": "PPR elbow 90\u00b0",
+     "size": "20 mm",
+     "qty": 3,
+     "rule": "Counted on the route: bends + down at the source + up at the wall"
+    },
+    {
+     "where": "Kitchen sink",
+     "item": "PPR coupling (\u062c\u0644\u0628\u0629)",
+     "size": "20 mm",
+     "qty": 1,
+     "rule": "One every 4 m bar"
+    },
+    {
+     "where": "Kitchen sink",
+     "item": "PPR pipe hot",
+     "size": "20 mm PN25",
+     "qty": 4.4,
+     "rule": "Measured on the 3D route (floor run + wall drops)"
+    },
+    {
+     "where": "Kitchen sink",
+     "item": "PPR equal tee",
+     "size": "20 mm",
+     "qty": 1,
+     "rule": "Take-off from the manifold / heater header"
+    },
+    {
+     "where": "Kitchen sink",
+     "item": "PPR elbow 90\u00b0",
+     "size": "20 mm",
+     "qty": 3,
+     "rule": "Counted on the route: bends + down at the source + up at the wall"
+    },
+    {
+     "where": "Kitchen sink",
+     "item": "PPR coupling (\u062c\u0644\u0628\u0629)",
+     "size": "20 mm",
+     "qty": 1,
+     "rule": "One every 4 m bar"
+    },
+    {
+     "where": "Dishwasher",
+     "item": "PPR pipe cold",
+     "size": "20 mm PN20",
+     "qty": 5.7,
+     "rule": "Measured on the 3D route (floor run + wall drops)"
+    },
+    {
+     "where": "Dishwasher",
+     "item": "PPR reducing tee",
+     "size": "25\u00d720 mm",
+     "qty": 1,
+     "rule": "Take-off from the manifold / heater header"
+    },
+    {
+     "where": "Dishwasher",
+     "item": "PPR elbow 90\u00b0",
+     "size": "20 mm",
+     "qty": 3,
+     "rule": "Counted on the route: bends + down at the source + up at the wall"
+    },
+    {
+     "where": "Dishwasher",
+     "item": "PPR coupling (\u062c\u0644\u0628\u0629)",
+     "size": "20 mm",
+     "qty": 1,
+     "rule": "One every 4 m bar"
+    },
+    {
+     "where": "Washing machine",
+     "item": "PPR pipe cold",
+     "size": "20 mm PN20",
+     "qty": 7.3,
+     "rule": "Measured on the 3D route (floor run + wall drops)"
+    },
+    {
+     "where": "Washing machine",
+     "item": "PPR reducing tee",
+     "size": "25\u00d720 mm",
+     "qty": 1,
+     "rule": "Take-off from the manifold / heater header"
+    },
+    {
+     "where": "Washing machine",
+     "item": "PPR elbow 90\u00b0",
+     "size": "20 mm",
+     "qty": 3,
+     "rule": "Counted on the route: bends + down at the source + up at the wall"
+    },
+    {
+     "where": "Washing machine",
+     "item": "PPR coupling (\u062c\u0644\u0628\u0629)",
+     "size": "20 mm",
+     "qty": 1,
+     "rule": "One every 4 m bar"
+    },
+    {
+     "where": "WC (concealed cistern) \u2013 bathroom",
+     "item": "PPR pipe cold",
+     "size": "20 mm PN20",
+     "qty": 4.4,
+     "rule": "Measured on the 3D route (floor run + wall drops)"
+    },
+    {
+     "where": "WC (concealed cistern) \u2013 bathroom",
+     "item": "PPR reducing tee",
+     "size": "25\u00d720 mm",
+     "qty": 1,
+     "rule": "Take-off from the manifold / heater header"
+    },
+    {
+     "where": "WC (concealed cistern) \u2013 bathroom",
+     "item": "PPR elbow 90\u00b0",
+     "size": "20 mm",
+     "qty": 3,
+     "rule": "Counted on the route: bends + down at the source + up at the wall"
+    },
+    {
+     "where": "WC (concealed cistern) \u2013 bathroom",
+     "item": "PPR coupling (\u062c\u0644\u0628\u0629)",
+     "size": "20 mm",
+     "qty": 1,
+     "rule": "One every 4 m bar"
+    },
+    {
+     "where": "Bidet spray (shattaf) \u2013 bathroom",
+     "item": "PPR pipe cold",
+     "size": "20 mm PN20",
+     "qty": 3.4,
+     "rule": "Measured on the 3D route (floor run + wall drops)"
+    },
+    {
+     "where": "Bidet spray (shattaf) \u2013 bathroom",
+     "item": "PPR reducing tee",
+     "size": "25\u00d720 mm",
+     "qty": 1,
+     "rule": "Take-off from the manifold / heater header"
+    },
+    {
+     "where": "Bidet spray (shattaf) \u2013 bathroom",
+     "item": "PPR elbow 90\u00b0",
+     "size": "20 mm",
+     "qty": 3,
+     "rule": "Counted on the route: bends + down at the source + up at the wall"
+    },
+    {
+     "where": "Bidet spray (shattaf) \u2013 bathroom",
+     "item": "PPR pipe hot",
+     "size": "20 mm PN25",
+     "qty": 6.4,
+     "rule": "Measured on the 3D route (floor run + wall drops)"
+    },
+    {
+     "where": "Bidet spray (shattaf) \u2013 bathroom",
+     "item": "PPR equal tee",
+     "size": "20 mm",
+     "qty": 1,
+     "rule": "Take-off from the manifold / heater header"
+    },
+    {
+     "where": "Bidet spray (shattaf) \u2013 bathroom",
+     "item": "PPR elbow 90\u00b0",
+     "size": "20 mm",
+     "qty": 3,
+     "rule": "Counted on the route: bends + down at the source + up at the wall"
+    },
+    {
+     "where": "Bidet spray (shattaf) \u2013 bathroom",
+     "item": "PPR coupling (\u062c\u0644\u0628\u0629)",
+     "size": "20 mm",
+     "qty": 1,
+     "rule": "One every 4 m bar"
+    },
+    {
+     "where": "Wash basin / vanity \u2013 bathroom",
+     "item": "PPR pipe cold",
+     "size": "20 mm PN20",
+     "qty": 3.3,
+     "rule": "Measured on the 3D route (floor run + wall drops)"
+    },
+    {
+     "where": "Wash basin / vanity \u2013 bathroom",
+     "item": "PPR reducing tee",
+     "size": "25\u00d720 mm",
+     "qty": 1,
+     "rule": "Take-off from the manifold / heater header"
+    },
+    {
+     "where": "Wash basin / vanity \u2013 bathroom",
+     "item": "PPR elbow 90\u00b0",
+     "size": "20 mm",
+     "qty": 3,
+     "rule": "Counted on the route: bends + down at the source + up at the wall"
+    },
+    {
+     "where": "Wash basin / vanity \u2013 bathroom",
+     "item": "PPR pipe hot",
+     "size": "20 mm PN25",
+     "qty": 4.3,
+     "rule": "Measured on the 3D route (floor run + wall drops)"
+    },
+    {
+     "where": "Wash basin / vanity \u2013 bathroom",
+     "item": "PPR equal tee",
+     "size": "20 mm",
+     "qty": 1,
+     "rule": "Take-off from the manifold / heater header"
+    },
+    {
+     "where": "Wash basin / vanity \u2013 bathroom",
+     "item": "PPR elbow 90\u00b0",
+     "size": "20 mm",
+     "qty": 3,
+     "rule": "Counted on the route: bends + down at the source + up at the wall"
+    },
+    {
+     "where": "Wash basin / vanity \u2013 bathroom",
+     "item": "PPR coupling (\u062c\u0644\u0628\u0629)",
+     "size": "20 mm",
+     "qty": 1,
+     "rule": "One every 4 m bar"
+    },
+    {
+     "where": "Shower (concealed mixer + rain head)",
+     "item": "PPR pipe cold",
+     "size": "20 mm PN20",
+     "qty": 6.9,
+     "rule": "Measured on the 3D route (floor run + wall drops)"
+    },
+    {
+     "where": "Shower (concealed mixer + rain head)",
+     "item": "PPR reducing tee",
+     "size": "25\u00d720 mm",
+     "qty": 1,
+     "rule": "Take-off from the manifold / heater header"
+    },
+    {
+     "where": "Shower (concealed mixer + rain head)",
+     "item": "PPR elbow 90\u00b0",
+     "size": "20 mm",
+     "qty": 3,
+     "rule": "Counted on the route: bends + down at the source + up at the wall"
+    },
+    {
+     "where": "Shower (concealed mixer + rain head)",
+     "item": "PPR coupling (\u062c\u0644\u0628\u0629)",
+     "size": "20 mm",
+     "qty": 1,
+     "rule": "One every 4 m bar"
+    },
+    {
+     "where": "Shower (concealed mixer + rain head)",
+     "item": "PPR pipe hot",
+     "size": "20 mm PN25",
+     "qty": 5.3,
+     "rule": "Measured on the 3D route (floor run + wall drops)"
+    },
+    {
+     "where": "Shower (concealed mixer + rain head)",
+     "item": "PPR equal tee",
+     "size": "20 mm",
+     "qty": 1,
+     "rule": "Take-off from the manifold / heater header"
+    },
+    {
+     "where": "Shower (concealed mixer + rain head)",
+     "item": "PPR elbow 90\u00b0",
+     "size": "20 mm",
+     "qty": 3,
+     "rule": "Counted on the route: bends + down at the source + up at the wall"
+    },
+    {
+     "where": "Shower (concealed mixer + rain head)",
+     "item": "PPR coupling (\u062c\u0644\u0628\u0629)",
+     "size": "20 mm",
+     "qty": 1,
+     "rule": "One every 4 m bar"
+    },
+    {
+     "where": "WC (concealed cistern) \u2013 guest WC",
+     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
+     "size": "20 mm \u00d7 \u00bd\"",
+     "qty": 1,
+     "rule": "One per wall outlet"
+    },
+    {
+     "where": "WC (concealed cistern) \u2013 guest WC",
+     "item": "Angle valve (\u0645\u062d\u0628\u0633 \u0632\u0627\u0648\u064a\u0629)",
+     "size": "\u00bd\"",
+     "qty": 1,
+     "rule": "One per supply outlet"
+    },
+    {
+     "where": "WC (concealed cistern) \u2013 guest WC",
+     "item": "Flexible hose (\u0648\u0635\u0644\u0629 \u0645\u0631\u0646\u0629)",
+     "size": "\u00bd\" \u00d7 40 cm",
+     "qty": 1,
+     "rule": "Valve to fixture"
+    },
+    {
+     "where": "Bidet spray (shattaf) \u2013 guest WC",
+     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
+     "size": "20 mm \u00d7 \u00bd\"",
+     "qty": 2,
+     "rule": "One per wall outlet"
+    },
+    {
+     "where": "Bidet spray (shattaf) \u2013 guest WC",
+     "item": "Angle valve (\u0645\u062d\u0628\u0633 \u0632\u0627\u0648\u064a\u0629)",
+     "size": "\u00bd\"",
+     "qty": 2,
+     "rule": "One per supply outlet"
+    },
+    {
+     "where": "Wash basin \u2013 guest WC",
+     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
+     "size": "20 mm \u00d7 \u00bd\"",
+     "qty": 2,
+     "rule": "One per wall outlet"
+    },
+    {
+     "where": "Wash basin \u2013 guest WC",
+     "item": "Angle valve (\u0645\u062d\u0628\u0633 \u0632\u0627\u0648\u064a\u0629)",
+     "size": "\u00bd\"",
+     "qty": 2,
+     "rule": "One per supply outlet"
+    },
+    {
+     "where": "Wash basin \u2013 guest WC",
+     "item": "Flexible hose (\u0648\u0635\u0644\u0629 \u0645\u0631\u0646\u0629)",
+     "size": "\u00bd\" \u00d7 40 cm",
+     "qty": 2,
+     "rule": "Valve to fixture"
+    },
+    {
+     "where": "Kitchen sink",
+     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
+     "size": "20 mm \u00d7 \u00bd\"",
+     "qty": 2,
+     "rule": "One per wall outlet"
+    },
+    {
+     "where": "Kitchen sink",
+     "item": "Angle valve (\u0645\u062d\u0628\u0633 \u0632\u0627\u0648\u064a\u0629)",
+     "size": "\u00bd\"",
+     "qty": 2,
+     "rule": "One per supply outlet"
+    },
+    {
+     "where": "Kitchen sink",
+     "item": "Flexible hose (\u0648\u0635\u0644\u0629 \u0645\u0631\u0646\u0629)",
+     "size": "\u00bd\" \u00d7 40 cm",
+     "qty": 2,
+     "rule": "Valve to fixture"
+    },
+    {
+     "where": "Dishwasher",
+     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
+     "size": "20 mm \u00d7 \u00bd\"",
+     "qty": 1,
+     "rule": "One per wall outlet"
+    },
+    {
+     "where": "Dishwasher",
+     "item": "Angle valve (\u0645\u062d\u0628\u0633 \u0632\u0627\u0648\u064a\u0629)",
+     "size": "\u00bd\"",
+     "qty": 1,
+     "rule": "One per supply outlet"
+    },
+    {
+     "where": "Dishwasher",
+     "item": "Flexible hose (\u0648\u0635\u0644\u0629 \u0645\u0631\u0646\u0629)",
+     "size": "\u00bd\" \u00d7 40 cm",
+     "qty": 1,
+     "rule": "Valve to fixture"
+    },
+    {
+     "where": "Washing machine",
+     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
+     "size": "20 mm \u00d7 \u00bd\"",
+     "qty": 1,
+     "rule": "One per wall outlet"
+    },
+    {
+     "where": "Washing machine",
+     "item": "Washing-machine tap (\u0645\u062d\u0628\u0633 \u063a\u0633\u0627\u0644\u0629)",
+     "size": "\u00bd\" \u00d7 \u00be\"",
+     "qty": 1,
+     "rule": "At 0.60 m behind the machine"
+    },
+    {
+     "where": "WC (concealed cistern) \u2013 bathroom",
+     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
+     "size": "20 mm \u00d7 \u00bd\"",
+     "qty": 1,
+     "rule": "One per wall outlet"
+    },
+    {
+     "where": "WC (concealed cistern) \u2013 bathroom",
+     "item": "Angle valve (\u0645\u062d\u0628\u0633 \u0632\u0627\u0648\u064a\u0629)",
+     "size": "\u00bd\"",
+     "qty": 1,
+     "rule": "One per supply outlet"
+    },
+    {
+     "where": "WC (concealed cistern) \u2013 bathroom",
+     "item": "Flexible hose (\u0648\u0635\u0644\u0629 \u0645\u0631\u0646\u0629)",
+     "size": "\u00bd\" \u00d7 40 cm",
+     "qty": 1,
+     "rule": "Valve to fixture"
+    },
+    {
+     "where": "Bidet spray (shattaf) \u2013 bathroom",
+     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
+     "size": "20 mm \u00d7 \u00bd\"",
+     "qty": 2,
+     "rule": "One per wall outlet"
+    },
+    {
+     "where": "Bidet spray (shattaf) \u2013 bathroom",
+     "item": "Angle valve (\u0645\u062d\u0628\u0633 \u0632\u0627\u0648\u064a\u0629)",
+     "size": "\u00bd\"",
+     "qty": 2,
+     "rule": "One per supply outlet"
+    },
+    {
+     "where": "Wash basin / vanity \u2013 bathroom",
+     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
+     "size": "20 mm \u00d7 \u00bd\"",
+     "qty": 2,
+     "rule": "One per wall outlet"
+    },
+    {
+     "where": "Wash basin / vanity \u2013 bathroom",
+     "item": "Angle valve (\u0645\u062d\u0628\u0633 \u0632\u0627\u0648\u064a\u0629)",
+     "size": "\u00bd\"",
+     "qty": 2,
+     "rule": "One per supply outlet"
+    },
+    {
+     "where": "Wash basin / vanity \u2013 bathroom",
+     "item": "Flexible hose (\u0648\u0635\u0644\u0629 \u0645\u0631\u0646\u0629)",
+     "size": "\u00bd\" \u00d7 40 cm",
+     "qty": 2,
+     "rule": "Valve to fixture"
+    },
+    {
+     "where": "Shower (concealed mixer + rain head)",
+     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
+     "size": "20 mm \u00d7 \u00bd\"",
+     "qty": 2,
+     "rule": "One per wall outlet"
+    },
+    {
+     "where": "Shower (concealed mixer + rain head)",
+     "item": "Concealed shower mixer body (\u062e\u0644\u0627\u0637 \u062f\u0641\u0646)",
+     "size": "\u00bd\"",
+     "qty": 1,
+     "rule": "Fixed during the rough-in at 1.10 m"
+    },
+    {
+     "where": "Kitchen water heater 30 L",
+     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
+     "size": "20 mm \u00d7 \u00bd\"",
+     "qty": 2,
+     "rule": "Heater cold-in + hot-out"
+    },
+    {
+     "where": "Kitchen water heater 30 L",
+     "item": "Ball valve (\u0645\u062d\u0628\u0633) on heater inlet",
+     "size": "\u00bd\"",
+     "qty": 1,
+     "rule": "Isolates the heater"
+    },
+    {
+     "where": "Kitchen water heater 30 L",
+     "item": "Safety / pressure-relief valve (\u0635\u0645\u0627\u0645 \u0623\u0645\u0627\u0646)",
+     "size": "\u00bd\"",
+     "qty": 1,
+     "rule": "Usually supplied with the heater \u2013 confirm"
+    },
+    {
+     "where": "Kitchen water heater 30 L",
+     "item": "Flexible hose (\u0648\u0635\u0644\u0629 \u0645\u0631\u0646\u0629)",
+     "size": "\u00bd\" \u00d7 40 cm",
+     "qty": 2,
+     "rule": "Heater connections"
+    },
+    {
+     "where": "Bathroom water heater 50 L",
+     "item": "PPR female threaded elbow (\u0643\u0648\u0639 \u0633\u0646 \u062f\u0627\u062e\u0644\u064a)",
+     "size": "20 mm \u00d7 \u00bd\"",
+     "qty": 2,
+     "rule": "Heater cold-in + hot-out"
+    },
+    {
+     "where": "Bathroom water heater 50 L",
+     "item": "Ball valve (\u0645\u062d\u0628\u0633) on heater inlet",
+     "size": "\u00bd\"",
+     "qty": 1,
+     "rule": "Isolates the heater"
+    },
+    {
+     "where": "Bathroom water heater 50 L",
+     "item": "Safety / pressure-relief valve (\u0635\u0645\u0627\u0645 \u0623\u0645\u0627\u0646)",
+     "size": "\u00bd\"",
+     "qty": 1,
+     "rule": "Usually supplied with the heater \u2013 confirm"
+    },
+    {
+     "where": "Bathroom water heater 50 L",
+     "item": "Flexible hose (\u0648\u0635\u0644\u0629 \u0645\u0631\u0646\u0629)",
+     "size": "\u00bd\" \u00d7 40 cm",
+     "qty": 2,
+     "rule": "Heater connections"
+    },
+    {
+     "where": "Guest WC manifold",
+     "item": "Concealed stop valve cold (\u0645\u062d\u0628\u0633 \u062f\u0641\u0646)",
+     "size": "25 mm",
+     "qty": 1,
+     "rule": "Isolates the room (1.00 m, behind an access cover)"
+    },
+    {
+     "where": "Guest WC manifold",
+     "item": "Concealed stop valve hot (\u0645\u062d\u0628\u0633 \u062f\u0641\u0646)",
+     "size": "20 mm",
+     "qty": 1,
+     "rule": "Isolates the room (hot)"
+    },
+    {
+     "where": "Guest WC manifold",
+     "item": "PPR end cap / plug",
+     "size": "25 mm",
+     "qty": 1,
+     "rule": "Closes the manifold header"
+    },
+    {
+     "where": "Kitchen manifold",
+     "item": "Concealed stop valve cold (\u0645\u062d\u0628\u0633 \u062f\u0641\u0646)",
+     "size": "25 mm",
+     "qty": 1,
+     "rule": "Isolates the room (1.00 m, behind an access cover)"
+    },
+    {
+     "where": "Kitchen manifold",
+     "item": "Concealed stop valve hot (\u0645\u062d\u0628\u0633 \u062f\u0641\u0646)",
+     "size": "20 mm",
+     "qty": 1,
+     "rule": "Isolates the room (hot)"
+    },
+    {
+     "where": "Kitchen manifold",
+     "item": "PPR end cap / plug",
+     "size": "25 mm",
+     "qty": 1,
+     "rule": "Closes the manifold header"
+    },
+    {
+     "where": "Bathroom manifold",
+     "item": "Concealed stop valve cold (\u0645\u062d\u0628\u0633 \u062f\u0641\u0646)",
+     "size": "25 mm",
+     "qty": 1,
+     "rule": "Isolates the room (1.00 m, behind an access cover)"
+    },
+    {
+     "where": "Bathroom manifold",
+     "item": "Concealed stop valve hot (\u0645\u062d\u0628\u0633 \u062f\u0641\u0646)",
+     "size": "20 mm",
+     "qty": 1,
+     "rule": "Isolates the room (hot)"
+    },
+    {
+     "where": "Bathroom manifold",
+     "item": "PPR end cap / plug",
+     "size": "25 mm",
+     "qty": 1,
+     "rule": "Closes the manifold header"
+    },
+    {
+     "where": "Kitchen water heater 30 L",
+     "item": "PPR pipe cold",
+     "size": "20 mm PN20",
+     "qty": 6.9,
+     "rule": "Measured on the 3D route"
+    },
+    {
+     "where": "Kitchen water heater 30 L",
+     "item": "PPR reducing tee",
+     "size": "25\u00d720 mm",
+     "qty": 1,
+     "rule": "Take-off from the manifold"
+    },
+    {
+     "where": "Kitchen water heater 30 L",
+     "item": "PPR elbow 90\u00b0",
+     "size": "20 mm",
+     "qty": 3,
+     "rule": "Counted on the route"
+    },
+    {
+     "where": "Bathroom water heater 50 L",
+     "item": "PPR pipe cold",
+     "size": "20 mm PN20",
+     "qty": 5.9,
+     "rule": "Measured on the 3D route"
+    },
+    {
+     "where": "Bathroom water heater 50 L",
+     "item": "PPR reducing tee",
+     "size": "25\u00d720 mm",
+     "qty": 1,
+     "rule": "Take-off from the manifold"
+    },
+    {
+     "where": "Bathroom water heater 50 L",
+     "item": "PPR elbow 90\u00b0",
+     "size": "20 mm",
+     "qty": 3,
+     "rule": "Counted on the route"
+    },
+    {
+     "where": "WC (concealed cistern) \u2013 guest WC",
+     "item": "UPVC drain pipe",
+     "size": "110 mm",
+     "qty": 1.1,
+     "rule": "Measured on the 3D route to the stack S1"
+    },
+    {
+     "where": "WC (concealed cistern) \u2013 guest WC",
+     "item": "UPVC elbow 87\u00b0",
+     "size": "110 mm",
+     "qty": 1,
+     "rule": "Counted on the route (+ drop from the wall outlet)"
+    },
+    {
+     "where": "WC (concealed cistern) \u2013 guest WC",
+     "item": "WC pan connector (\u0648\u0635\u0644\u0629 \u0645\u0631\u062d\u0627\u0636)",
+     "size": "110 mm",
+     "qty": 1,
+     "rule": "Floor-mounted WC"
+    },
+    {
+     "where": "WC (concealed cistern) \u2013 guest WC",
      "item": "UPVC Y-junction on stack",
      "size": "110 mm",
      "qty": 1,
-     "rule": "Branch connection per floor"
+     "rule": "Joins the stack"
+    },
+    {
+     "where": "Wash basin \u2013 guest WC",
+     "item": "UPVC drain pipe",
+     "size": "50 mm",
+     "qty": 1.5,
+     "rule": "Measured on the 3D route to the floor trap (Guest WC)"
+    },
+    {
+     "where": "Wash basin \u2013 guest WC",
+     "item": "UPVC elbow 87\u00b0",
+     "size": "50 mm",
+     "qty": 2,
+     "rule": "Counted on the route (+ drop from the wall outlet)"
+    },
+    {
+     "where": "Wash basin \u2013 guest WC",
+     "item": "Bottle trap (\u0633\u064a\u0641\u0648\u0646) + waste",
+     "size": "1\u00bc\"",
+     "qty": 1,
+     "rule": "Often supplied with the basin/sink \u2013 confirm"
+    },
+    {
+     "where": "Kitchen sink",
+     "item": "UPVC drain pipe",
+     "size": "50 mm",
+     "qty": 2.4,
+     "rule": "Measured on the 3D route to the floor trap (Kitchen)"
+    },
+    {
+     "where": "Kitchen sink",
+     "item": "UPVC elbow 87\u00b0",
+     "size": "50 mm",
+     "qty": 2,
+     "rule": "Counted on the route (+ drop from the wall outlet)"
+    },
+    {
+     "where": "Kitchen sink",
+     "item": "Bottle trap (\u0633\u064a\u0641\u0648\u0646) + waste",
+     "size": "1\u00bc\"",
+     "qty": 1,
+     "rule": "Often supplied with the basin/sink \u2013 confirm"
+    },
+    {
+     "where": "Dishwasher",
+     "item": "UPVC drain pipe",
+     "size": "50 mm",
+     "qty": 2.6,
+     "rule": "Measured on the 3D route to the floor trap (Kitchen)"
+    },
+    {
+     "where": "Dishwasher",
+     "item": "UPVC elbow 87\u00b0",
+     "size": "50 mm",
+     "qty": 2,
+     "rule": "Counted on the route (+ drop from the wall outlet)"
+    },
+    {
+     "where": "Dishwasher",
+     "item": "Dishwasher spigot on sink trap",
+     "size": "50 mm",
+     "qty": 1,
+     "rule": "Or a separate standpipe"
+    },
+    {
+     "where": "Washing machine",
+     "item": "UPVC drain pipe",
+     "size": "50 mm",
+     "qty": 3.4,
+     "rule": "Measured on the 3D route to the floor trap (Kitchen)"
+    },
+    {
+     "where": "Washing machine",
+     "item": "UPVC elbow 87\u00b0",
+     "size": "50 mm",
+     "qty": 2,
+     "rule": "Counted on the route (+ drop from the wall outlet)"
+    },
+    {
+     "where": "Washing machine",
+     "item": "Standpipe trap (\u0633\u064a\u0641\u0648\u0646 \u063a\u0633\u0627\u0644\u0629)",
+     "size": "50 mm",
+     "qty": 1,
+     "rule": "Washing-machine drain"
+    },
+    {
+     "where": "WC (concealed cistern) \u2013 bathroom",
+     "item": "UPVC drain pipe",
+     "size": "110 mm",
+     "qty": 2.7,
+     "rule": "Measured on the 3D route to the stack S2"
+    },
+    {
+     "where": "WC (concealed cistern) \u2013 bathroom",
+     "item": "UPVC elbow 87\u00b0",
+     "size": "110 mm",
+     "qty": 1,
+     "rule": "Counted on the route (+ drop from the wall outlet)"
+    },
+    {
+     "where": "WC (concealed cistern) \u2013 bathroom",
+     "item": "WC pan connector (\u0648\u0635\u0644\u0629 \u0645\u0631\u062d\u0627\u0636)",
+     "size": "110 mm",
+     "qty": 1,
+     "rule": "Floor-mounted WC"
+    },
+    {
+     "where": "WC (concealed cistern) \u2013 bathroom",
+     "item": "UPVC Y-junction on stack",
+     "size": "110 mm",
+     "qty": 1,
+     "rule": "Joins the stack"
+    },
+    {
+     "where": "Wash basin / vanity \u2013 bathroom",
+     "item": "UPVC drain pipe",
+     "size": "50 mm",
+     "qty": 2.0,
+     "rule": "Measured on the 3D route to the floor trap (Bathroom)"
+    },
+    {
+     "where": "Wash basin / vanity \u2013 bathroom",
+     "item": "UPVC elbow 87\u00b0",
+     "size": "50 mm",
+     "qty": 2,
+     "rule": "Counted on the route (+ drop from the wall outlet)"
+    },
+    {
+     "where": "Wash basin / vanity \u2013 bathroom",
+     "item": "Bottle trap (\u0633\u064a\u0641\u0648\u0646) + waste",
+     "size": "1\u00bc\"",
+     "qty": 1,
+     "rule": "Often supplied with the basin/sink \u2013 confirm"
+    },
+    {
+     "where": "Shower (concealed mixer + rain head)",
+     "item": "UPVC drain pipe",
+     "size": "50 mm",
+     "qty": 1.5,
+     "rule": "Measured on the 3D route to the floor trap (Bathroom)"
+    },
+    {
+     "where": "Shower (concealed mixer + rain head)",
+     "item": "UPVC elbow 87\u00b0",
+     "size": "50 mm",
+     "qty": 1,
+     "rule": "Counted on the route (+ drop from the wall outlet)"
+    },
+    {
+     "where": "Shower (concealed mixer + rain head)",
+     "item": "Shower floor drain + trap",
+     "size": "50 mm",
+     "qty": 1,
+     "rule": "Under the shower tray"
+    },
+    {
+     "where": "Floor drain (gully trap) \u2013 Guest WC",
+     "item": "Floor trap / gully (\u062c\u0627\u0644\u064a\u062a\u0631\u0627\u0628) 4 inlets + grating",
+     "size": "75 mm outlet",
+     "qty": 1,
+     "rule": "One per wet room"
+    },
+    {
+     "where": "Floor drain (gully trap) \u2013 Guest WC",
+     "item": "UPVC drain pipe",
+     "size": "75 mm",
+     "qty": 2.2,
+     "rule": "Measured on the 3D route to stack S1"
+    },
+    {
+     "where": "Floor drain (gully trap) \u2013 Guest WC",
+     "item": "UPVC elbow 87\u00b0",
+     "size": "75 mm",
+     "qty": 1,
+     "rule": "Counted on the route"
+    },
+    {
+     "where": "Floor drain (gully trap) \u2013 Guest WC",
+     "item": "UPVC Y-junction on stack",
+     "size": "110 \u00d7 75 mm",
+     "qty": 1,
+     "rule": "Joins the stack"
+    },
+    {
+     "where": "Floor drain (gully trap) \u2013 Kitchen",
+     "item": "Floor trap / gully (\u062c\u0627\u0644\u064a\u062a\u0631\u0627\u0628) 4 inlets + grating",
+     "size": "75 mm outlet",
+     "qty": 1,
+     "rule": "One per wet room"
+    },
+    {
+     "where": "Floor drain (gully trap) \u2013 Kitchen",
+     "item": "UPVC drain pipe",
+     "size": "75 mm",
+     "qty": 3.0,
+     "rule": "Measured on the 3D route to stack S1"
+    },
+    {
+     "where": "Floor drain (gully trap) \u2013 Kitchen",
+     "item": "UPVC elbow 87\u00b0",
+     "size": "75 mm",
+     "qty": 1,
+     "rule": "Counted on the route"
+    },
+    {
+     "where": "Floor drain (gully trap) \u2013 Kitchen",
+     "item": "UPVC Y-junction on stack",
+     "size": "110 \u00d7 75 mm",
+     "qty": 1,
+     "rule": "Joins the stack"
+    },
+    {
+     "where": "Floor drain (gully trap) \u2013 Bathroom",
+     "item": "Floor trap / gully (\u062c\u0627\u0644\u064a\u062a\u0631\u0627\u0628) 4 inlets + grating",
+     "size": "75 mm outlet",
+     "qty": 1,
+     "rule": "One per wet room"
+    },
+    {
+     "where": "Floor drain (gully trap) \u2013 Bathroom",
+     "item": "UPVC drain pipe",
+     "size": "75 mm",
+     "qty": 2.6,
+     "rule": "Measured on the 3D route to stack S2"
+    },
+    {
+     "where": "Floor drain (gully trap) \u2013 Bathroom",
+     "item": "UPVC elbow 87\u00b0",
+     "size": "75 mm",
+     "qty": 1,
+     "rule": "Counted on the route"
+    },
+    {
+     "where": "Floor drain (gully trap) \u2013 Bathroom",
+     "item": "UPVC Y-junction on stack",
+     "size": "110 \u00d7 75 mm",
+     "qty": 1,
+     "rule": "Joins the stack"
     },
     {
      "where": "Stack S1 (this floor)",
@@ -6107,13 +6045,6 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
      "size": "110 mm",
      "qty": 2,
      "rule": "Two per floor height"
-    },
-    {
-     "where": "Stack S2 (this floor)",
-     "item": "UPVC Y-junction on stack",
-     "size": "110 mm",
-     "qty": 1,
-     "rule": "Branch connection per floor"
     },
     {
      "where": "Stack S2 (this floor)",
@@ -6132,151 +6063,1410 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
    ],
    "fixtures": [
     {
-     "name": "WC (floor mounted, concealed cistern line)",
+     "name": "WC (concealed cistern) \u2013 guest WC",
      "room": "wc",
-     "x": 340,
-     "y": 761,
-     "cold_m": 2.0,
+     "cold_m": 4.4,
      "drain": 110,
-     "drain_m": 1.3,
+     "drain_m": 1.1,
      "to": "S1"
     },
     {
      "name": "Bidet spray (shattaf) \u2013 guest WC",
      "room": "wc",
-     "x": 370,
-     "y": 745,
-     "cold_m": 1.5,
-     "hot_m": 3.7
+     "cold_m": 3.4,
+     "hot_m": 3.1
     },
     {
      "name": "Wash basin \u2013 guest WC",
      "room": "wc",
-     "x": 420,
-     "y": 662,
-     "cold_m": 1.7,
-     "hot_m": 5.3,
+     "cold_m": 3.3,
+     "hot_m": 4.8,
      "drain": 50,
-     "drain_m": 3.3,
-     "to": "S1"
-    },
-    {
-     "name": "Floor drain (gully trap) \u2013 guest WC",
-     "room": "wc",
-     "x": 400,
-     "y": 705,
-     "drain": 50,
-     "drain_m": 2.6,
-     "to": "S1"
+     "drain_m": 1.5,
+     "to": "trap:wc"
     },
     {
      "name": "Kitchen sink",
      "room": "kit",
-     "x": 292,
-     "y": 915,
-     "cold_m": 2.4,
-     "hot_m": 2.3,
+     "cold_m": 6.3,
+     "hot_m": 4.4,
      "drain": 50,
-     "drain_m": 2.2,
-     "to": "S1"
+     "drain_m": 2.4,
+     "to": "trap:kit"
     },
     {
      "name": "Dishwasher",
      "room": "kit",
-     "x": 560,
-     "y": 990,
-     "cold_m": 3.3,
+     "cold_m": 5.7,
      "drain": 50,
-     "drain_m": 6.1,
-     "to": "S1"
+     "drain_m": 2.6,
+     "to": "trap:kit"
     },
     {
      "name": "Washing machine",
      "room": "kit",
-     "x": 300,
-     "y": 1010,
-     "cold_m": 2.8,
+     "cold_m": 7.3,
      "drain": 50,
-     "drain_m": 3.3,
-     "to": "S1"
+     "drain_m": 3.4,
+     "to": "trap:kit"
     },
     {
-     "name": "Kitchen water heater 30 L",
-     "room": "kit",
-     "x": 300,
-     "y": 860,
-     "cold_m": 3.0
-    },
-    {
-     "name": "Floor drain \u2013 kitchen",
-     "room": "kit",
-     "x": 420,
-     "y": 900,
-     "drain": 50,
-     "drain_m": 3.5,
-     "to": "S1"
-    },
-    {
-     "name": "WC (floor mounted) \u2013 bathroom",
+     "name": "WC (concealed cistern) \u2013 bathroom",
      "room": "bath",
-     "x": 640,
-     "y": 1999,
-     "cold_m": 3.1,
+     "cold_m": 4.4,
      "drain": 110,
-     "drain_m": 3.0,
+     "drain_m": 2.7,
      "to": "S2"
     },
     {
      "name": "Bidet spray (shattaf) \u2013 bathroom",
      "room": "bath",
-     "x": 610,
-     "y": 1985,
-     "cold_m": 2.5,
-     "hot_m": 5.2
+     "cold_m": 3.4,
+     "hot_m": 6.4
     },
     {
      "name": "Wash basin / vanity \u2013 bathroom",
      "room": "bath",
-     "x": 545,
-     "y": 1819,
-     "cold_m": 1.9,
-     "hot_m": 2.9,
+     "cold_m": 3.3,
+     "hot_m": 4.3,
      "drain": 50,
-     "drain_m": 4.0,
-     "to": "S2"
+     "drain_m": 2.0,
+     "to": "trap:bath"
     },
     {
      "name": "Shower (concealed mixer + rain head)",
      "room": "bath",
-     "x": 498,
-     "y": 1968,
-     "cold_m": 2.0,
-     "hot_m": 3.7,
+     "cold_m": 6.9,
+     "hot_m": 5.3,
      "drain": 50,
-     "drain_m": 1.8,
-     "to": "S2"
+     "drain_m": 1.5,
+     "to": "trap:bath"
     },
     {
-     "name": "Floor drain (gully trap) \u2013 bathroom",
-     "room": "bath",
-     "x": 560,
-     "y": 1915,
-     "drain": 50,
-     "drain_m": 3.1,
-     "to": "S2"
+     "name": "Kitchen water heater 30 L",
+     "room": "kit",
+     "cold_m": 6.9
     },
     {
      "name": "Bathroom water heater 50 L",
      "room": "bath",
-     "x": 445,
-     "y": 1840,
-     "cold_m": 2.8
+     "cold_m": 5.9
+    },
+    {
+     "name": "Floor drain (gully trap) \u2013 Guest WC",
+     "room": "wc",
+     "drain": 75,
+     "drain_m": 2.2,
+     "to": "S1"
+    },
+    {
+     "name": "Floor drain (gully trap) \u2013 Kitchen",
+     "room": "kit",
+     "drain": 75,
+     "drain_m": 3.0,
+     "to": "S1"
+    },
+    {
+     "name": "Floor drain (gully trap) \u2013 Bathroom",
+     "room": "bath",
+     "drain": 75,
+     "drain_m": 2.6,
+     "to": "S2"
     }
    ],
-   "cold_m": 57.5,
-   "hot_m": 23.1,
-   "d50_m": 29.9,
-   "d110_m": 4.3
+   "geo": {
+    "routes": [
+     {
+      "svc": "main",
+      "dia": 25,
+      "pts": [
+       [
+        832,
+        0.4,
+        760
+       ],
+       [
+        798,
+        0.4,
+        760
+       ],
+       [
+        798,
+        0.035,
+        760
+       ]
+      ],
+      "fixture": "Apartment inlet",
+      "info": "Riser \u2192 inlet valve \u2192 down into the floor"
+     },
+     {
+      "svc": "main",
+      "dia": 25,
+      "pts": [
+       [
+        798,
+        0.035,
+        728
+       ],
+       [
+        798,
+        0.035,
+        1840
+       ]
+      ],
+      "fixture": "Cold main",
+      "info": "Trunk along the hallway floor"
+     },
+     {
+      "svc": "main",
+      "dia": 25,
+      "pts": [
+       [
+        798,
+        0.035,
+        728
+       ],
+       [
+        521.9,
+        0.035,
+        728
+       ],
+       [
+        521.9,
+        1.0,
+        728.1
+       ]
+      ],
+      "fixture": "Guest WC manifold",
+      "info": "Branch to the room manifold, up the wall to the stop valves"
+     },
+     {
+      "svc": "main",
+      "dia": 25,
+      "pts": [
+       [
+        798,
+        0.035,
+        835
+       ],
+       [
+        662.5,
+        0.035,
+        835
+       ],
+       [
+        662.5,
+        1.0,
+        835.2
+       ]
+      ],
+      "fixture": "Kitchen manifold",
+      "info": "Branch to the room manifold, up the wall to the stop valves"
+     },
+     {
+      "svc": "main",
+      "dia": 25,
+      "pts": [
+       [
+        798,
+        0.035,
+        1840
+       ],
+       [
+        692.8,
+        0.035,
+        1840
+       ],
+       [
+        692.8,
+        1.0,
+        1840.1
+       ]
+      ],
+      "fixture": "Bathroom manifold",
+      "info": "Branch to the room manifold, up the wall to the stop valves"
+     },
+     {
+      "svc": "cold",
+      "dia": 20,
+      "pts": [
+       [
+        521.9,
+        1.0,
+        728.1
+       ],
+       [
+        521.9,
+        0.035,
+        728.1
+       ],
+       [
+        324.0,
+        0.035,
+        728.1
+       ],
+       [
+        324.0,
+        0.035,
+        771.5
+       ],
+       [
+        324.0,
+        0.9,
+        771.5
+       ]
+      ],
+      "fixture": "WC (concealed cistern) \u2013 guest WC",
+      "info": "Concealed cistern supply \u00b7 cold PPR 20 mm PN20 \u00b7 4.4 m"
+     },
+     {
+      "svc": "cold",
+      "dia": 20,
+      "pts": [
+       [
+        521.9,
+        1.0,
+        728.1
+       ],
+       [
+        521.9,
+        0.035,
+        728.1
+       ],
+       [
+        369.6,
+        0.035,
+        728.1
+       ],
+       [
+        369.6,
+        0.035,
+        765.0
+       ],
+       [
+        369.6,
+        0.4,
+        765.0
+       ]
+      ],
+      "fixture": "Bidet spray (shattaf) \u2013 guest WC",
+      "info": "Bidet spray mixer \u00b7 cold PPR 20 mm PN20 \u00b7 3.4 m"
+     },
+     {
+      "svc": "hot",
+      "dia": 20,
+      "pts": [
+       [
+        322.6,
+        1.95,
+        781.3
+       ],
+       [
+        322.6,
+        0.035,
+        781.3
+       ],
+       [
+        322.6,
+        0.035,
+        763.9
+       ],
+       [
+        377.2,
+        0.035,
+        763.9
+       ],
+       [
+        377.2,
+        0.4,
+        763.9
+       ]
+      ],
+      "fixture": "Bidet spray (shattaf) \u2013 guest WC",
+      "info": "Bidet spray mixer \u00b7 hot PPR 20 mm PN25 \u00b7 3.1 m"
+     },
+     {
+      "svc": "cold",
+      "dia": 20,
+      "pts": [
+       [
+        521.9,
+        1.0,
+        728.1
+       ],
+       [
+        521.9,
+        0.035,
+        728.1
+       ],
+       [
+        425.7,
+        0.035,
+        728.1
+       ],
+       [
+        425.7,
+        0.035,
+        652.1
+       ],
+       [
+        425.7,
+        0.55,
+        652.1
+       ]
+      ],
+      "fixture": "Wash basin \u2013 guest WC",
+      "info": "Basin mixer \u00b7 cold PPR 20 mm PN20 \u00b7 3.3 m"
+     },
+     {
+      "svc": "hot",
+      "dia": 20,
+      "pts": [
+       [
+        322.6,
+        1.95,
+        781.3
+       ],
+       [
+        322.6,
+        0.035,
+        781.3
+       ],
+       [
+        412.3,
+        0.035,
+        781.3
+       ],
+       [
+        412.3,
+        0.035,
+        653.6
+       ],
+       [
+        412.3,
+        0.55,
+        653.6
+       ]
+      ],
+      "fixture": "Wash basin \u2013 guest WC",
+      "info": "Basin mixer \u00b7 hot PPR 20 mm PN25 \u00b7 4.8 m"
+     },
+     {
+      "svc": "cold",
+      "dia": 20,
+      "pts": [
+       [
+        662.5,
+        1.0,
+        835.2
+       ],
+       [
+        662.5,
+        0.035,
+        835.2
+       ],
+       [
+        280.2,
+        0.035,
+        835.2
+       ],
+       [
+        280.2,
+        0.035,
+        911.8
+       ],
+       [
+        280.2,
+        0.55,
+        911.8
+       ]
+      ],
+      "fixture": "Kitchen sink",
+      "info": "Sink mixer \u00b7 cold PPR 20 mm PN20 \u00b7 6.3 m"
+     },
+     {
+      "svc": "hot",
+      "dia": 20,
+      "pts": [
+       [
+        322.6,
+        1.95,
+        781.3
+       ],
+       [
+        322.6,
+        0.035,
+        781.3
+       ],
+       [
+        322.6,
+        0.035,
+        925.2
+       ],
+       [
+        280.8,
+        0.035,
+        925.2
+       ],
+       [
+        280.8,
+        0.55,
+        925.2
+       ]
+      ],
+      "fixture": "Kitchen sink",
+      "info": "Sink mixer \u00b7 hot PPR 20 mm PN25 \u00b7 4.4 m"
+     },
+     {
+      "svc": "cold",
+      "dia": 20,
+      "pts": [
+       [
+        662.5,
+        1.0,
+        835.2
+       ],
+       [
+        662.5,
+        0.035,
+        835.2
+       ],
+       [
+        277.6,
+        0.035,
+        835.2
+       ],
+       [
+        277.6,
+        0.035,
+        859.0
+       ],
+       [
+        277.6,
+        0.4,
+        859.0
+       ]
+      ],
+      "fixture": "Dishwasher",
+      "info": "Dishwasher valve \u00b7 cold PPR 20 mm PN20 \u00b7 5.7 m"
+     },
+     {
+      "svc": "cold",
+      "dia": 20,
+      "pts": [
+       [
+        662.5,
+        1.0,
+        835.2
+       ],
+       [
+        662.5,
+        0.035,
+        835.2
+       ],
+       [
+        284.8,
+        0.035,
+        835.2
+       ],
+       [
+        284.8,
+        0.035,
+        1006.7
+       ],
+       [
+        284.8,
+        0.6,
+        1006.7
+       ]
+      ],
+      "fixture": "Washing machine",
+      "info": "Washing-machine tap \u00b7 cold PPR 20 mm PN20 \u00b7 7.3 m"
+     },
+     {
+      "svc": "cold",
+      "dia": 20,
+      "pts": [
+       [
+        692.8,
+        1.0,
+        1840.1
+       ],
+       [
+        692.8,
+        0.035,
+        1840.1
+       ],
+       [
+        623.9,
+        0.035,
+        1840.1
+       ],
+       [
+        623.9,
+        0.035,
+        2010.3
+       ],
+       [
+        623.9,
+        0.9,
+        2010.3
+       ]
+      ],
+      "fixture": "WC (concealed cistern) \u2013 bathroom",
+      "info": "Concealed cistern supply \u00b7 cold PPR 20 mm PN20 \u00b7 4.4 m"
+     },
+     {
+      "svc": "cold",
+      "dia": 20,
+      "pts": [
+       [
+        692.8,
+        1.0,
+        1840.1
+       ],
+       [
+        692.8,
+        0.035,
+        1840.1
+       ],
+       [
+        669.7,
+        0.035,
+        1840.1
+       ],
+       [
+        669.7,
+        0.035,
+        2005.1
+       ],
+       [
+        669.7,
+        0.4,
+        2005.1
+       ]
+      ],
+      "fixture": "Bidet spray (shattaf) \u2013 bathroom",
+      "info": "Bidet spray mixer \u00b7 cold PPR 20 mm PN20 \u00b7 3.4 m"
+     },
+     {
+      "svc": "hot",
+      "dia": 20,
+      "pts": [
+       [
+        426.5,
+        1.95,
+        1869.4
+       ],
+       [
+        426.5,
+        0.035,
+        1869.4
+       ],
+       [
+        677.3,
+        0.035,
+        1869.4
+       ],
+       [
+        677.3,
+        0.035,
+        2004.2
+       ],
+       [
+        677.3,
+        0.4,
+        2004.2
+       ]
+      ],
+      "fixture": "Bidet spray (shattaf) \u2013 bathroom",
+      "info": "Bidet spray mixer \u00b7 hot PPR 20 mm PN25 \u00b7 6.4 m"
+     },
+     {
+      "svc": "cold",
+      "dia": 20,
+      "pts": [
+       [
+        692.8,
+        1.0,
+        1840.1
+       ],
+       [
+        692.8,
+        0.035,
+        1840.1
+       ],
+       [
+        692.8,
+        0.035,
+        1808.8
+       ],
+       [
+        551.8,
+        0.035,
+        1808.8
+       ],
+       [
+        551.8,
+        0.55,
+        1808.8
+       ]
+      ],
+      "fixture": "Wash basin / vanity \u2013 bathroom",
+      "info": "Basin mixer \u00b7 cold PPR 20 mm PN20 \u00b7 3.3 m"
+     },
+     {
+      "svc": "hot",
+      "dia": 20,
+      "pts": [
+       [
+        426.5,
+        1.95,
+        1869.4
+       ],
+       [
+        426.5,
+        0.035,
+        1869.4
+       ],
+       [
+        536.5,
+        0.035,
+        1869.4
+       ],
+       [
+        536.5,
+        0.035,
+        1810.1
+       ],
+       [
+        536.5,
+        0.55,
+        1810.1
+       ]
+      ],
+      "fixture": "Wash basin / vanity \u2013 bathroom",
+      "info": "Basin mixer \u00b7 hot PPR 20 mm PN25 \u00b7 4.3 m"
+     },
+     {
+      "svc": "cold",
+      "dia": 20,
+      "pts": [
+       [
+        692.8,
+        1.0,
+        1840.1
+       ],
+       [
+        692.8,
+        0.035,
+        1840.1
+       ],
+       [
+        505.4,
+        0.035,
+        1840.1
+       ],
+       [
+        505.4,
+        0.035,
+        2024.0
+       ],
+       [
+        505.4,
+        1.1,
+        2024.0
+       ]
+      ],
+      "fixture": "Shower (concealed mixer + rain head)",
+      "info": "Concealed shower mixer \u00b7 cold PPR 20 mm PN20 \u00b7 6.9 m"
+     },
+     {
+      "svc": "hot",
+      "dia": 20,
+      "pts": [
+       [
+        426.5,
+        1.95,
+        1869.4
+       ],
+       [
+        426.5,
+        0.035,
+        1869.4
+       ],
+       [
+        490.1,
+        0.035,
+        1869.4
+       ],
+       [
+        490.1,
+        0.035,
+        2025.8
+       ],
+       [
+        490.1,
+        1.1,
+        2025.8
+       ]
+      ],
+      "fixture": "Shower (concealed mixer + rain head)",
+      "info": "Concealed shower mixer \u00b7 hot PPR 20 mm PN25 \u00b7 5.3 m"
+     },
+     {
+      "svc": "cold",
+      "dia": 20,
+      "pts": [
+       [
+        662.5,
+        1.0,
+        835.2
+       ],
+       [
+        662.5,
+        0.035,
+        835.2
+       ],
+       [
+        662.5,
+        0.035,
+        779.5
+       ],
+       [
+        337.9,
+        0.035,
+        779.5
+       ],
+       [
+        337.9,
+        1.95,
+        779.5
+       ]
+      ],
+      "fixture": "Kitchen water heater 30 L",
+      "info": "Heater inlet \u00b7 cold PPR 20 mm PN20 \u00b7 6.9 m"
+     },
+     {
+      "svc": "cold",
+      "dia": 20,
+      "pts": [
+       [
+        692.8,
+        1.0,
+        1840.1
+       ],
+       [
+        692.8,
+        0.035,
+        1840.1
+       ],
+       [
+        692.8,
+        0.035,
+        1854.1
+       ],
+       [
+        424.6,
+        0.035,
+        1854.1
+       ],
+       [
+        424.6,
+        1.95,
+        1854.1
+       ]
+      ],
+      "fixture": "Bathroom water heater 50 L",
+      "info": "Heater inlet \u00b7 cold PPR 20 mm PN20 \u00b7 5.9 m"
+     },
+     {
+      "svc": "drain",
+      "dia": 110,
+      "pts": [
+       [
+        338.2,
+        0.077,
+        748.1
+       ],
+       [
+        286,
+        0.077,
+        748.1
+       ],
+       [
+        286,
+        0.077,
+        776
+       ]
+      ],
+      "fixture": "WC (concealed cistern) \u2013 guest WC",
+      "info": "UPVC 110 mm \u2192 stack S1 \u00b7 1.1 m"
+     },
+     {
+      "svc": "drain",
+      "dia": 50,
+      "pts": [
+       [
+        419.0,
+        0.45,
+        652.8
+       ],
+       [
+        419.0,
+        0.047,
+        652.8
+       ],
+       [
+        419.0,
+        0.047,
+        705
+       ],
+       [
+        400,
+        0.047,
+        705
+       ]
+      ],
+      "fixture": "Wash basin \u2013 guest WC",
+      "info": "UPVC 50 mm \u2192 floor trap (Guest WC) \u00b7 1.5 m"
+     },
+     {
+      "svc": "drain",
+      "dia": 50,
+      "pts": [
+       [
+        280.5,
+        0.45,
+        918.5
+       ],
+       [
+        280.5,
+        0.047,
+        918.5
+       ],
+       [
+        280.5,
+        0.047,
+        900
+       ],
+       [
+        420,
+        0.047,
+        900
+       ]
+      ],
+      "fixture": "Kitchen sink",
+      "info": "UPVC 50 mm \u2192 floor trap (Kitchen) \u00b7 2.4 m"
+     },
+     {
+      "svc": "drain",
+      "dia": 50,
+      "pts": [
+       [
+        277.6,
+        0.4,
+        859.0
+       ],
+       [
+        277.6,
+        0.047,
+        859.0
+       ],
+       [
+        277.6,
+        0.047,
+        900
+       ],
+       [
+        420,
+        0.047,
+        900
+       ]
+      ],
+      "fixture": "Dishwasher",
+      "info": "UPVC 50 mm \u2192 floor trap (Kitchen) \u00b7 2.6 m"
+     },
+     {
+      "svc": "drain",
+      "dia": 50,
+      "pts": [
+       [
+        284.8,
+        0.6,
+        1006.7
+       ],
+       [
+        284.8,
+        0.047,
+        1006.7
+       ],
+       [
+        284.8,
+        0.047,
+        900
+       ],
+       [
+        420,
+        0.047,
+        900
+       ]
+      ],
+      "fixture": "Washing machine",
+      "info": "UPVC 50 mm \u2192 floor trap (Kitchen) \u00b7 3.4 m"
+     },
+     {
+      "svc": "drain",
+      "dia": 110,
+      "pts": [
+       [
+        638.7,
+        0.077,
+        1987.4
+       ],
+       [
+        442,
+        0.077,
+        1987.4
+       ],
+       [
+        442,
+        0.077,
+        2022
+       ]
+      ],
+      "fixture": "WC (concealed cistern) \u2013 bathroom",
+      "info": "UPVC 110 mm \u2192 stack S2 \u00b7 2.7 m"
+     },
+     {
+      "svc": "drain",
+      "dia": 50,
+      "pts": [
+       [
+        544.2,
+        0.45,
+        1809.4
+       ],
+       [
+        544.2,
+        0.047,
+        1809.4
+       ],
+       [
+        560,
+        0.047,
+        1809.4
+       ],
+       [
+        560,
+        0.047,
+        1915
+       ]
+      ],
+      "fixture": "Wash basin / vanity \u2013 bathroom",
+      "info": "UPVC 50 mm \u2192 floor trap (Bathroom) \u00b7 2.0 m"
+     },
+     {
+      "svc": "drain",
+      "dia": 50,
+      "pts": [
+       [
+        498,
+        0.047,
+        1968
+       ],
+       [
+        560,
+        0.047,
+        1968
+       ],
+       [
+        560,
+        0.047,
+        1915
+       ]
+      ],
+      "fixture": "Shower (concealed mixer + rain head)",
+      "info": "UPVC 50 mm \u2192 floor trap (Bathroom) \u00b7 1.5 m"
+     },
+     {
+      "svc": "drain",
+      "dia": 75,
+      "pts": [
+       [
+        400,
+        0.059,
+        705
+       ],
+       [
+        286,
+        0.059,
+        705
+       ],
+       [
+        286,
+        0.059,
+        776
+       ]
+      ],
+      "fixture": "Floor drain (gully trap) \u2013 Guest WC",
+      "info": "UPVC 75 mm floor trap \u2192 stack S1 \u00b7 2.2 m"
+     },
+     {
+      "svc": "drain",
+      "dia": 75,
+      "pts": [
+       [
+        420,
+        0.059,
+        900
+       ],
+       [
+        420,
+        0.059,
+        776
+       ],
+       [
+        286,
+        0.059,
+        776
+       ]
+      ],
+      "fixture": "Floor drain (gully trap) \u2013 Kitchen",
+      "info": "UPVC 75 mm floor trap \u2192 stack S1 \u00b7 3.0 m"
+     },
+     {
+      "svc": "drain",
+      "dia": 75,
+      "pts": [
+       [
+        560,
+        0.059,
+        1915
+       ],
+       [
+        442,
+        0.059,
+        1915
+       ],
+       [
+        442,
+        0.059,
+        2022
+       ]
+      ],
+      "fixture": "Floor drain (gully trap) \u2013 Bathroom",
+      "info": "UPVC 75 mm floor trap \u2192 stack S2 \u00b7 2.6 m"
+     }
+    ],
+    "outlets": [
+     {
+      "fixture": "WC (concealed cistern) \u2013 guest WC",
+      "room": "wc",
+      "svc": "cold",
+      "x": 324.0,
+      "y": 771.5,
+      "nx": -0.14,
+      "ny": -0.99,
+      "h": 0.9,
+      "item": "Concealed cistern supply"
+     },
+     {
+      "fixture": "Bidet spray (shattaf) \u2013 guest WC",
+      "room": "wc",
+      "svc": "cold",
+      "x": 369.6,
+      "y": 765.0,
+      "nx": -0.14,
+      "ny": -0.99,
+      "h": 0.4,
+      "item": "Bidet spray mixer"
+     },
+     {
+      "fixture": "Bidet spray (shattaf) \u2013 guest WC",
+      "room": "wc",
+      "svc": "hot",
+      "x": 377.2,
+      "y": 763.9,
+      "nx": -0.14,
+      "ny": -0.99,
+      "h": 0.4,
+      "item": "Bidet spray mixer"
+     },
+     {
+      "fixture": "Wash basin \u2013 guest WC",
+      "room": "wc",
+      "svc": "cold",
+      "x": 425.7,
+      "y": 652.1,
+      "nx": 0.109,
+      "ny": 0.994,
+      "h": 0.55,
+      "item": "Basin mixer"
+     },
+     {
+      "fixture": "Wash basin \u2013 guest WC",
+      "room": "wc",
+      "svc": "hot",
+      "x": 412.3,
+      "y": 653.6,
+      "nx": 0.109,
+      "ny": 0.994,
+      "h": 0.55,
+      "item": "Basin mixer"
+     },
+     {
+      "fixture": "Kitchen sink",
+      "room": "kit",
+      "svc": "cold",
+      "x": 280.2,
+      "y": 911.8,
+      "nx": 0.999,
+      "ny": -0.049,
+      "h": 0.55,
+      "item": "Sink mixer"
+     },
+     {
+      "fixture": "Kitchen sink",
+      "room": "kit",
+      "svc": "hot",
+      "x": 280.8,
+      "y": 925.2,
+      "nx": 0.999,
+      "ny": -0.049,
+      "h": 0.55,
+      "item": "Sink mixer"
+     },
+     {
+      "fixture": "Dishwasher",
+      "room": "kit",
+      "svc": "cold",
+      "x": 277.6,
+      "y": 859.0,
+      "nx": 0.999,
+      "ny": -0.049,
+      "h": 0.4,
+      "item": "Dishwasher valve"
+     },
+     {
+      "fixture": "Washing machine",
+      "room": "kit",
+      "svc": "cold",
+      "x": 284.8,
+      "y": 1006.7,
+      "nx": 0.999,
+      "ny": -0.049,
+      "h": 0.6,
+      "item": "Washing-machine tap"
+     },
+     {
+      "fixture": "WC (concealed cistern) \u2013 bathroom",
+      "room": "bath",
+      "svc": "cold",
+      "x": 623.9,
+      "y": 2010.3,
+      "nx": -0.115,
+      "ny": -0.993,
+      "h": 0.9,
+      "item": "Concealed cistern supply"
+     },
+     {
+      "fixture": "Bidet spray (shattaf) \u2013 bathroom",
+      "room": "bath",
+      "svc": "cold",
+      "x": 669.7,
+      "y": 2005.1,
+      "nx": -0.115,
+      "ny": -0.993,
+      "h": 0.4,
+      "item": "Bidet spray mixer"
+     },
+     {
+      "fixture": "Bidet spray (shattaf) \u2013 bathroom",
+      "room": "bath",
+      "svc": "hot",
+      "x": 677.3,
+      "y": 2004.2,
+      "nx": -0.115,
+      "ny": -0.993,
+      "h": 0.4,
+      "item": "Bidet spray mixer"
+     },
+     {
+      "fixture": "Wash basin / vanity \u2013 bathroom",
+      "room": "bath",
+      "svc": "cold",
+      "x": 551.8,
+      "y": 1808.8,
+      "nx": 0.084,
+      "ny": 0.996,
+      "h": 0.55,
+      "item": "Basin mixer"
+     },
+     {
+      "fixture": "Wash basin / vanity \u2013 bathroom",
+      "room": "bath",
+      "svc": "hot",
+      "x": 536.5,
+      "y": 1810.1,
+      "nx": 0.084,
+      "ny": 0.996,
+      "h": 0.55,
+      "item": "Basin mixer"
+     },
+     {
+      "fixture": "Shower (concealed mixer + rain head)",
+      "room": "bath",
+      "svc": "cold",
+      "x": 505.4,
+      "y": 2024.0,
+      "nx": -0.115,
+      "ny": -0.993,
+      "h": 1.1,
+      "item": "Concealed shower mixer"
+     },
+     {
+      "fixture": "Shower (concealed mixer + rain head)",
+      "room": "bath",
+      "svc": "hot",
+      "x": 490.1,
+      "y": 2025.8,
+      "nx": -0.115,
+      "ny": -0.993,
+      "h": 1.1,
+      "item": "Concealed shower mixer"
+     },
+     {
+      "fixture": "Kitchen water heater 30 L",
+      "room": "kit",
+      "svc": "cold",
+      "x": 337.9,
+      "y": 779.5,
+      "nx": 0.11311547200170528,
+      "ny": 0.9935818486636274,
+      "h": 1.95,
+      "item": "Heater inlet (cold)"
+     },
+     {
+      "fixture": "Kitchen water heater 30 L",
+      "room": "kit",
+      "svc": "hotsrc",
+      "x": 322.6,
+      "y": 781.3,
+      "nx": 0.11311547200170528,
+      "ny": 0.9935818486636274,
+      "h": 1.95,
+      "item": "Heater outlet (hot)"
+     },
+     {
+      "fixture": "Bathroom water heater 50 L",
+      "room": "bath",
+      "svc": "cold",
+      "x": 424.6,
+      "y": 1854.1,
+      "nx": 0.9922067154606554,
+      "ny": -0.12460270380203581,
+      "h": 1.95,
+      "item": "Heater inlet (cold)"
+     },
+     {
+      "fixture": "Bathroom water heater 50 L",
+      "room": "bath",
+      "svc": "hotsrc",
+      "x": 426.5,
+      "y": 1869.4,
+      "nx": 0.9922067154606554,
+      "ny": -0.12460270380203581,
+      "h": 1.95,
+      "item": "Heater outlet (hot)"
+     }
+    ],
+    "manifolds": {
+     "wc": {
+      "room": "wc",
+      "x": 521.9,
+      "y": 728.1,
+      "nx": -0.998,
+      "ny": 0.067,
+      "h": 1.0
+     },
+     "kit": {
+      "room": "kit",
+      "x": 662.5,
+      "y": 835.2,
+      "nx": -0.994,
+      "ny": 0.106,
+      "h": 1.0
+     },
+     "bath": {
+      "room": "bath",
+      "x": 692.8,
+      "y": 1840.1,
+      "nx": -0.998,
+      "ny": 0.062,
+      "h": 1.0
+     }
+    },
+    "heaters": {
+     "kit": {
+      "name": "Kitchen water heater 30 L",
+      "room": "kit",
+      "x": 330.2,
+      "y": 780.4,
+      "nx": 0.113,
+      "ny": 0.994
+     },
+     "bath": {
+      "name": "Bathroom water heater 50 L",
+      "room": "bath",
+      "x": 425.5,
+      "y": 1861.8,
+      "nx": 0.992,
+      "ny": -0.125
+     }
+    },
+    "traps": {
+     "wc": [
+      400,
+      705
+     ],
+     "kit": [
+      420,
+      900
+     ],
+     "bath": [
+      560,
+      1915
+     ]
+    },
+    "stacks": {
+     "S1": [
+      286,
+      776
+     ],
+     "S2": [
+      442,
+      2022
+     ]
+    },
+    "inlet": {
+     "x": 798.0,
+     "y": 760.0,
+     "h": 0.4,
+     "nx": -1,
+     "ny": 0
+    },
+    "wriser": [
+     832,
+     760
+    ],
+    "main_m": 20.7
+   },
+   "cold_m": 82.0,
+   "hot_m": 28.3,
+   "d50_m": 13.4,
+   "d75_m": 7.9,
+   "d110_m": 3.8
   }
  },
  "feeders": [
@@ -6375,7 +7565,7 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
   setInterval(()=>{if(typeof intr!=='undefined'&&plates.parent!==intr){intr.add(plates);if(grp&&grp.parent!==intr)intr.add(grp);setTimeout(snapPlates,60);fixLabels()}},400);
   // in walk mode show tags only for the room you are standing in (no clutter through walls)
   setInterval(()=>{if(!grp||cur!=='elec')return;let rk=null;try{rk=(mode==='walk'&&roomSel)?roomSel.k:null}catch(e){}
-    grp.children.forEach(o=>{if(o.userData.room)o.visible=!rk||o.userData.room===rk})},250);
+    const cp=camera.position,wp=new THREE.Vector3();grp.children.forEach(o=>{if(o.userData.room){o.visible=!rk||o.userData.room===rk;if(o.visible&&o.isSprite){o.getWorldPosition(wp);if(wp.distanceTo(cp)<.9)o.visible=false}}})},250);
   setInterval(()=>{let rk=null;try{rk=(mode==='walk'&&roomSel)?roomSel.k:null}catch(e){}
     plates.children.forEach(g=>{const q=g.userData.q;if(!q||q._ok!==true)return;if(q.room==='ft'||q.room==='rt')g.visible=rk===q.room})},300);
   /* ---------- tags ---------- */
@@ -6414,38 +7604,50 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
       const circ={};D.points.forEach(q=>{if(q.c&&(q._ok||(q.kind==='light'&&q.h>2.6)))(circ[q.c]=circ[q.c]||[]).push(q)});
       const K=id=>id[0]==='L'?'light':id[0]==='P'?'socket':id[0]==='A'?'ac':'ded';
       const CI={};(D.apt.circuits||[]).forEach(c=>CI[c.id]=c);
-      Object.keys(circ).sort().forEach((id,ci)=>{const col=CC[K(id)];const c0=CI[id]||{};INF={t:`Circuit ${id} · ${c0.name||''}`,d:`Wire 3 × ${c0.wire} mm² (phase red, neutral black, earth yellow/green)${id[0]==='L'?' + switched return from the switch':''}`,s:`MCB ${c0.breaker} A · corrugated conduit ${c0.conduit} mm in the slab / wall chase`};const y=CEIL-.012-(ci%6)*.012;
+      Object.keys(circ).sort().forEach((id,ci)=>{const col=CC[K(id)];const c0=CI[id]||{};INF={t:`Circuit ${id} · ${c0.name||''}`,d:`Wire 3 × ${c0.wire} mm² (phase red, neutral black, earth yellow/green)${id[0]==='L'?' + switched return from the switch':''}`,s:`MCB ${c0.breaker} A · corrugated conduit ${c0.conduit} mm laid straight in the slab between boxes, down the wall in a chase`};const y=CEIL-.012-(ci%6)*.012;
         let cur=dbT;const left=circ[id].map(q=>({q,t:top(q)})).filter(o=>o.t);
         while(left.length){let bi=0,bd=1e9;left.forEach((o,i)=>{const d=Math.abs(o.t[0]-cur[0])+Math.abs(o.t[1]-cur[1]);if(d<bd){bd=d;bi=i}});
-          const o=left.splice(bi,1)[0];seg(g,[cur[0],y,cur[1]],[o.t[0],y,cur[1]],.008,col,1);seg(g,[o.t[0],y,cur[1]],[o.t[0],y,o.t[1]],.008,col,1);
+          const o=left.splice(bi,1)[0];seg(g,[cur[0],y,cur[1]],[o.t[0],y,o.t[1]],.008,col,1);
           seg(g,[o.t[0],y,o.t[1]],[o.t[0],CEIL,o.t[1]],.008,col,1);cur=o.t}});INF={t:'Apartment feeder',d:'Riser → DB: L + N + E single-core in 32 mm conduit (size per floor on the Elec Building sheet)',s:'Fed from the apartment meter at the entrance'};
       // feeder: riser in the core -> DB
-      const rs=Wp(D.RISER[0],D.RISER[1]);seg(g,[rs[0],CEIL,rs[1]],[dbT[0],CEIL,rs[1]],.018,'#E8E8E8',1);seg(g,[dbT[0],CEIL,rs[1]],[dbT[0],CEIL,dbT[1]],.018,'#E8E8E8',1);
+      const rs=Wp(D.RISER[0],D.RISER[1]);seg(g,[rs[0],CEIL,rs[1]],[dbT[0],CEIL,dbT[1]],.018,'#E8E8E8',1);
       seg(g,[dbT[0],db?db.h+.25:1.85,dbT[1]],[dbT[0],CEIL,dbT[1]],.018,'#E8E8E8',1);seg(g,[rs[0],0,rs[1]],[rs[0],P.ceiling,rs[1]],.05,'#9AA3AD',1);INF=null}
     return g}
   function buildPlumb(){
-    const g=new THREE.Group();const PL=D.apt.plumbing,fx=PL.fixtures,FT=PL.fittings||[];
+    const g=new THREE.Group();const PL=D.apt.plumbing,G=PL.geo,FT=PL.fittings||[];
     const list=w=>FT.filter(x=>x.where===w).map(x=>`${(+x.qty).toFixed(x.qty%1?1:0)} × ${x.item} ${x.size}`).join('<br>');
-    const grp_={wc:[400,720],kit:[400,940],bath:[540,1910]},RNM={wc:'Guest WC',kit:'Kitchen',bath:'Bathroom'};
-    const H={};D.points.forEach(q=>{if(q.c==='H1')H.bath=q;if(q.c==='H2')H.kit=H.wc=q});
-    const yC=.32,yH=.42,EL='PPR elbow 90°';
-    INF={t:'Cold main · PPR 25 mm PN20',d:`Apartment inlet → room manifolds · ${(FT.find(x=>x.item==='PPR pipe cold main')||{}).qty||''} m`,s:'Concealed in the floor screed / wall chase'};
-    [['wc'],['kit']].forEach(([k])=>manh(g,D.WATER_IN,grp_[k],yC,.016,'#2F7BFF',EL+' 25 mm'));
-    manh(g,D.WATER_IN,[828,790],yC,.016,'#2F7BFF',EL+' 25 mm');manh(g,[828,790],grp_.bath,yC,.016,'#2F7BFF',EL+' 25 mm');
-    Object.entries(grp_).forEach(([k,p])=>{const P2=Wp(p[0],p[1]);const m=knot(g,P2[0],yC,P2[1],.045,'#C9A46A',{t:RNM[k]+' manifold (محابس دفن)',d:list(RNM[k]+' manifold'),s:'Stop valves at 1.00 m in the wall, behind an access cover'});});
-    const wi=Wp(D.WATER_IN[0],D.WATER_IN[1]);knot(g,wi[0],.9,wi[1],.05,'#C9A46A',{t:'Apartment inlet',d:list('Apartment inlet'),s:'From the riser in the stair core'});
-    fx.forEach(f=>{const P2=Wp(f.x,f.y);const info={t:f.name,d:list(f.name),s:[f.cold_m?`Cold PPR 20 mm PN20 · ${f.cold_m} m`:'',f.hot_m?`Hot PPR 20 mm PN25 · ${f.hot_m} m`:'',f.drain?`Drain UPVC ${f.drain} mm · ${f.drain_m} m → stack ${f.to}`:''].filter(Boolean).join(' · ')};
-      const m=new THREE.Mesh(BXG(.16,.16,.16),mat(f.drain===110?'#C9A46A':'#EDEDED',1));m.renderOrder=999;m.position.set(P2[0],.08,P2[1]);m.userData.info=info;g.add(m);
-      if(f.cold_m){INF={t:'Cold branch · PPR 20 mm PN20',d:`${f.name} · ${f.cold_m} m`,s:'Tee 25×20 at the manifold, elbows at each bend, ½" threaded elbow at the outlet'};manh(g,grp_[f.room],[f.x,f.y],yC,.012,'#2F7BFF',EL+' 20 mm');seg(g,[P2[0],yC,P2[1]],[P2[0],.6,P2[1]],.012,'#2F7BFF');knot(g,P2[0],.6,P2[1],.03,'#2F7BFF',info)}
-      if(f.hot_m&&H[f.room]){INF={t:'Hot branch · PPR 20 mm PN25',d:`${f.name} · ${f.hot_m} m from the heater`,s:'Insulate exposed runs'};manh(g,[H[f.room].x,H[f.room].y],[f.x,f.y],yH,.012,'#FF4040',EL+' 20 mm (hot)');seg(g,[P2[0],yH,P2[1]],[P2[0],.6,P2[1]],.012,'#FF4040');knot(g,P2[0]+.06,.6,P2[1],.03,'#FF4040',info)}
-      if(f.drain){INF={t:`Drain · UPVC ${f.drain} mm`,d:`${f.name} → stack ${f.to} · ${f.drain_m} m`,s:'Fall 1–2 %; 45°/87° bends only'};manh(g,[f.x,f.y],f.to==='S1'?D.S1:D.S2,.03,f.drain===110?.05:.022,f.drain===110?'#8B6B4A':'#B8B8B8',`UPVC elbow ${f.drain} mm`)}});
-    INF={t:'This apartment’s own stack · UPVC 110 mm',d:'Down to the ground → 110 mm pipe to the inspection chamber on this side of the building (2 chambers, one each side) → 160 mm to the public sewer',s:'Above: 75 mm vent through the roof with a cowl · cleanout at the base · 2 clamps per floor'};
-    [D.S1,D.S2].forEach(s=>{const P2=Wp(s[0],s[1]);seg(g,[P2[0],0,P2[1]],[P2[0],P.ceiling,P2[1]],.055,'#8B6B4A')});
-    INF={t:'This apartment’s water riser · PPR 25 mm PN20',d:'From its own meter and 0.5 HP pump at ground level',s:'Ball valve + non-return valve at the apartment entrance'};
-    seg(g,[wi[0],0,wi[1]],[wi[0],P.ceiling,wi[1]],.02,'#2F7BFF');INF=null;
-    // water heaters hung on the wall above their 1.80 m outlet
-    [H.bath,H.kit].forEach((q,i)=>{if(!q)return;const r=i?.17:.21;const [px,pz]=wallPos(q,r+.01);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,i?.5:.6,18),mat('#FF7A59',1));m.renderOrder=999;m.position.set(px,2.25,pz);
-      const nm=i?'Kitchen water heater 30 L':'Bathroom water heater 50 L';m.userData.info={t:nm,d:list(nm),s:'Electric outlet 20 A + 20 A switch at 1.80 m'};g.add(m);seg(g,[px,yH,pz],[px,1.95,pz],.012,'#FF4040')});
+    const W3=p=>{const q=Wp(p[0],p[2]);return[q[0],p[1],q[1]]};
+    const STY={main:['#2F7BFF',.016],cold:['#2F7BFF',.011],hot:['#FF4040',.011]};
+    const DST={50:['#B9BDC2',.026],75:['#9EA3A8',.038],110:['#8B6B4A',.056]};
+    const ELB=r=>r.svc==='drain'?`UPVC elbow 87° ${r.dia} mm`:`PPR elbow 90° ${r.dia} mm`;
+    G.routes.forEach(r=>{const [c,rad]=r.svc==='drain'?DST[r.dia]:STY[r.svc];
+      INF={t:r.svc==='drain'?`Drain · UPVC ${r.dia} mm`:r.svc==='hot'?'Hot water · PPR 20 mm PN25':r.svc==='main'?'Cold main · PPR 25 mm PN20':'Cold water · PPR 20 mm PN20',d:`${r.fixture}`,s:r.info};
+      const P3=r.pts.map(W3);for(let i=0;i<P3.length-1;i++)seg(g,P3[i],P3[i+1],rad,c,1);
+      for(let i=1;i<P3.length-1;i++)knot(g,P3[i][0],P3[i][1],P3[i][2],rad*1.55,c,{t:ELB(r),d:r.fixture,s:'Change of direction'}).material=mat(c);INF=null});
+    // wall outlets: angle valve / mixer stub, sticking out of the wall
+    const chrome=mat('#D8DCE0');
+    G.outlets.forEach(o=>{if(o.svc==='hotsrc')return;const P2=Wp(o.x,o.y);const col=o.svc==='hot'?'#FF4040':'#2F7BFF';
+      const v=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.07,10),chrome);v.position.set(P2[0]+o.nx*.035,o.h,P2[1]+o.ny*.035);v.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(o.nx,0,o.ny));
+      const cap=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.012,12),mat(col));cap.position.set(P2[0]+o.nx*.07,o.h,P2[1]+o.ny*.07);cap.quaternion.copy(v.quaternion);
+      const info={t:`${o.fixture}`,d:list(o.fixture),s:`${o.item} · ${o.svc} outlet at ${o.h.toFixed(2)} m`};v.userData.info=info;cap.userData.info=info;g.add(v,cap)});
+    // manifolds: access panel with the concealed stop valves at 1.00 m
+    Object.entries(G.manifolds).forEach(([k,m])=>{const P2=Wp(m.x,m.y);const ang=Math.atan2(m.nx,m.ny);
+      const pn=new THREE.Mesh(BXG(.3,.22,.012),mat('#EDE7DC'));pn.position.set(P2[0]+m.nx*.006,1.0,P2[1]+m.ny*.006);pn.rotation.y=ang;
+      const info={t:`${({wc:'Guest WC',kit:'Kitchen',bath:'Bathroom'})[k]} manifold – stop valves (محابس دفن)`,d:list(({wc:'Guest WC',kit:'Kitchen',bath:'Bathroom'})[k]+' manifold'),s:'Behind a 30 × 20 cm access cover at 1.00 m'};pn.userData.info=info;g.add(pn);
+      [-.07,.07].forEach((dx,i)=>{const h=new THREE.Mesh(BXG(.05,.012,.03),mat(i?'#FF4040':'#2F7BFF'));h.position.set(P2[0]+m.nx*.03+(-m.ny)*dx,1.0,P2[1]+m.ny*.03+m.nx*dx);h.rotation.y=ang;h.userData.info=info;g.add(h)})});
+    // apartment inlet valve + riser in the core
+    {const I=G.inlet,P2=Wp(I.x,I.y);const v=knot(g,P2[0]-.04,I.h,P2[1],.035,'#C9A46A',{t:'Apartment inlet (محبس رئيسي)',d:list('Apartment inlet'),s:'From this apartment’s own meter and pump at ground'});v.material=mat('#C9A46A');
+     const R=Wp(G.wriser[0],G.wriser[1]);INF={t:'This apartment’s water riser · PPR 25 mm PN20',d:'From its own meter and 0.5 HP pump at ground level',s:'In the stair-core shaft'};seg(g,[R[0],0,R[1]],[R[0],P.ceiling,R[1]],.016,'#2F7BFF',1);INF=null}
+    // floor traps
+    Object.entries(G.traps).forEach(([k,t])=>{const P2=Wp(t[0],t[1]);const nm=`Floor drain (gully trap) – ${({wc:'Guest WC',kit:'Kitchen',bath:'Bathroom'})[k]}`;
+      const m=new THREE.Mesh(BXG(.15,.012,.15),mat('#8E959C'));m.position.set(P2[0],.008,P2[1]);m.userData.info={t:nm,d:list(nm),s:'Grating flush with the floor tiles'};g.add(m)});
+    // stacks (this apartment’s own) – floor to ceiling here, continuing down to ground and up as a vent
+    Object.entries(G.stacks).forEach(([k,s])=>{const P2=Wp(s[0],s[1]);INF={t:`Stack ${k} – this apartment’s own · UPVC 110 mm`,d:'Down to the ground → 110 mm pipe to the inspection chamber on this side (2 chambers, one each side) → 160 mm to the public sewer',s:'Above: 75 mm vent through the roof with a cowl · cleanout at the base · 2 clamps per floor'};
+      seg(g,[P2[0],0,P2[1]],[P2[0],P.ceiling,P2[1]],.056,'#8B6B4A',1);INF=null});
+    // water heaters on the wall (body 1.95–2.55 m)
+    Object.values(G.heaters).forEach(H=>{const big=H.room==='bath',r=big?.2:.17,P2=Wp(H.x,H.y);
+      const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,big?.6:.5,24),std('#F2F2F0',.35));m.position.set(P2[0]+H.nx*(r+.01),2.25,P2[1]+H.ny*(r+.01));
+      m.userData.info={t:H.name,d:list(H.name),s:'Cold in / hot out at the bottom · 20 A outlet + 20 A switch beside it at 1.80 m'};g.add(m)});
     return g}
   /* ---------- tooltip: hover (desktop) or tap (phone) a plate / tag ---------- */
   const tip=document.createElement('div');tip.className='ui mep-tip';tip.hidden=true;document.body.appendChild(tip);
@@ -6474,7 +7676,8 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
     const a=D.apt,c=a.counts,bx=a.boxes;
     lg.innerHTML=cur==='elec'?
       `<b>Electrical · per apartment</b><span><i style="background:#FF8A3D"></i>Switch boxes by each door · 1.30 m · ${c['1-way switch piece 16 A']} switches</span><span><i style="background:#3D8BFF"></i>Socket box on every wall · 0.40 m (kitchen 1.10, bath 1.40) · ${c['Schuko socket 16 A with shutters']} sockets</span><span><i style="background:#27D3E0"></i>AC 20 A + 45 A isolator · 2.30 m · ${c['AC outlet 20 A + 25 A isolator']}</span><span><i style="background:#FF4D4D"></i>Dedicated 20 A (fridge, washer, dishwasher, oven, heaters 1.80 m) · ${c['Dedicated outlet 16/20 A (with DP switch for heaters)']}</span><span><i style="background:#B46BFF"></i>TV · SAT · DATA 0.40 m · intercom 1.50 m</span><span><i style="background:#E8E8E8"></i>DB 24-way flush in the hallway · 1.60 m</span><span class="mep-sum">Wires: lighting 1.5 mm² · sockets 2.5 mm² · AC, oven, heaters 4 mm² · feeder per floor in Excel</span><span class="mep-sum">Frames: ${bx.single||0}× 3M · ${bx.quad||0}× 4M · ${bx.six||0}× 6M · blanks (سدادات) ${c['Blank module (سدادة)']}</span><span class="mep-hint">Hover or tap a box or a wire to see its contents, wire size and breaker</span><label class="mep-chk"><input type="checkbox" id="mepCond" ${conduits?'checked':''}> Show wiring routes (conduits)</label><a href="mep/R151_MEP_Takeoff.xlsx" download>Download Excel take-off</a>`:
-      `<b>Plumbing · per apartment</b><span><i style="background:#2F7BFF"></i>Cold PPR ${a.plumbing.cold_m} m</span><span><i style="background:#FF4040"></i>Hot PPR ${a.plumbing.hot_m} m · 2 wall heaters</span><span><i style="background:#B8B8B8"></i>UPVC 50 mm ${a.plumbing.d50_m} m</span><span><i style="background:#8B6B4A"></i>UPVC 110 mm ${a.plumbing.d110_m} m + 2 stacks</span><span><i style="background:#C9A46A"></i>Manifolds, valves and fittings (balls = elbows)</span><span class="mep-hint">Hover or tap a pipe, fitting or fixture to see its size and every piece it needs</span><a href="mep/R151_MEP_Takeoff.xlsx" download>Download Excel take-off</a>`;
+      `<b>Plumbing · per apartment</b><span><i style="background:#2F7BFF"></i>Cold PPR 25/20 mm ${a.plumbing.cold_m} m</span><span><i style="background:#FF4040"></i>Hot PPR 20 mm ${a.plumbing.hot_m} m · 2 wall heaters</span><span><i style="background:#B9BDC2"></i>UPVC 50 mm ${a.plumbing.d50_m} m · 75 mm ${a.plumbing.d75_m} m</span><span><i style="background:#8B6B4A"></i>UPVC 110 mm ${a.plumbing.d110_m} m + own 2 stacks</span><span><i style="background:#C9A46A"></i>Manifolds, valves and fittings (balls = elbows)</span><span class="mep-hint">Hover or tap a pipe, fitting or fixture to see its size and every piece it needs</span><a href="mep/R151_MEP_Takeoff.xlsx" download>Download Excel take-off</a>`;
+    {const t=lg.querySelector('b');if(t){t.style.cursor='pointer';t.insertAdjacentHTML('beforeend',' <span class="mep-tg">▾</span>');if(innerWidth<640&&!lg.dataset.open)lg.classList.add('min');t.onclick=()=>{lg.classList.toggle('min');lg.dataset.open=lg.classList.contains('min')?'':'1'}}}
     const cb=document.getElementById('mepCond');if(cb)cb.onchange=()=>{conduits=cb.checked;show(cur,true)};
     lg.hidden=false}
   document.getElementById('tExit').onclick=()=>{if(cur)show(cur);goBuilding()};document.getElementById('tElec').onclick=()=>show('elec');document.getElementById('tPlumb').onclick=()=>show('plumb');

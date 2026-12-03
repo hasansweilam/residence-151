@@ -5137,7 +5137,7 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
   const Wp=(x,y)=>W([x,y]);
   /* ---------- finished plates (always visible, like the real finishing) ---------- */
   const plates=new THREE.Group();plates.name='mepPlates';const hits=[];
-  function wallPos(q,out){const P2=Wp(q.x,q.y),nx=q.nx||0,nz=q.ny||0,back=1.5/SC-out;return[P2[0]-nx*back,P2[1]-nz*back]}
+  function wallPos(q,out){if(q._ok)return[q._x+q._nx*out,q._z+q._nz*out];const P2=Wp(q.x,q.y),nx=q.nx||0,nz=q.ny||0,back=1.5/SC-out;return[P2[0]-nx*back,P2[1]-nz*back]}
   function plateOf(q){
     const g=new THREE.Group();const ct=q.content||[];
     if(q.kind==='db'){g.add(mesh(BXG(.38,.5,.02),WHITE,0,0,.01));g.add(mesh(BXG(.34,.012,.004),GREY,0,.12,.022));g.add(mesh(BXG(.07,.012,.004),GREY,.13,-.05,.022))}
@@ -5154,11 +5154,32 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
         else put(1,cx=>{g.add(mesh(BXG(.023,.05,.005),MOD,cx,0,.011));g.add(mesh(new THREE.CylinderGeometry(.005,.005,.003,10).rotateX(Math.PI/2),DARK,cx,-.008,.0145))})});
       for(let i=0;i<(q.blanks||0);i++)put(1,cx=>g.add(mesh(BXG(.023,.05,.003),MOD,cx,0,.0105)))}
     const [px,pz]=wallPos(q,.001);g.position.set(px,q.h,pz);g.rotation.y=Math.atan2(q.nx||0,q.ny||1);
-    g.traverse(o=>{if(o.isMesh){o.userData.mep=q;o.castShadow=false;o.receiveShadow=false;hits.push(o)}});return g}
+    g.userData.q=q;g.traverse(o=>{if(o.isMesh){o.userData.mep=q;o.castShadow=false;o.receiveShadow=false;hits.push(o)}});return g}
   function mesh(geo,m,x,y,z){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);return o}
   D.points.forEach(q=>{if(q.kind==='light'&&!(q.h<=2.6))return;const g=plateOf(q);if(g)plates.add(g)});
+
+  /* ---------- snap every plate onto the real wall surface (raycast against the built walls) ---------- */
+  const sray=new THREE.Raycaster();
+  function isFurn(o){for(let x=o;x&&x!==intr;x=x.parent){if(x.userData&&x.userData.furn!==undefined)return true;if(x===plates||x===grp)return true}return false}
+  function snapPlates(){
+    if(typeof intr==='undefined')return;intr.updateMatrixWorld(true);
+    const targets=[];intr.traverse(o=>{if(o.isMesh&&o.visible!==false&&!isFurn(o))targets.push(o)});
+    plates.children.forEach(g=>{const q=g.userData.q;if(!q)return;
+      const P2=Wp(q.x,q.y),nx=q.nx||0,nz=q.ny||0,tx=-nz,tz=nx;let best=null;
+      for(const s of [0,.12,-.12,.25,-.25,.4,-.4,.6,-.6]){
+        const o=intr.localToWorld(new THREE.Vector3(P2[0]+nx*.45+tx*s,q.h,P2[1]+nz*.45+tz*s));
+        const t=intr.localToWorld(new THREE.Vector3(P2[0]-nx*.6+tx*s,q.h,P2[1]-nz*.6+tz*s));
+        sray.set(o,t.clone().sub(o).normalize());sray.far=1.05;
+        const h=sray.intersectObjects(targets,false)[0];if(!h||!h.face)continue;
+        const nW=h.face.normal.clone().transformDirection(h.object.matrixWorld);
+        const lp=intr.worldToLocal(h.point.clone()),ln=intr.worldToLocal(h.point.clone().add(nW)).sub(lp);ln.y=0;if(ln.length()<.5)continue;ln.normalize();
+        if(ln.x*nx+ln.z*nz<.8)continue;best={lp,ln};break}
+      if(!best){g.visible=false;q._ok=false;return}
+      g.visible=true;q._ok=true;g.position.set(best.lp.x+best.ln.x*.001,q.h,best.lp.z+best.ln.z*.001);g.rotation.y=Math.atan2(best.ln.x,best.ln.z);
+      q._x=best.lp.x;q._z=best.lp.z;q._nx=best.ln.x;q._nz=best.ln.z});
+    if(cur){const k=cur;show(k,true)}}
   // keep the plates inside the interior group (it is cleared on every rebuild)
-  setInterval(()=>{if(typeof intr!=='undefined'&&plates.parent!==intr){intr.add(plates);if(grp&&grp.parent!==intr)intr.add(grp);fixLabels()}},400);
+  setInterval(()=>{if(typeof intr!=='undefined'&&plates.parent!==intr){intr.add(plates);if(grp&&grp.parent!==intr)intr.add(grp);setTimeout(snapPlates,60);fixLabels()}},400);
   // in walk mode show tags only for the room you are standing in (no clutter through walls)
   setInterval(()=>{if(!grp||cur!=='elec')return;let rk=null;try{rk=(mode==='walk'&&roomSel)?roomSel.k:null}catch(e){}
     grp.children.forEach(o=>{if(o.userData.room)o.visible=!rk||o.userData.room===rk})},250);
@@ -5183,7 +5204,7 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
       if(q.kind==='light'&&q.h>2.6){const P2=Wp(q.x,q.y);const m=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.02,16),mat(c,1));m.renderOrder=999;m.position.set(P2[0],CEIL,P2[1]);g.add(m);return}
       if(!q.tag&&q.kind!=='fan'&&q.kind!=='light')return;
       const [px,pz]=wallPos(q,.03);
-      const ring=new THREE.Mesh(BXG(q.kind==='db'?.44:(q.cap||3)*.026+.07,q.kind==='db'?.56:.12,.004),mat(c,1));ring.renderOrder=998;ring.position.set(px,q.h,pz);ring.rotation.y=Math.atan2(q.nx||0,q.ny||1);ring.userData.room=q.room;g.add(ring);
+      const ring=new THREE.Mesh(BXG(q.kind==='db'?.44:(q.cap||3)*.026+.07,q.kind==='db'?.56:.12,.004),mat(c,1));ring.renderOrder=998;ring.position.set(px,q.h,pz);ring.rotation.y=q._ok?Math.atan2(q._nx,q._nz):Math.atan2(q.nx||0,q.ny||1);if(q._ok===false)return;ring.userData.room=q.room;g.add(ring);
       if(q.tag){const s=label(q.tag+(q.cap?' · '+q.cap+'M':''),c);s.position.set(px,q.h+(q.kind==='db'?.36:.13),pz);s.userData.mep=q;s.userData.room=q.room;g.add(s)}
       if(conduits){const [wx,wz]=wallPos(q,.012);seg(g,[wx,q.h,wz],[wx,CEIL,wz],.008,c)}});
     if(conduits){Object.entries(D.routes).forEach(([id,path])=>{const kind=id[0]==='L'?'light':id[0]==='P'?'socket':id[0]==='A'?'ac':'ded';const y=CEIL-({light:0,socket:.03,ded:.06,ac:.09})[kind];

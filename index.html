@@ -6439,9 +6439,9 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
       if(f.cold_m){INF={t:'Cold branch · PPR 20 mm PN20',d:`${f.name} · ${f.cold_m} m`,s:'Tee 25×20 at the manifold, elbows at each bend, ½" threaded elbow at the outlet'};manh(g,grp_[f.room],[f.x,f.y],yC,.012,'#2F7BFF',EL+' 20 mm');seg(g,[P2[0],yC,P2[1]],[P2[0],.6,P2[1]],.012,'#2F7BFF');knot(g,P2[0],.6,P2[1],.03,'#2F7BFF',info)}
       if(f.hot_m&&H[f.room]){INF={t:'Hot branch · PPR 20 mm PN25',d:`${f.name} · ${f.hot_m} m from the heater`,s:'Insulate exposed runs'};manh(g,[H[f.room].x,H[f.room].y],[f.x,f.y],yH,.012,'#FF4040',EL+' 20 mm (hot)');seg(g,[P2[0],yH,P2[1]],[P2[0],.6,P2[1]],.012,'#FF4040');knot(g,P2[0]+.06,.6,P2[1],.03,'#FF4040',info)}
       if(f.drain){INF={t:`Drain · UPVC ${f.drain} mm`,d:`${f.name} → stack ${f.to} · ${f.drain_m} m`,s:'Fall 1–2 %; 45°/87° bends only'};manh(g,[f.x,f.y],f.to==='S1'?D.S1:D.S2,.03,f.drain===110?.05:.022,f.drain===110?'#8B6B4A':'#B8B8B8',`UPVC elbow ${f.drain} mm`)}});
-    INF={t:'Soil stack · UPVC 110 mm',d:'Ground to roof + vent cowl · Y-junction and 2 clamps per floor',s:'Cleanout at the base'};
+    INF={t:'This apartment’s own stack · UPVC 110 mm',d:'Down to the ground → 110 mm pipe to the inspection chamber on this side of the building (2 chambers, one each side) → 160 mm to the public sewer',s:'Above: 75 mm vent through the roof with a cowl · cleanout at the base · 2 clamps per floor'};
     [D.S1,D.S2].forEach(s=>{const P2=Wp(s[0],s[1]);seg(g,[P2[0],0,P2[1]],[P2[0],P.ceiling,P2[1]],.055,'#8B6B4A')});
-    INF={t:'Water riser · PPR 25 mm PN20',d:'One per apartment from the ground-floor meters',s:'Ball valve + non-return valve at the apartment'};
+    INF={t:'This apartment’s water riser · PPR 25 mm PN20',d:'From its own meter and 0.5 HP pump at ground level',s:'Ball valve + non-return valve at the apartment entrance'};
     seg(g,[wi[0],0,wi[1]],[wi[0],P.ceiling,wi[1]],.02,'#2F7BFF');INF=null;
     // water heaters hung on the wall above their 1.80 m outlet
     [H.bath,H.kit].forEach((q,i)=>{if(!q)return;const r=i?.17:.21;const [px,pz]=wallPos(q,r+.01);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,i?.5:.6,18),mat('#FF7A59',1));m.renderOrder=999;m.position.set(px,2.25,pz);

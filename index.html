@@ -255,6 +255,7 @@ body.walking .panel{max-height:calc(100% - 360px)}
 </div>
 
 <div class="ui tools" id="tools">
+  <button id="tExit" hidden style="color:#1a1208;background:#C9A46A;border-color:#C9A46A;font-weight:600">&larr; Exit to building</button>
   <div class="seg" id="designs" role="group" aria-label="Design option"></div>
   <button id="tFin" aria-expanded="false">Finishes &amp; lighting</button>
   <div class="seg" id="fstyle" role="group" aria-label="Facade style"><button data-s="0" class="on">Facade: detailed</button><button data-s="1">Simple paint</button></div>
@@ -1084,7 +1085,7 @@ function setView(v){ // 'ext' | 'doll' | 'walk'
   camera.near=isExt?.3:.05;camera.far=isExt?900:80;baseFov=v==='walk'?70:40;applyFov();
   if(ssao)ssao.enabled=!isExt;if(renderPass)renderPass.enabled=isExt||!ssao;
   if(bloom){bloom.strength=isExt?.35:.22;bloom.threshold=isExt?1.4:1.35}
-  if(aces)aces.uniforms.exposure.value=isExt?EXT_EXPO:(v==='walk'?.78:.62);document.getElementById('tDims').hidden=isExt;document.getElementById('tElec').hidden=isExt;document.getElementById('tPlumb').hidden=isExt;if(isExt&&window.__mep)__mep.off();document.getElementById('tDoors').hidden=isExt;document.getElementById('fstyle').hidden=!isExt;if(typeof stopPhoto==='function')stopPhoto();
+  if(aces)aces.uniforms.exposure.value=isExt?EXT_EXPO:(v==='walk'?.78:.62);document.getElementById('tDims').hidden=isExt;document.getElementById('tElec').hidden=isExt;document.getElementById('tExit').hidden=isExt;document.getElementById('tPlumb').hidden=isExt;if(isExt&&window.__mep)__mep.off();document.getElementById('tDoors').hidden=isExt;document.getElementById('fstyle').hidden=!isExt;if(typeof stopPhoto==='function')stopPhoto();
   sunX.shadow.needsUpdate=true;
 }
 function applyFov(){const a=camera.aspect,min=1.45;camera.fov=a<min?2*Math.atan(Math.tan(baseFov*D2R/2)*Math.min(2.2,min/a))/D2R:baseFov;camera.updateProjectionMatrix()}
@@ -1544,7 +1545,7 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
       `<b>Electrical layer · per apartment</b><span><i style="background:#FFD54A"></i>Lighting points ${a.counts['Ceiling light point (octagonal ceiling box)']} · switch pieces ${a.counts['1-way switch piece 16 A']}</span><span><i style="background:#3D8BFF"></i>Socket boxes ${a.counts['Schuko socket 16 A with shutters']} (one on every wall)</span><span><i style="background:#27D3E0"></i>AC outlets ${a.counts['AC outlet 20 A + 25 A isolator']}</span><span><i style="background:#FF4D4D"></i>Dedicated (fridge, washer, dishwasher, oven, heaters) ${a.counts['Dedicated outlet 16/20 A (with DP switch for heaters)']}</span><span><i style="background:#B46BFF"></i>TV · SAT · DATA · intercom</span><span><i style="background:#E8E8E8"></i>DB behind the entrance door · feeder from the core riser</span><a href="mep/R151_MEP_Takeoff.xlsx" download>Download Excel take-off</a>`:
       `<b>Plumbing layer · per apartment</b><span><i style="background:#2F7BFF"></i>Cold PPR ${a.plumbing.cold_m} m</span><span><i style="background:#FF4040"></i>Hot PPR ${a.plumbing.hot_m} m · 2 heaters</span><span><i style="background:#B8B8B8"></i>UPVC 50 mm ${a.plumbing.d50_m} m</span><span><i style="background:#8B6B4A"></i>UPVC 110 mm ${a.plumbing.d110_m} m + 2 stacks</span><a href="mep/R151_MEP_Takeoff.xlsx" download>Download Excel take-off</a>`;
     lg.hidden=false;if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true}
-  document.getElementById('tElec').onclick=()=>show('elec');document.getElementById('tPlumb').onclick=()=>show('plumb');
+  document.getElementById('tExit').onclick=()=>{if(cur)show(cur);goBuilding()};document.getElementById('tElec').onclick=()=>show('elec');document.getElementById('tPlumb').onclick=()=>show('plumb');
   window.__mep={show,off:()=>{if(cur)show(cur)}};
 })();
 window.__app={M,floorMat,scene,ext,intr,skyExt,goEntrance,startPhoto,setSimple,JOY,stopPlay,goBuild,goQTO,setStage,applyDesign,applyOpt,toggleDims:()=>document.getElementById('tDims').click(),goFloor,enterApt,goRoom,goDollhouse,goBuilding,hoverFloor,hoverApt,cam:camera,controls};

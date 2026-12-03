@@ -649,7 +649,7 @@ function openingsOn(p,q,list,tol){const dx=q[0]-p[0],dz=q[1]-p[1],L=Math.hypot(d
 function buildWall(p,q,o){
   const dx=q[0]-p[0],dz=q[1]-p[1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,nx=-uz,nz=ux,ry=-Math.atan2(dz,dx),t=o.t,off=o.offset||0;
   const pt=(s,of)=>[p[0]+ux*s+nx*of,p[1]+uz*s+nz*of];
-  const piece=(s0,s1,y0,y1,mat,of,th,uv)=>{const len=s1-s0,h=y1-y0;if(len<.01||h<.01)return null;const g=uv?new THREE.BoxGeometry(len,h,th):BXG(len,h,th);if(uv)scaleUV(g,len/uv,h/uv);const [x,z]=pt((s0+s1)/2,of);const m=mk(g,mat,x,y0+h/2,z,o.parent);m.rotation.y=ry;return m};
+  const piece=(s0,s1,y0,y1,mat,of,th,uv)=>{const len=s1-s0,h=y1-y0;if(len<.01||h<.01)return null;const g=uv?new THREE.BoxGeometry(len,h,th):BXG(len,h,th);if(uv)scaleUV(g,len/uv,h/uv);const [x,z]=pt((s0+s1)/2,of);const m=mk(g,mat,x,y0+h/2,z,o.parent);m.rotation.y=ry;if(mat===o.mat)m.userData.wall=1;return m};
   const H=o.H,ext=o.ends===false?0:t/2;let cur=-ext;const segs=[];
   o.ops.forEach(op=>{if(op.s0>cur)segs.push([cur,op.s0,0,H]);const [a,b]=o.spec[op.k||op.t]||[0,2.1];if(a>0)segs.push([op.s0,op.s1,0,a]);if(b<H)segs.push([op.s0,op.s1,b,H]);o.onOpen&&o.onOpen(op,a,b,{pt,ry,piece,off,t,ux,uz,nx,nz});cur=op.s1});
   if(cur<L+ext)segs.push([cur,L+ext,0,H]);
@@ -5161,19 +5161,48 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
   /* ---------- snap every plate onto the real wall surface (raycast against the built walls) ---------- */
   const sray=new THREE.Raycaster();
   function isFurn(o){for(let x=o;x&&x!==intr;x=x.parent){if(x.userData&&x.userData.furn!==undefined)return true;if(x===plates||x===grp)return true}return false}
+  function isFurn2(o){for(let x=o;x&&x!==intr;x=x.parent)if(x===plates||x===grp)return true;return false}
+  function visChain(o){for(let x=o;x&&x!==intr;x=x.parent)if(x.visible===false)return false;return true}
   function snapPlates(){
     if(typeof intr==='undefined')return;intr.updateMatrixWorld(true);
-    const targets=[];intr.traverse(o=>{if(o.isMesh&&o.visible!==false&&!isFurn(o))targets.push(o)});
+    const walls=[],block=[];intr.traverse(o=>{if(!o.isMesh||!visChain(o))return;if(o.userData.wall)walls.push(o);else if(!isFurn2(o))block.push(o)});
+    const V=THREE.Vector3;
     plates.children.forEach(g=>{const q=g.userData.q;if(!q)return;
-      const P2=Wp(q.x,q.y),nx=q.nx||0,nz=q.ny||0,tx=-nz,tz=nx;let best=null;
-      for(const s of [0,.12,-.12,.25,-.25,.4,-.4,.6,-.6]){
-        const o=intr.localToWorld(new THREE.Vector3(P2[0]+nx*.45+tx*s,q.h,P2[1]+nz*.45+tz*s));
-        const t=intr.localToWorld(new THREE.Vector3(P2[0]-nx*.6+tx*s,q.h,P2[1]-nz*.6+tz*s));
+      const tryAt=(P2,nx,nz,offs)=>{const tx=-nz,tz=nx;
+      const half=q.kind==='db'?.24:q.kind==='tel'?.17:((q.cap||3)*.026+.04)/2+.03;
+      for(const s of offs){
+        const o=intr.localToWorld(new V(P2[0]+nx*.45+tx*s,q.h,P2[1]+nz*.45+tz*s));
+        const t=intr.localToWorld(new V(P2[0]-nx*.6+tx*s,q.h,P2[1]-nz*.6+tz*s));
         sray.set(o,t.clone().sub(o).normalize());sray.far=1.05;
-        const h=sray.intersectObjects(targets,false)[0];if(!h||!h.face)continue;
+        const h=sray.intersectObjects(walls,false)[0];if(!h||!h.face){q._why='nowall '+walls.length;continue}
         const nW=h.face.normal.clone().transformDirection(h.object.matrixWorld);
         const lp=intr.worldToLocal(h.point.clone()),ln=intr.worldToLocal(h.point.clone().add(nW)).sub(lp);ln.y=0;if(ln.length()<.5)continue;ln.normalize();
-        if(ln.x*nx+ln.z*nz<.8)continue;best={lp,ln};break}
+        if(ln.x*nx+ln.z*nz<.8){q._why='dir '+(ln.x*nx+ln.z*nz).toFixed(2);continue}
+        // the whole plate must sit on wall (no opening beside it) and nothing may stand in front of it
+        let ok=true;const tl=new V(-ln.z,0,ln.x);
+        for(const e of [-half,half])for(const dy of [-.06,.06]){
+          const pL=lp.clone().addScaledVector(tl,e).addScaledVector(ln,.25);pL.y=q.h+dy;
+          const oW=intr.localToWorld(pL.clone()),tW=intr.localToWorld(pL.clone().addScaledVector(ln,-.5));
+          sray.set(oW,tW.sub(oW).normalize());sray.far=.4;const hw=sray.intersectObjects(walls,false)[0];
+          if(!hw||Math.abs(hw.distance-.25)>.05){ok=false;q._why='edge '+(hw?hw.distance.toFixed(3):'none');break}}
+        if(!ok)continue;
+        const behind=q.kind==='ded'||/hood/i.test(q.label); // appliance outlets sit behind the appliance, as on site
+        if(!behind)for(const e of [-half,0,half]){
+          const pL=lp.clone().addScaledVector(tl,e).addScaledVector(ln,.01);pL.y=q.h;
+          const oW=intr.localToWorld(pL.clone()),tW=intr.localToWorld(pL.clone().addScaledVector(ln,1));
+          sray.set(oW,tW.sub(oW).normalize());sray.far=q.kind==='switch'?.7:.5;
+          const hb=sray.intersectObjects(block.concat(walls),false)[0];if(hb){ok=false;q._why='block '+hb.distance.toFixed(2)+' '+(hb.object.material.color?hb.object.material.color.getHexString():'');break}}
+        if(!ok)continue;
+        return{lp,ln}}
+      return null};
+      const offs=[0];for(const d of [.15,.3,.45,.6,.8,1,1.25,1.5,1.8])offs.push(d,-d);
+      let best=tryAt(Wp(q.x,q.y),q.nx||0,q.ny||0,offs);
+      if(!best&&q.kind!=='db'){ // fallback: nearest clear spot on any other wall of the same room
+        const R=P.rooms.find(r=>r.k===q.room);if(R){const p=R.p,cands=[];let A2=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];A2+=a[0]*b[1]-b[0]*a[1]}
+          for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<40)continue;
+            let nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;if(A2<0){nx=-nx;nz=-nz}
+            for(let t=.1;t<.95;t+=.1){const x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;cands.push({x,y,nx,nz,d:Math.hypot(x-q.x,y-q.y)})}}
+          cands.sort((u,v)=>u.d-v.d);for(const c of cands){best=tryAt(Wp(c.x+c.nx*1.5,c.y+c.nz*1.5),c.nx,c.nz,[0]);if(best)break}}}
       if(!best){g.visible=false;q._ok=false;return}
       g.visible=true;q._ok=true;g.position.set(best.lp.x+best.ln.x*.001,q.h,best.lp.z+best.ln.z*.001);g.rotation.y=Math.atan2(best.ln.x,best.ln.z);
       q._x=best.lp.x;q._z=best.lp.z;q._nx=best.ln.x;q._nz=best.ln.z});

@@ -229,6 +229,14 @@ body.walking .panel{max-height:calc(100% - 360px)}
 .mep-legend{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:12;pointer-events:auto;background:rgba(10,16,28,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);padding:12px 14px;color:#EDE7DC;font-size:12px;display:flex;flex-direction:column;gap:6px;max-width:300px}
 .mep-legend b{font-size:13px}.mep-legend span{display:flex;align-items:center;gap:8px}.mep-legend i{width:12px;height:12px;flex:none;border-radius:2px}
 .mep-legend a{margin-top:4px;text-align:center;background:#C9A46A;color:#1a1208;text-decoration:none;padding:8px 10px;font-weight:600}
+.mep-legend[hidden],.mep-tip[hidden]{display:none!important}
+.mep-legend .mep-sum{color:#fff;font-weight:600;border-top:1px solid rgba(255,255,255,.14);padding-top:6px}
+.mep-legend .mep-hint{color:#C9A46A;font-size:11px}
+.mep-legend .mep-chk{display:flex;gap:8px;align-items:center;cursor:pointer}
+.mep-tip{position:fixed;z-index:30;pointer-events:none;max-width:240px;background:rgba(10,16,28,.92);border:1px solid rgba(201,164,106,.6);color:#EDE7DC;padding:9px 11px;font-size:12px;display:flex;flex-direction:column;gap:4px}
+.mep-tip b{color:#C9A46A}.mep-tip span{font-size:14px;color:#fff}.mep-tip small{color:#AEB6C2;font-size:11px;line-height:1.35}
+@media (max-width:640px){.mep-legend{max-width:calc(100vw - 28px);font-size:11px;gap:4px;padding:9px 11px;max-height:42vh;overflow:auto}}
+
 .tools button.on{color:#fff;border-color:#C9A46A}
 </style>
 </head>
@@ -1367,7 +1375,8 @@ bindJoy(document.getElementById('joyL'),JOY.L);bindJoy(document.getElementById('
 function walkZoom(d){baseFov=Math.max(38,Math.min(88,baseFov+d));applyFov()}
 document.querySelectorAll('#zoomB button').forEach(b=>b.onclick=()=>walkZoom(+b.dataset.z));
 renderer.domElement.addEventListener('wheel',e=>{if(mode==='walk'){walkZoom(e.deltaY>0?4:-4);e.preventDefault()}},{passive:false});
-addEventListener('keydown',e=>{if(mode==='walk')KEYS[e.key.toLowerCase()]=true});addEventListener('keyup',e=>{KEYS[e.key.toLowerCase()]=false});
+const KMAP={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',KeyQ:'q',KeyE:'e',ArrowUp:'w',ArrowDown:'s'};const kOf=e=>KMAP[e.code]||e.key.toLowerCase();
+addEventListener('keydown',e=>{if(mode==='walk'&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')){KEYS[kOf(e)]=true;if(KMAP[e.code])e.preventDefault()}});addEventListener('keyup',e=>{KEYS[kOf(e)]=false});addEventListener('blur',()=>{for(const k in KEYS)KEYS[k]=false});
 const PASS=[...P.doors.map(d=>d.c),...P.windows.filter(w=>w.k==='full').map(w=>w.c)];
 function roomAtLocal(lx,lz){const px=[lx*S+P.originX,lz*S+P.originY];const r=P.rooms.find(r=>inPoly(px[0],px[1],r.p));if(r)return r.k;if(PASS.some(c=>Math.hypot(c[0]-px[0],c[1]-px[1])<40))return'pass';return null}
 const _d=new THREE.Vector3(),_l=new THREE.Vector3();
@@ -1485,69 +1494,3751 @@ camera.position.set(-70,62,-110);controls.target.set(0,4,10);
 mode='building';panelBuilding();renderCrumbs();
 requestAnimationFrame(t=>{last=t;loop(t)});
 setTimeout(()=>{$('loader').classList.add('done');{const [hp,ht]=heroCam();fly(hp,ht,3.2)}},300);
-window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2(x,y),camera);return r.intersectObjects(scene.children,true).slice(0,4).map(h=>[h.object.type,h.object.geometry.type,JSON.stringify(h.object.geometry.parameters||{}).slice(0,80),h.distance.toFixed(1),h.object.material.type,h.object.material.color&&h.object.material.color.getHexString()].join(' '))};window.MEPDATA={"DB":[690,612],"RISER":[885,640],"S1":[286,776],"S2":[442,2022],"WATER_IN":[292,790],"routes":{"L1":[[690,612],[720,660],[740.0,702.9],[640,690],[528.0,620.9],[525.8,391.4],[630.7,460.1],[420.8,322.6],[315.9,253.9],[307.5,146.5],[828,760],[828,1100],[828,1450],[828,1800]],"L2":[[690,612],[648.0,1238.9],[762.0,1247.6],[762.0,1562.6],[635.1,1648.8],[504.4,1563.8],[501.6,1159.5],[615.9,2139.6],[756.9,2225.6],[785.4,2010.8],[697.5,2480.0]],"L3":[[690,612],[516.8,742.8],[499.6,879.4],[670.1,964.1],[395.8,708.2],[395.8,708.2],[375.8,688.2],[545.0,1892.2],[565.0,1912.2],[565.0,1912.2],[693.9,1953.2]],"P1":[[690,612],[701.4,598.1],[740.0,346.0],[599.0,100.0],[458.0,151.0],[307.5,218.0],[250.5,93.0],[206.4,436.3],[375.0,639.6]],"P2":[[690,612],[501.5,1056.5],[314.9,1245.9],[550.1,1399.1],[552.9,1423.9],[762.0,1322.6],[762.0,1700.4],[586.7,1788.5],[377.4,1627.0]],"P3":[[690,612],[703.4,615.9],[877.0,1452.5],[762.0,1639.4],[491.3,2044.3],[443.0,2237.7],[622.5,2443.0],[670.0,2424.0],[877.0,2217.0]],"P4":[[690,612],[670.0,963.2],[482.5,1018.1],[450,1005],[435.4,774.4],[286.5,918.1]],"P5":[[690,612],[515.6,724.5],[400.4,754.6],[390.9,662.0],[277.9,722.9],[439.4,1924.5],[574.1,2010.1],[555.7,1814.5],[686.6,1837.1]],"K1":[[690,612],[600,960]],"K2":[[690,612],[300,1010]],"K3":[[690,612],[560,990]],"K4":[[690,612],[470,1000]],"H1":[[690,612],[445,1840]],"H2":[[690,612],[300,860]],"A1":[[690,612],[494.7,100.0]],"A2":[[690,612],[332.4,1375.4]],"A3":[[690,612],[402.2,1757.6]],"A4":[[690,612],[820.5,2424.0]]},"points":[{"kind":"light","x":315.9,"y":253.9,"h":2.9,"mods":0,"c":"L1"},{"kind":"light","x":420.8,"y":322.6,"h":2.9,"mods":0,"c":"L1"},{"kind":"light","x":525.8,"y":391.4,"h":2.9,"mods":0,"c":"L1"},{"kind":"light","x":630.7,"y":460.1,"h":2.9,"mods":0,"c":"L1"},{"kind":"switch","x":528.0,"y":620.9,"h":1.2,"mods":4,"c":"L1"},{"kind":"socket","x":307.5,"y":218.0,"h":0.3,"mods":2,"c":"P1"},{"kind":"socket","x":458.0,"y":151.0,"h":0.3,"mods":2,"c":"P1"},{"kind":"socket","x":599.0,"y":100.0,"h":0.3,"mods":2,"c":"P1"},{"kind":"socket","x":740.0,"y":346.0,"h":0.3,"mods":2,"c":"P1"},{"kind":"socket","x":701.4,"y":598.1,"h":0.3,"mods":2,"c":"P1"},{"kind":"socket","x":375.0,"y":639.6,"h":0.3,"mods":2,"c":"P1"},{"kind":"socket","x":206.4,"y":436.3,"h":0.3,"mods":2,"c":"P1"},{"kind":"ac","x":494.7,"y":100.0,"h":2.2,"mods":2,"c":"A1"},{"kind":"tv","x":443.3,"y":357.0,"h":0.45,"mods":3,"c":null},{"kind":"light","x":640,"y":690,"h":2.9,"mods":0,"c":"L1"},{"kind":"light","x":720,"y":660,"h":2.9,"mods":0,"c":"L1"},{"kind":"light","x":828,"y":760,"h":2.9,"mods":0,"c":"L1"},{"kind":"light","x":828,"y":1100,"h":2.9,"mods":0,"c":"L1"},{"kind":"light","x":828,"y":1450,"h":2.9,"mods":0,"c":"L1"},{"kind":"light","x":828,"y":1800,"h":2.9,"mods":0,"c":"L1"},{"kind":"switch","x":740.0,"y":702.9,"h":1.2,"mods":6,"c":"L1"},{"kind":"socket","x":703.4,"y":615.9,"h":0.3,"mods":2,"c":"P3"},{"kind":"socket","x":877.0,"y":1452.5,"h":0.3,"mods":2,"c":"P3"},{"kind":"socket","x":762.0,"y":1639.4,"h":0.3,"mods":2,"c":"P3"},{"kind":"light","x":499.6,"y":879.4,"h":2.9,"mods":0,"c":"L3"},{"kind":"switch","x":670.1,"y":964.1,"h":1.2,"mods":1,"c":"L3"},{"kind":"socket","x":435.4,"y":774.4,"h":1.1,"mods":2,"c":"P4"},{"kind":"socket","x":670.0,"y":963.2,"h":1.1,"mods":2,"c":"P4"},{"kind":"socket","x":482.5,"y":1018.1,"h":1.1,"mods":2,"c":"P4"},{"kind":"socket","x":286.5,"y":918.1,"h":1.1,"mods":2,"c":"P4"},{"kind":"light","x":395.8,"y":708.2,"h":2.9,"mods":0,"c":"L3"},{"kind":"light","x":395.8,"y":708.2,"h":2.1,"mods":0,"c":"L3"},{"kind":"fan","x":375.8,"y":688.2,"h":2.6,"mods":0,"c":"L3"},{"kind":"switch","x":516.8,"y":742.8,"h":1.2,"mods":3,"c":"L3"},{"kind":"socket","x":390.9,"y":662.0,"h":1.4,"mods":2,"c":"P5"},{"kind":"socket","x":515.6,"y":724.5,"h":1.4,"mods":2,"c":"P5"},{"kind":"socket","x":400.4,"y":754.6,"h":1.4,"mods":2,"c":"P5"},{"kind":"socket","x":277.9,"y":722.9,"h":1.4,"mods":2,"c":"P5"},{"kind":"light","x":501.6,"y":1159.5,"h":2.9,"mods":0,"c":"L2"},{"kind":"light","x":648.0,"y":1238.9,"h":2.9,"mods":0,"c":"L2"},{"kind":"switch","x":762.0,"y":1247.6,"h":1.2,"mods":2,"c":"L2"},{"kind":"socket","x":501.5,"y":1056.5,"h":0.3,"mods":2,"c":"P2"},{"kind":"socket","x":762.0,"y":1322.6,"h":0.3,"mods":2,"c":"P2"},{"kind":"socket","x":550.1,"y":1399.1,"h":0.3,"mods":2,"c":"P2"},{"kind":"socket","x":314.9,"y":1245.9,"h":0.3,"mods":2,"c":"P2"},{"kind":"ac","x":332.4,"y":1375.4,"h":2.2,"mods":2,"c":"A2"},{"kind":"tv","x":544.8,"y":1199.2,"h":0.45,"mods":3,"c":null},{"kind":"light","x":504.4,"y":1563.8,"h":2.9,"mods":0,"c":"L2"},{"kind":"light","x":635.1,"y":1648.8,"h":2.9,"mods":0,"c":"L2"},{"kind":"switch","x":762.0,"y":1562.6,"h":1.2,"mods":2,"c":"L2"},{"kind":"socket","x":552.9,"y":1423.9,"h":0.3,"mods":2,"c":"P2"},{"kind":"socket","x":762.0,"y":1700.4,"h":0.3,"mods":2,"c":"P2"},{"kind":"socket","x":586.7,"y":1788.5,"h":0.3,"mods":2,"c":"P2"},{"kind":"socket","x":377.4,"y":1627.0,"h":0.3,"mods":2,"c":"P2"},{"kind":"ac","x":402.2,"y":1757.6,"h":2.2,"mods":2,"c":"A3"},{"kind":"tv","x":539.8,"y":1606.2,"h":0.45,"mods":3,"c":null},{"kind":"light","x":565.0,"y":1912.2,"h":2.9,"mods":0,"c":"L3"},{"kind":"light","x":565.0,"y":1912.2,"h":2.1,"mods":0,"c":"L3"},{"kind":"fan","x":545.0,"y":1892.2,"h":2.6,"mods":0,"c":"L3"},{"kind":"switch","x":693.9,"y":1953.2,"h":1.2,"mods":3,"c":"L3"},{"kind":"socket","x":555.7,"y":1814.5,"h":1.4,"mods":2,"c":"P5"},{"kind":"socket","x":686.6,"y":1837.1,"h":1.4,"mods":2,"c":"P5"},{"kind":"socket","x":574.1,"y":2010.1,"h":1.4,"mods":2,"c":"P5"},{"kind":"socket","x":439.4,"y":1924.5,"h":1.4,"mods":2,"c":"P5"},{"kind":"light","x":615.9,"y":2139.6,"h":2.9,"mods":0,"c":"L2"},{"kind":"light","x":756.9,"y":2225.6,"h":2.9,"mods":0,"c":"L2"},{"kind":"switch","x":785.4,"y":2010.8,"h":1.2,"mods":2,"c":"L2"},{"kind":"socket","x":491.3,"y":2044.3,"h":0.3,"mods":2,"c":"P3"},{"kind":"socket","x":877.0,"y":2217.0,"h":0.3,"mods":2,"c":"P3"},{"kind":"socket","x":670.0,"y":2424.0,"h":0.3,"mods":2,"c":"P3"},{"kind":"socket","x":443.0,"y":2237.7,"h":0.3,"mods":2,"c":"P3"},{"kind":"ac","x":820.5,"y":2424.0,"h":2.2,"mods":2,"c":"A4"},{"kind":"tv","x":656.4,"y":2182.6,"h":0.45,"mods":3,"c":null},{"kind":"light","x":307.5,"y":146.5,"h":2.9,"mods":0,"c":"L1"},{"kind":"socket","x":250.5,"y":93.0,"h":0.3,"mods":2,"c":"P1"},{"kind":"light","x":697.5,"y":2480.0,"h":2.9,"mods":0,"c":"L2"},{"kind":"socket","x":622.5,"y":2443.0,"h":0.3,"mods":2,"c":"P3"},{"kind":"ded","x":300,"y":1010,"h":0.5,"mods":2,"c":"K2"},{"kind":"ded","x":560,"y":990,"h":0.5,"mods":2,"c":"K3"},{"kind":"ded","x":600,"y":960,"h":0.5,"mods":2,"c":"K1"},{"kind":"ded","x":470,"y":1000,"h":0.9,"mods":2,"c":"K4"},{"kind":"ded","x":300,"y":860,"h":1.9,"mods":2,"c":"H2"},{"kind":"ded","x":445,"y":1840,"h":1.9,"mods":2,"c":"H1"},{"kind":"socket","x":450,"y":1005,"h":2.1,"mods":2,"c":"P4"},{"kind":"db","x":690,"y":612,"h":1.6,"mods":0,"c":null},{"kind":"tel","x":640,"y":618,"h":0.4,"mods":0,"c":null},{"kind":"intercom","x":738,"y":720,"h":1.5,"mods":1,"c":null},{"kind":"bell","x":760,"y":700,"h":1.4,"mods":1,"c":null}],"apt":{"counts":{"Ceiling light point (octagonal ceiling box)":23,"1-way switch piece 16 A":23,"Blank module (\u0633\u062f\u0627\u062f\u0629)":56,"Schuko socket 16 A with shutters":35,"AC outlet 20 A + 25 A isolator":4,"TV coax socket":4,"SAT socket":4,"DATA socket CAT6":4,"Exhaust fan point":2,"Weatherproof socket IP55 16 A":2,"Dedicated outlet 16/20 A (with DP switch for heaters)":6,"Intercom handset (apartment)":1,"Doorbell push":1},"plumbing":{"cold_m":57.5,"hot_m":23.1,"d50_m":29.9,"d110_m":4.3,"fixtures":[{"room":"wc","x":340,"y":761,"cold_m":2.0,"hot_m":null,"drain":110,"to":"S1"},{"room":"wc","x":370,"y":745,"cold_m":1.5,"hot_m":3.7,"drain":null,"to":null},{"room":"wc","x":420,"y":662,"cold_m":1.7,"hot_m":5.3,"drain":50,"to":"S1"},{"room":"wc","x":400,"y":705,"cold_m":null,"hot_m":null,"drain":50,"to":"S1"},{"room":"kit","x":292,"y":915,"cold_m":2.4,"hot_m":2.3,"drain":50,"to":"S1"},{"room":"kit","x":560,"y":990,"cold_m":3.3,"hot_m":null,"drain":50,"to":"S1"},{"room":"kit","x":300,"y":1010,"cold_m":2.8,"hot_m":null,"drain":50,"to":"S1"},{"room":"kit","x":300,"y":860,"cold_m":3.0,"hot_m":null,"drain":null,"to":null},{"room":"kit","x":420,"y":900,"cold_m":null,"hot_m":null,"drain":50,"to":"S1"},{"room":"bath","x":640,"y":1999,"cold_m":3.1,"hot_m":null,"drain":110,"to":"S2"},{"room":"bath","x":610,"y":1985,"cold_m":2.5,"hot_m":5.2,"drain":null,"to":null},{"room":"bath","x":545,"y":1819,"cold_m":1.9,"hot_m":2.9,"drain":50,"to":"S2"},{"room":"bath","x":498,"y":1968,"cold_m":2.0,"hot_m":3.7,"drain":50,"to":"S2"},{"room":"bath","x":560,"y":1915,"cold_m":null,"hot_m":null,"drain":50,"to":"S2"},{"room":"bath","x":445,"y":1840,"cold_m":2.8,"hot_m":null,"drain":null,"to":null}]}}};
-/* ===== MEP layers (electrical / plumbing) – generated take-off, unit A coordinates (unit B mirrors with the interior) ===== */
+window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2(x,y),camera);return r.intersectObjects(scene.children,true).slice(0,4).map(h=>[h.object.type,h.object.geometry.type,JSON.stringify(h.object.geometry.parameters||{}).slice(0,80),h.distance.toFixed(1),h.object.material.type,h.object.material.color&&h.object.material.color.getHexString()].join(' '))};window.MEPDATA={
+ "scale": 96.0,
+ "mirrorX": 1770,
+ "DB": [
+  884,
+  1000
+ ],
+ "RISER": [
+  885,
+  640
+ ],
+ "S1": [
+  286,
+  776
+ ],
+ "S2": [
+  442,
+  2022
+ ],
+ "WATER_IN": [
+  292,
+  790
+ ],
+ "points": [
+  {
+   "room": "liv",
+   "kind": "light",
+   "x": 315.9,
+   "y": 253.9,
+   "h": 2.9,
+   "mods": 0,
+   "c": "L1",
+   "label": "Ceiling light point"
+  },
+  {
+   "room": "liv",
+   "kind": "light",
+   "x": 420.8,
+   "y": 322.6,
+   "h": 2.9,
+   "mods": 0,
+   "c": "L1",
+   "label": "Ceiling light point"
+  },
+  {
+   "room": "liv",
+   "kind": "light",
+   "x": 525.8,
+   "y": 391.4,
+   "h": 2.9,
+   "mods": 0,
+   "c": "L1",
+   "label": "Ceiling light point"
+  },
+  {
+   "room": "liv",
+   "kind": "light",
+   "x": 630.7,
+   "y": 460.1,
+   "h": 2.9,
+   "mods": 0,
+   "c": "L1",
+   "label": "Ceiling light point"
+  },
+  {
+   "room": "liv",
+   "kind": "switch",
+   "x": 738.2,
+   "y": 599.8,
+   "h": 1.3,
+   "mods": 4,
+   "c": "L1",
+   "label": "4-gang light switch (by door)",
+   "nx": -0.1305,
+   "ny": -0.9915,
+   "ang": 3.0108,
+   "gang": 4,
+   "content": [
+    "switch",
+    "switch",
+    "switch",
+    "switch"
+   ],
+   "blanks": 0,
+   "cap": 4,
+   "blank": 0,
+   "tag": "E01",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 4: 4 \u0645\u0641\u062a\u0627\u062d"
+  },
+  {
+   "room": "liv",
+   "kind": "socket",
+   "x": 451.5,
+   "y": 151.0,
+   "h": 0.4,
+   "mods": 2,
+   "c": "P1",
+   "label": "Socket 16 A schuko",
+   "nx": 1.0,
+   "ny": 0.0,
+   "ang": -1.5708,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E02",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "liv",
+   "kind": "socket",
+   "x": 746.5,
+   "y": 346.0,
+   "h": 0.4,
+   "mods": 2,
+   "c": "P1",
+   "label": "Socket 16 A schuko",
+   "nx": -1.0,
+   "ny": 0.0,
+   "ang": 1.5708,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E03",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "liv",
+   "kind": "socket",
+   "x": 690.8,
+   "y": 606.0,
+   "h": 0.4,
+   "mods": 2,
+   "c": "P1",
+   "label": "Socket 16 A schuko",
+   "nx": -0.1305,
+   "ny": -0.9915,
+   "ang": 3.0108,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E04",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "liv",
+   "kind": "socket",
+   "x": 375.8,
+   "y": 646.0,
+   "h": 0.4,
+   "mods": 2,
+   "c": "P1",
+   "label": "Socket 16 A schuko",
+   "nx": -0.1206,
+   "ny": -0.9927,
+   "ang": 3.0207,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E05",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "liv",
+   "kind": "socket",
+   "x": 200.0,
+   "y": 437.3,
+   "h": 0.4,
+   "mods": 2,
+   "c": "P1",
+   "label": "Socket 16 A schuko",
+   "nx": 0.9893,
+   "ny": -0.1457,
+   "ang": -1.717,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E06",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "liv",
+   "kind": "ac",
+   "x": 485.8,
+   "y": 93.5,
+   "h": 2.3,
+   "mods": 3,
+   "c": "A1",
+   "label": "AC outlet 20 A + 45 A isolator",
+   "nx": 0.0,
+   "ny": 1.0,
+   "ang": 0.0,
+   "content": [
+    "socket20",
+    "sw45"
+   ],
+   "blanks": 0,
+   "cap": 3,
+   "blank": 0,
+   "tag": "E07",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0645\u0641\u062a\u0627\u062d 45A"
+  },
+  {
+   "room": "liv",
+   "kind": "tv",
+   "x": 746.5,
+   "y": 407.0,
+   "h": 0.4,
+   "mods": 3,
+   "c": null,
+   "label": "TV + SAT + DATA (CAT6)",
+   "nx": -1.0,
+   "ny": 0.0,
+   "ang": 1.5708,
+   "lv": 1,
+   "content": [
+    "tv",
+    "sat",
+    "data"
+   ],
+   "blanks": 0,
+   "cap": 3,
+   "blank": 0,
+   "tag": "E08",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 TV + 1 SAT + 1 DATA"
+  },
+  {
+   "room": "hall",
+   "kind": "light",
+   "x": 640,
+   "y": 680,
+   "h": 2.9,
+   "mods": 0,
+   "c": "L1",
+   "label": "Ceiling light point"
+  },
+  {
+   "room": "hall",
+   "kind": "light",
+   "x": 720,
+   "y": 650,
+   "h": 2.9,
+   "mods": 0,
+   "c": "L1",
+   "label": "Ceiling light point"
+  },
+  {
+   "room": "hall",
+   "kind": "light",
+   "x": 730,
+   "y": 800,
+   "h": 2.9,
+   "mods": 0,
+   "c": "L1",
+   "label": "Ceiling light point"
+  },
+  {
+   "room": "hall",
+   "kind": "light",
+   "x": 840,
+   "y": 1000,
+   "h": 2.9,
+   "mods": 0,
+   "c": "L1",
+   "label": "Ceiling light point"
+  },
+  {
+   "room": "hall",
+   "kind": "light",
+   "x": 828,
+   "y": 1450,
+   "h": 2.9,
+   "mods": 0,
+   "c": "L1",
+   "label": "Ceiling light point"
+  },
+  {
+   "room": "hall",
+   "kind": "light",
+   "x": 828,
+   "y": 1820,
+   "h": 2.9,
+   "mods": 0,
+   "c": "L1",
+   "label": "Ceiling light point"
+  },
+  {
+   "room": "hall",
+   "kind": "switch",
+   "x": 746.5,
+   "y": 590.6,
+   "h": 1.3,
+   "mods": 6,
+   "c": "L1",
+   "label": "6-gang light switch (by door)",
+   "nx": -1.0,
+   "ny": 0.0,
+   "ang": 1.5708,
+   "gang": 6,
+   "content": [
+    "switch",
+    "switch",
+    "switch",
+    "switch",
+    "switch",
+    "switch"
+   ],
+   "blanks": 0,
+   "cap": 6,
+   "blank": 0,
+   "tag": "E09",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 6: 6 \u0645\u0641\u062a\u0627\u062d"
+  },
+  {
+   "room": "hall",
+   "kind": "socket",
+   "x": 883.5,
+   "y": 1452.5,
+   "h": 0.4,
+   "mods": 2,
+   "c": "P3",
+   "label": "Socket 16 A schuko",
+   "nx": -1.0,
+   "ny": 0.0,
+   "ang": 1.5708,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E10",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "hall",
+   "kind": "socket",
+   "x": 768.5,
+   "y": 1604.8,
+   "h": 0.4,
+   "mods": 2,
+   "c": "P3",
+   "label": "Socket 16 A schuko",
+   "nx": -1.0,
+   "ny": -0.0,
+   "ang": -1.5708,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E11",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "hall",
+   "kind": "socket",
+   "x": 691.2,
+   "y": 611.0,
+   "h": 0.4,
+   "mods": 2,
+   "c": "P3",
+   "label": "Socket 16 A schuko",
+   "nx": 0.1305,
+   "ny": 0.9915,
+   "ang": -0.1308,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E12",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "kit",
+   "kind": "light",
+   "x": 499.6,
+   "y": 879.4,
+   "h": 2.9,
+   "mods": 0,
+   "c": "L3",
+   "label": "Ceiling light point"
+  },
+  {
+   "room": "kit",
+   "kind": "switch",
+   "x": 676.6,
+   "y": 963.4,
+   "h": 1.3,
+   "mods": 1,
+   "c": "L3",
+   "label": "1-gang light switch (by door)",
+   "nx": -0.9944,
+   "ny": 0.1058,
+   "ang": 1.4648,
+   "gang": 1,
+   "content": [
+    "switch"
+   ],
+   "blanks": 2,
+   "cap": 3,
+   "blank": 2,
+   "tag": "E13",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0645\u0641\u062a\u0627\u062d + 2 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "kit",
+   "kind": "socket",
+   "x": 434.7,
+   "y": 768.0,
+   "h": 1.1,
+   "mods": 2,
+   "c": "P4",
+   "label": "Socket 16 A schuko (worktop)",
+   "nx": 0.1131,
+   "ny": 0.9936,
+   "ang": -0.1134,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E14",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "kit",
+   "kind": "socket",
+   "x": 675.5,
+   "y": 953.2,
+   "h": 1.1,
+   "mods": 2,
+   "c": "P4",
+   "label": "Socket 16 A schuko (worktop)",
+   "nx": -0.9944,
+   "ny": 0.1058,
+   "ang": 1.4648,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E15",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "kit",
+   "kind": "socket",
+   "x": 483.3,
+   "y": 1024.5,
+   "h": 1.1,
+   "mods": 2,
+   "c": "P4",
+   "label": "Socket 16 A schuko (worktop)",
+   "nx": -0.1299,
+   "ny": -0.9915,
+   "ang": 3.0114,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E16",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "kit",
+   "kind": "socket",
+   "x": 280.0,
+   "y": 918.4,
+   "h": 1.1,
+   "mods": 2,
+   "c": "P4",
+   "label": "Socket 16 A schuko (worktop)",
+   "nx": 0.9988,
+   "ny": -0.0486,
+   "ang": -1.6194,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E17",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "wc",
+   "kind": "light",
+   "x": 395.8,
+   "y": 708.2,
+   "h": 2.9,
+   "mods": 0,
+   "c": "L3",
+   "label": "Ceiling light point"
+  },
+  {
+   "room": "wc",
+   "kind": "light",
+   "x": 418.9,
+   "y": 652.3,
+   "h": 2.0,
+   "mods": 0,
+   "c": "L3",
+   "label": "Mirror light (above basin)",
+   "nx": 0.1087,
+   "ny": 0.9941,
+   "ang": -0.1089
+  },
+  {
+   "room": "wc",
+   "kind": "fan",
+   "x": 271.5,
+   "y": 723.8,
+   "h": 2.4,
+   "mods": 0,
+   "c": "L3",
+   "label": "Exhaust fan (wall, high level)",
+   "nx": 0.9899,
+   "ny": -0.1414,
+   "ang": -1.7127
+  },
+  {
+   "room": "wc",
+   "kind": "switch",
+   "x": 516.6,
+   "y": 641.8,
+   "h": 1.3,
+   "mods": 3,
+   "c": "L3",
+   "label": "3-gang light switch (by door)",
+   "nx": -0.9978,
+   "ny": 0.0665,
+   "ang": 1.5042,
+   "gang": 3,
+   "content": [
+    "switch",
+    "switch",
+    "switch"
+   ],
+   "blanks": 0,
+   "cap": 3,
+   "blank": 0,
+   "tag": "E18",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 3 \u0645\u0641\u062a\u0627\u062d"
+  },
+  {
+   "room": "wc",
+   "kind": "socket",
+   "x": 453.5,
+   "y": 648.6,
+   "h": 1.4,
+   "mods": 2,
+   "c": "P5",
+   "label": "Socket (shaver / hair-dryer), 1.40 m",
+   "nx": 0.1087,
+   "ny": 0.9941,
+   "ang": -0.1089,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E19",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "b1",
+   "kind": "light",
+   "x": 501.6,
+   "y": 1159.5,
+   "h": 2.9,
+   "mods": 0,
+   "c": "L2",
+   "label": "Ceiling light point"
+  },
+  {
+   "room": "b1",
+   "kind": "light",
+   "x": 648.0,
+   "y": 1238.9,
+   "h": 2.9,
+   "mods": 0,
+   "c": "L2",
+   "label": "Ceiling light point"
+  },
+  {
+   "room": "b1",
+   "kind": "switch",
+   "x": 768.5,
+   "y": 1247.6,
+   "h": 1.3,
+   "mods": 2,
+   "c": "L2",
+   "label": "2-gang light switch (by door)",
+   "nx": -1.0,
+   "ny": 0.0,
+   "ang": 1.5708,
+   "gang": 2,
+   "content": [
+    "switch",
+    "switch"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E20",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 2 \u0645\u0641\u062a\u0627\u062d + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "b1",
+   "kind": "socket",
+   "x": 501.1,
+   "y": 1050.0,
+   "h": 0.4,
+   "mods": 2,
+   "c": "P2",
+   "label": "Socket 16 A schuko",
+   "nx": 0.0615,
+   "ny": 0.9981,
+   "ang": -0.0616,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E21",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "b1",
+   "kind": "socket",
+   "x": 768.5,
+   "y": 1307.8,
+   "h": 0.4,
+   "mods": 2,
+   "c": "P2",
+   "label": "Socket 16 A schuko",
+   "nx": -1.0,
+   "ny": 0.0,
+   "ang": 1.5708,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E22",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "b1",
+   "kind": "socket",
+   "x": 550.8,
+   "y": 1405.5,
+   "h": 0.4,
+   "mods": 2,
+   "c": "P2",
+   "label": "Socket 16 A schuko",
+   "nx": -0.1134,
+   "ny": -0.9935,
+   "ang": 3.0279,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E23",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "b1",
+   "kind": "socket",
+   "x": 308.5,
+   "y": 1246.8,
+   "h": 0.4,
+   "mods": 2,
+   "c": "P2",
+   "label": "Socket 16 A schuko",
+   "nx": 0.991,
+   "ny": -0.1339,
+   "ang": -1.7051,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E24",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "b1",
+   "kind": "ac",
+   "x": 327.5,
+   "y": 1387.4,
+   "h": 2.3,
+   "mods": 3,
+   "c": "A2",
+   "label": "AC outlet 20 A + 45 A isolator",
+   "nx": 0.991,
+   "ny": -0.1339,
+   "ang": -1.7051,
+   "content": [
+    "socket20",
+    "sw45"
+   ],
+   "blanks": 0,
+   "cap": 3,
+   "blank": 0,
+   "tag": "E25",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0645\u0641\u062a\u0627\u062d 45A"
+  },
+  {
+   "room": "b1",
+   "kind": "tv",
+   "x": 498.3,
+   "y": 1411.5,
+   "h": 0.4,
+   "mods": 3,
+   "c": null,
+   "label": "TV + SAT + DATA (CAT6)",
+   "nx": -0.1134,
+   "ny": -0.9935,
+   "ang": 3.0279,
+   "lv": 1,
+   "content": [
+    "tv",
+    "sat",
+    "data"
+   ],
+   "blanks": 0,
+   "cap": 3,
+   "blank": 0,
+   "tag": "E26",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 TV + 1 SAT + 1 DATA"
+  },
+  {
+   "room": "b2",
+   "kind": "light",
+   "x": 504.4,
+   "y": 1563.8,
+   "h": 2.9,
+   "mods": 0,
+   "c": "L2",
+   "label": "Ceiling light point"
+  },
+  {
+   "room": "b2",
+   "kind": "light",
+   "x": 635.1,
+   "y": 1648.8,
+   "h": 2.9,
+   "mods": 0,
+   "c": "L2",
+   "label": "Ceiling light point"
+  },
+  {
+   "room": "b2",
+   "kind": "switch",
+   "x": 768.5,
+   "y": 1562.6,
+   "h": 1.3,
+   "mods": 2,
+   "c": "L2",
+   "label": "2-gang light switch (by door)",
+   "nx": -1.0,
+   "ny": 0.0,
+   "ang": 1.5708,
+   "gang": 2,
+   "content": [
+    "switch",
+    "switch"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E27",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 2 \u0645\u0641\u062a\u0627\u062d + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "b2",
+   "kind": "socket",
+   "x": 552.2,
+   "y": 1417.5,
+   "h": 0.4,
+   "mods": 2,
+   "c": "P2",
+   "label": "Socket 16 A schuko",
+   "nx": 0.1184,
+   "ny": 0.993,
+   "ang": -0.1187,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E28",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "b2",
+   "kind": "socket",
+   "x": 768.5,
+   "y": 1681.0,
+   "h": 0.4,
+   "mods": 2,
+   "c": "P2",
+   "label": "Socket 16 A schuko",
+   "nx": -1.0,
+   "ny": 0.0,
+   "ang": 1.5708,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E29",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "b2",
+   "kind": "socket",
+   "x": 587.3,
+   "y": 1795.0,
+   "h": 0.4,
+   "mods": 2,
+   "c": "P2",
+   "label": "Socket 16 A schuko",
+   "nx": -0.1009,
+   "ny": -0.9949,
+   "ang": 3.0406,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E30",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "b2",
+   "kind": "socket",
+   "x": 371.0,
+   "y": 1628.2,
+   "h": 0.4,
+   "mods": 2,
+   "c": "P2",
+   "label": "Socket 16 A schuko",
+   "nx": 0.9824,
+   "ny": -0.187,
+   "ang": -1.7589,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E31",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "b2",
+   "kind": "ac",
+   "x": 398.0,
+   "y": 1770.0,
+   "h": 2.3,
+   "mods": 3,
+   "c": "A3",
+   "label": "AC outlet 20 A + 45 A isolator",
+   "nx": 0.9824,
+   "ny": -0.187,
+   "ang": -1.7589,
+   "content": [
+    "socket20",
+    "sw45"
+   ],
+   "blanks": 0,
+   "cap": 3,
+   "blank": 0,
+   "tag": "E32",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0645\u0641\u062a\u0627\u062d 45A"
+  },
+  {
+   "room": "b2",
+   "kind": "tv",
+   "x": 604.5,
+   "y": 1411.2,
+   "h": 0.4,
+   "mods": 3,
+   "c": null,
+   "label": "TV + SAT + DATA (CAT6)",
+   "nx": 0.1184,
+   "ny": 0.993,
+   "ang": -0.1187,
+   "lv": 1,
+   "content": [
+    "tv",
+    "sat",
+    "data"
+   ],
+   "blanks": 0,
+   "cap": 3,
+   "blank": 0,
+   "tag": "E33",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 TV + 1 SAT + 1 DATA"
+  },
+  {
+   "room": "bath",
+   "kind": "light",
+   "x": 565.0,
+   "y": 1912.2,
+   "h": 2.9,
+   "mods": 0,
+   "c": "L3",
+   "label": "Ceiling light point"
+  },
+  {
+   "room": "bath",
+   "kind": "light",
+   "x": 544.2,
+   "y": 1808.9,
+   "h": 2.0,
+   "mods": 0,
+   "c": "L3",
+   "label": "Mirror light (above basin)",
+   "nx": 0.0836,
+   "ny": 0.9965,
+   "ang": -0.0837
+  },
+  {
+   "room": "bath",
+   "kind": "fan",
+   "x": 432.9,
+   "y": 1924.8,
+   "h": 2.4,
+   "mods": 0,
+   "c": "L3",
+   "label": "Exhaust fan (wall, high level)",
+   "nx": 0.9922,
+   "ny": -0.1246,
+   "ang": -1.6957
+  },
+  {
+   "room": "bath",
+   "kind": "switch",
+   "x": 700.4,
+   "y": 1952.8,
+   "h": 1.3,
+   "mods": 3,
+   "c": "L3",
+   "label": "3-gang light switch (by door)",
+   "nx": -0.9981,
+   "ny": 0.0624,
+   "ang": 1.5084,
+   "gang": 3,
+   "content": [
+    "switch",
+    "switch",
+    "switch"
+   ],
+   "blanks": 0,
+   "cap": 3,
+   "blank": 0,
+   "tag": "E34",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 3 \u0645\u0641\u062a\u0627\u062d"
+  },
+  {
+   "room": "bath",
+   "kind": "socket",
+   "x": 578.9,
+   "y": 1806.0,
+   "h": 1.4,
+   "mods": 2,
+   "c": "P5",
+   "label": "Socket (shaver / hair-dryer), 1.40 m",
+   "nx": 0.0836,
+   "ny": 0.9965,
+   "ang": -0.0837,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E35",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "b3",
+   "kind": "light",
+   "x": 615.9,
+   "y": 2139.6,
+   "h": 2.9,
+   "mods": 0,
+   "c": "L2",
+   "label": "Ceiling light point"
+  },
+  {
+   "room": "b3",
+   "kind": "light",
+   "x": 756.9,
+   "y": 2225.6,
+   "h": 2.9,
+   "mods": 0,
+   "c": "L2",
+   "label": "Ceiling light point"
+  },
+  {
+   "room": "b3",
+   "kind": "switch",
+   "x": 688.1,
+   "y": 2015.4,
+   "h": 1.3,
+   "mods": 2,
+   "c": "L2",
+   "label": "2-gang light switch (by door)",
+   "nx": 0.1133,
+   "ny": 0.9936,
+   "ang": -0.1136,
+   "gang": 2,
+   "content": [
+    "switch",
+    "switch"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E36",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 2 \u0645\u0641\u062a\u0627\u062d + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "b3",
+   "kind": "socket",
+   "x": 509.4,
+   "y": 2035.7,
+   "h": 0.4,
+   "mods": 2,
+   "c": "P3",
+   "label": "Socket 16 A schuko",
+   "nx": 0.1133,
+   "ny": 0.9936,
+   "ang": -0.1136,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E37",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "b3",
+   "kind": "socket",
+   "x": 883.5,
+   "y": 2217.0,
+   "h": 0.4,
+   "mods": 2,
+   "c": "P3",
+   "label": "Socket 16 A schuko",
+   "nx": -1.0,
+   "ny": 0.0,
+   "ang": 1.5708,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E38",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "b3",
+   "kind": "socket",
+   "x": 436.5,
+   "y": 2238.3,
+   "h": 0.4,
+   "mods": 2,
+   "c": "P3",
+   "label": "Socket 16 A schuko",
+   "nx": 0.9947,
+   "ny": -0.1028,
+   "ang": -1.6738,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E39",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "b3",
+   "kind": "ac",
+   "x": 833.4,
+   "y": 2430.5,
+   "h": 2.3,
+   "mods": 3,
+   "c": "A4",
+   "label": "AC outlet 20 A + 45 A isolator",
+   "nx": 0.0,
+   "ny": -1.0,
+   "ang": 3.1416,
+   "content": [
+    "socket20",
+    "sw45"
+   ],
+   "blanks": 0,
+   "cap": 3,
+   "blank": 0,
+   "tag": "E40",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0645\u0641\u062a\u0627\u062d 45A"
+  },
+  {
+   "room": "b3",
+   "kind": "tv",
+   "x": 883.5,
+   "y": 2268.6,
+   "h": 0.4,
+   "mods": 3,
+   "c": null,
+   "label": "TV + SAT + DATA (CAT6)",
+   "nx": -1.0,
+   "ny": 0.0,
+   "ang": 1.5708,
+   "lv": 1,
+   "content": [
+    "tv",
+    "sat",
+    "data"
+   ],
+   "blanks": 0,
+   "cap": 3,
+   "blank": 0,
+   "tag": "E41",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 TV + 1 SAT + 1 DATA"
+  },
+  {
+   "room": "ft",
+   "kind": "light",
+   "x": 307.5,
+   "y": 86.5,
+   "h": 2.4,
+   "mods": 0,
+   "c": "L1",
+   "label": "Outdoor wall light",
+   "nx": 0.0,
+   "ny": 1.0,
+   "ang": 0.0
+  },
+  {
+   "room": "ft",
+   "kind": "socket",
+   "x": 350.2,
+   "y": 86.5,
+   "h": 0.4,
+   "mods": 2,
+   "c": "P1",
+   "label": "Weatherproof socket IP55",
+   "nx": 0.0,
+   "ny": 1.0,
+   "ang": 0.0,
+   "ip": 1,
+   "content": [
+    "ip55"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E42",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 IP55 \u0645\u0642\u0627\u0648\u0645\u0629 \u0645\u064a\u0627\u0647 + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "rt",
+   "kind": "light",
+   "x": 697.5,
+   "y": 2436.5,
+   "h": 2.4,
+   "mods": 0,
+   "c": "L2",
+   "label": "Outdoor wall light",
+   "nx": 0.0,
+   "ny": 1.0,
+   "ang": 0.0
+  },
+  {
+   "room": "rt",
+   "kind": "socket",
+   "x": 753.8,
+   "y": 2436.5,
+   "h": 0.4,
+   "mods": 2,
+   "c": "P3",
+   "label": "Weatherproof socket IP55",
+   "nx": 0.0,
+   "ny": 1.0,
+   "ang": 0.0,
+   "ip": 1,
+   "content": [
+    "ip55"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E43",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 IP55 \u0645\u0642\u0627\u0648\u0645\u0629 \u0645\u064a\u0627\u0647 + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "kit",
+   "kind": "ded",
+   "x": 284.5,
+   "y": 1010.8,
+   "h": 0.4,
+   "mods": 2,
+   "c": "K2",
+   "label": "Washing machine outlet 20 A",
+   "nx": 0.9988,
+   "ny": -0.0486,
+   "ang": -1.6194,
+   "content": [
+    "socket20"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E44",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "kit",
+   "kind": "ded",
+   "x": 561.9,
+   "y": 1014.2,
+   "h": 0.4,
+   "mods": 2,
+   "c": "K3",
+   "label": "Dishwasher outlet 20 A",
+   "nx": -0.1299,
+   "ny": -0.9915,
+   "ang": 3.0114,
+   "content": [
+    "socket20"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E45",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "kit",
+   "kind": "ded",
+   "x": 605.7,
+   "y": 1008.5,
+   "h": 0.4,
+   "mods": 2,
+   "c": "K1",
+   "label": "Fridge outlet 20 A",
+   "nx": -0.1299,
+   "ny": -0.9915,
+   "ang": 3.0114,
+   "content": [
+    "socket20"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E46",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "kit",
+   "kind": "ded",
+   "x": 472.1,
+   "y": 1026.0,
+   "h": 0.9,
+   "mods": 2,
+   "c": "K4",
+   "label": "Oven / microwave outlet 20 A (in cabinet)",
+   "nx": -0.1299,
+   "ny": -0.9915,
+   "ang": 3.0114,
+   "content": [
+    "socket20"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E47",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "kit",
+   "kind": "ded",
+   "x": 277.2,
+   "y": 860.6,
+   "h": 1.8,
+   "mods": 3,
+   "c": "H2",
+   "label": "Kitchen heater 30 L: 20 A outlet + 20 A switch with lamp",
+   "nx": 0.9988,
+   "ny": -0.0486,
+   "ang": -1.6194,
+   "content": [
+    "socket20",
+    "sw20"
+   ],
+   "blanks": 0,
+   "cap": 3,
+   "blank": 0,
+   "tag": "E48",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0645\u0641\u062a\u0627\u062d 20A \u0628\u0644\u0645\u0628\u0629"
+  },
+  {
+   "room": "bath",
+   "kind": "ded",
+   "x": 422.6,
+   "y": 1842.8,
+   "h": 1.8,
+   "mods": 3,
+   "c": "H1",
+   "label": "Bathroom heater 50 L: 20 A outlet + 20 A switch with lamp",
+   "nx": 0.9922,
+   "ny": -0.1246,
+   "ang": -1.6957,
+   "content": [
+    "socket20",
+    "sw20"
+   ],
+   "blanks": 0,
+   "cap": 3,
+   "blank": 0,
+   "tag": "E49",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0645\u0641\u062a\u0627\u062d 20A \u0628\u0644\u0645\u0628\u0629"
+  },
+  {
+   "room": "kit",
+   "kind": "socket",
+   "x": 452.4,
+   "y": 1028.6,
+   "h": 2.1,
+   "mods": 2,
+   "c": "P4",
+   "label": "Cooker hood outlet 16 A",
+   "nx": -0.1299,
+   "ny": -0.9915,
+   "ang": 3.0114,
+   "content": [
+    "socket16"
+   ],
+   "blanks": 1,
+   "cap": 3,
+   "blank": 1,
+   "tag": "E50",
+   "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+  },
+  {
+   "room": "hall",
+   "kind": "db",
+   "x": 883.5,
+   "y": 1000.0,
+   "h": 1.6,
+   "mods": 0,
+   "c": null,
+   "label": "Apartment DB 24-way flush (hallway)",
+   "nx": -1.0,
+   "ny": 0.0,
+   "ang": 1.5708,
+   "content": [],
+   "blanks": 0,
+   "cap": 0,
+   "tag": "E51",
+   "txt": "Apartment DB 24-way flush (hallway)"
+  },
+  {
+   "room": "hall",
+   "kind": "tel",
+   "x": 883.5,
+   "y": 1150.0,
+   "h": 0.4,
+   "mods": 0,
+   "c": null,
+   "label": "Telecom / media box (TV-SAT-DATA hub)",
+   "nx": -1.0,
+   "ny": 0.0,
+   "ang": 1.5708,
+   "lv": 1,
+   "content": [],
+   "blanks": 0,
+   "cap": 0,
+   "tag": "E52",
+   "txt": "Telecom / media box (TV-SAT-DATA hub)"
+  },
+  {
+   "room": "hall",
+   "kind": "intercom",
+   "x": 746.5,
+   "y": 693.5,
+   "h": 1.5,
+   "mods": 0,
+   "c": null,
+   "label": "Intercom handset",
+   "nx": -1.0,
+   "ny": 0.0,
+   "ang": 1.5708,
+   "lv": 1,
+   "content": [
+    "intercom"
+   ],
+   "blanks": 0,
+   "cap": 0,
+   "tag": "E53",
+   "txt": "1 \u0633\u0645\u0627\u0639\u0629 \u0627\u0646\u062a\u0631\u0643\u0645"
+  }
+ ],
+ "routes": {
+  "L1": [
+   [
+    884,
+    1000
+   ],
+   [
+    840,
+    1000
+   ],
+   [
+    730,
+    800
+   ],
+   [
+    720,
+    650
+   ],
+   [
+    738.2,
+    599.8
+   ],
+   [
+    746.5,
+    590.6
+   ],
+   [
+    640,
+    680
+   ],
+   [
+    630.7,
+    460.1
+   ],
+   [
+    525.8,
+    391.4
+   ],
+   [
+    420.8,
+    322.6
+   ],
+   [
+    315.9,
+    253.9
+   ],
+   [
+    307.5,
+    86.5
+   ],
+   [
+    828,
+    1450
+   ],
+   [
+    828,
+    1820
+   ]
+  ],
+  "L2": [
+   [
+    884,
+    1000
+   ],
+   [
+    768.5,
+    1247.6
+   ],
+   [
+    648.0,
+    1238.9
+   ],
+   [
+    501.6,
+    1159.5
+   ],
+   [
+    504.4,
+    1563.8
+   ],
+   [
+    635.1,
+    1648.8
+   ],
+   [
+    768.5,
+    1562.6
+   ],
+   [
+    688.1,
+    2015.4
+   ],
+   [
+    615.9,
+    2139.6
+   ],
+   [
+    756.9,
+    2225.6
+   ],
+   [
+    697.5,
+    2436.5
+   ]
+  ],
+  "L3": [
+   [
+    884,
+    1000
+   ],
+   [
+    676.6,
+    963.4
+   ],
+   [
+    499.6,
+    879.4
+   ],
+   [
+    516.6,
+    641.8
+   ],
+   [
+    418.9,
+    652.3
+   ],
+   [
+    395.8,
+    708.2
+   ],
+   [
+    271.5,
+    723.8
+   ],
+   [
+    544.2,
+    1808.9
+   ],
+   [
+    565.0,
+    1912.2
+   ],
+   [
+    432.9,
+    1924.8
+   ],
+   [
+    700.4,
+    1952.8
+   ]
+  ],
+  "P1": [
+   [
+    884,
+    1000
+   ],
+   [
+    690.8,
+    606.0
+   ],
+   [
+    746.5,
+    346.0
+   ],
+   [
+    451.5,
+    151.0
+   ],
+   [
+    350.2,
+    86.5
+   ],
+   [
+    200.0,
+    437.3
+   ],
+   [
+    375.8,
+    646.0
+   ]
+  ],
+  "P2": [
+   [
+    884,
+    1000
+   ],
+   [
+    768.5,
+    1307.8
+   ],
+   [
+    550.8,
+    1405.5
+   ],
+   [
+    552.2,
+    1417.5
+   ],
+   [
+    371.0,
+    1628.2
+   ],
+   [
+    587.3,
+    1795.0
+   ],
+   [
+    768.5,
+    1681.0
+   ],
+   [
+    308.5,
+    1246.8
+   ],
+   [
+    501.1,
+    1050.0
+   ]
+  ],
+  "P3": [
+   [
+    884,
+    1000
+   ],
+   [
+    883.5,
+    1452.5
+   ],
+   [
+    768.5,
+    1604.8
+   ],
+   [
+    509.4,
+    2035.7
+   ],
+   [
+    436.5,
+    2238.3
+   ],
+   [
+    883.5,
+    2217.0
+   ],
+   [
+    753.8,
+    2436.5
+   ],
+   [
+    691.2,
+    611.0
+   ]
+  ],
+  "P4": [
+   [
+    884,
+    1000
+   ],
+   [
+    675.5,
+    953.2
+   ],
+   [
+    483.3,
+    1024.5
+   ],
+   [
+    452.4,
+    1028.6
+   ],
+   [
+    434.7,
+    768.0
+   ],
+   [
+    280.0,
+    918.4
+   ]
+  ],
+  "P5": [
+   [
+    884,
+    1000
+   ],
+   [
+    453.5,
+    648.6
+   ],
+   [
+    578.9,
+    1806.0
+   ]
+  ],
+  "K1": [
+   [
+    884,
+    1000
+   ],
+   [
+    605.7,
+    1008.5
+   ]
+  ],
+  "K2": [
+   [
+    884,
+    1000
+   ],
+   [
+    284.5,
+    1010.8
+   ]
+  ],
+  "K3": [
+   [
+    884,
+    1000
+   ],
+   [
+    561.9,
+    1014.2
+   ]
+  ],
+  "K4": [
+   [
+    884,
+    1000
+   ],
+   [
+    472.1,
+    1026.0
+   ]
+  ],
+  "H1": [
+   [
+    884,
+    1000
+   ],
+   [
+    422.6,
+    1842.8
+   ]
+  ],
+  "H2": [
+   [
+    884,
+    1000
+   ],
+   [
+    277.2,
+    860.6
+   ]
+  ],
+  "A1": [
+   [
+    884,
+    1000
+   ],
+   [
+    485.8,
+    93.5
+   ]
+  ],
+  "A2": [
+   [
+    884,
+    1000
+   ],
+   [
+    327.5,
+    1387.4
+   ]
+  ],
+  "A3": [
+   [
+    884,
+    1000
+   ],
+   [
+    398.0,
+    1770.0
+   ]
+  ],
+  "A4": [
+   [
+    884,
+    1000
+   ],
+   [
+    833.4,
+    2430.5
+   ]
+  ]
+ },
+ "apt": {
+  "area_net": 127.0,
+  "circuits": [
+   {
+    "id": "L1",
+    "name": "Lighting \u2013 reception, hallway, front terrace",
+    "kind": "light",
+    "wire": 1.5,
+    "breaker": 10,
+    "conduit": 16,
+    "load": 440,
+    "df": 1.0,
+    "pts": [
+     {
+      "room": "liv",
+      "kind": "light",
+      "x": 315.9,
+      "y": 253.9,
+      "h": 2.9,
+      "mods": 0,
+      "c": "L1",
+      "label": "Ceiling light point"
+     },
+     {
+      "room": "liv",
+      "kind": "light",
+      "x": 420.8,
+      "y": 322.6,
+      "h": 2.9,
+      "mods": 0,
+      "c": "L1",
+      "label": "Ceiling light point"
+     },
+     {
+      "room": "liv",
+      "kind": "light",
+      "x": 525.8,
+      "y": 391.4,
+      "h": 2.9,
+      "mods": 0,
+      "c": "L1",
+      "label": "Ceiling light point"
+     },
+     {
+      "room": "liv",
+      "kind": "light",
+      "x": 630.7,
+      "y": 460.1,
+      "h": 2.9,
+      "mods": 0,
+      "c": "L1",
+      "label": "Ceiling light point"
+     },
+     {
+      "room": "liv",
+      "kind": "switch",
+      "x": 738.2,
+      "y": 599.8,
+      "h": 1.3,
+      "mods": 4,
+      "c": "L1",
+      "label": "4-gang light switch (by door)",
+      "nx": -0.1305,
+      "ny": -0.9915,
+      "ang": 3.0108,
+      "gang": 4,
+      "content": [
+       "switch",
+       "switch",
+       "switch",
+       "switch"
+      ],
+      "blanks": 0,
+      "cap": 4,
+      "blank": 0,
+      "tag": "E01",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 4: 4 \u0645\u0641\u062a\u0627\u062d"
+     },
+     {
+      "room": "hall",
+      "kind": "light",
+      "x": 640,
+      "y": 680,
+      "h": 2.9,
+      "mods": 0,
+      "c": "L1",
+      "label": "Ceiling light point"
+     },
+     {
+      "room": "hall",
+      "kind": "light",
+      "x": 720,
+      "y": 650,
+      "h": 2.9,
+      "mods": 0,
+      "c": "L1",
+      "label": "Ceiling light point"
+     },
+     {
+      "room": "hall",
+      "kind": "light",
+      "x": 730,
+      "y": 800,
+      "h": 2.9,
+      "mods": 0,
+      "c": "L1",
+      "label": "Ceiling light point"
+     },
+     {
+      "room": "hall",
+      "kind": "light",
+      "x": 840,
+      "y": 1000,
+      "h": 2.9,
+      "mods": 0,
+      "c": "L1",
+      "label": "Ceiling light point"
+     },
+     {
+      "room": "hall",
+      "kind": "light",
+      "x": 828,
+      "y": 1450,
+      "h": 2.9,
+      "mods": 0,
+      "c": "L1",
+      "label": "Ceiling light point"
+     },
+     {
+      "room": "hall",
+      "kind": "light",
+      "x": 828,
+      "y": 1820,
+      "h": 2.9,
+      "mods": 0,
+      "c": "L1",
+      "label": "Ceiling light point"
+     },
+     {
+      "room": "hall",
+      "kind": "switch",
+      "x": 746.5,
+      "y": 590.6,
+      "h": 1.3,
+      "mods": 6,
+      "c": "L1",
+      "label": "6-gang light switch (by door)",
+      "nx": -1.0,
+      "ny": 0.0,
+      "ang": 1.5708,
+      "gang": 6,
+      "content": [
+       "switch",
+       "switch",
+       "switch",
+       "switch",
+       "switch",
+       "switch"
+      ],
+      "blanks": 0,
+      "cap": 6,
+      "blank": 0,
+      "tag": "E09",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 6: 6 \u0645\u0641\u062a\u0627\u062d"
+     },
+     {
+      "room": "ft",
+      "kind": "light",
+      "x": 307.5,
+      "y": 86.5,
+      "h": 2.4,
+      "mods": 0,
+      "c": "L1",
+      "label": "Outdoor wall light",
+      "nx": 0.0,
+      "ny": 1.0,
+      "ang": 0.0
+     }
+    ],
+    "conduit_m": 55.6,
+    "wires": {
+     "L": 55.6,
+     "N": 55.6,
+     "E": 55.6,
+     "SW": 17.0
+    }
+   },
+   {
+    "id": "L2",
+    "name": "Lighting \u2013 bedrooms 1, 2, master, rear terrace",
+    "kind": "light",
+    "wire": 1.5,
+    "breaker": 10,
+    "conduit": 16,
+    "load": 280,
+    "df": 1.0,
+    "pts": [
+     {
+      "room": "b1",
+      "kind": "light",
+      "x": 501.6,
+      "y": 1159.5,
+      "h": 2.9,
+      "mods": 0,
+      "c": "L2",
+      "label": "Ceiling light point"
+     },
+     {
+      "room": "b1",
+      "kind": "light",
+      "x": 648.0,
+      "y": 1238.9,
+      "h": 2.9,
+      "mods": 0,
+      "c": "L2",
+      "label": "Ceiling light point"
+     },
+     {
+      "room": "b1",
+      "kind": "switch",
+      "x": 768.5,
+      "y": 1247.6,
+      "h": 1.3,
+      "mods": 2,
+      "c": "L2",
+      "label": "2-gang light switch (by door)",
+      "nx": -1.0,
+      "ny": 0.0,
+      "ang": 1.5708,
+      "gang": 2,
+      "content": [
+       "switch",
+       "switch"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E20",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 2 \u0645\u0641\u062a\u0627\u062d + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "b2",
+      "kind": "light",
+      "x": 504.4,
+      "y": 1563.8,
+      "h": 2.9,
+      "mods": 0,
+      "c": "L2",
+      "label": "Ceiling light point"
+     },
+     {
+      "room": "b2",
+      "kind": "light",
+      "x": 635.1,
+      "y": 1648.8,
+      "h": 2.9,
+      "mods": 0,
+      "c": "L2",
+      "label": "Ceiling light point"
+     },
+     {
+      "room": "b2",
+      "kind": "switch",
+      "x": 768.5,
+      "y": 1562.6,
+      "h": 1.3,
+      "mods": 2,
+      "c": "L2",
+      "label": "2-gang light switch (by door)",
+      "nx": -1.0,
+      "ny": 0.0,
+      "ang": 1.5708,
+      "gang": 2,
+      "content": [
+       "switch",
+       "switch"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E27",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 2 \u0645\u0641\u062a\u0627\u062d + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "b3",
+      "kind": "light",
+      "x": 615.9,
+      "y": 2139.6,
+      "h": 2.9,
+      "mods": 0,
+      "c": "L2",
+      "label": "Ceiling light point"
+     },
+     {
+      "room": "b3",
+      "kind": "light",
+      "x": 756.9,
+      "y": 2225.6,
+      "h": 2.9,
+      "mods": 0,
+      "c": "L2",
+      "label": "Ceiling light point"
+     },
+     {
+      "room": "b3",
+      "kind": "switch",
+      "x": 688.1,
+      "y": 2015.4,
+      "h": 1.3,
+      "mods": 2,
+      "c": "L2",
+      "label": "2-gang light switch (by door)",
+      "nx": 0.1133,
+      "ny": 0.9936,
+      "ang": -0.1136,
+      "gang": 2,
+      "content": [
+       "switch",
+       "switch"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E36",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 2 \u0645\u0641\u062a\u0627\u062d + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "rt",
+      "kind": "light",
+      "x": 697.5,
+      "y": 2436.5,
+      "h": 2.4,
+      "mods": 0,
+      "c": "L2",
+      "label": "Outdoor wall light",
+      "nx": 0.0,
+      "ny": 1.0,
+      "ang": 0.0
+     }
+    ],
+    "conduit_m": 41.9,
+    "wires": {
+     "L": 41.9,
+     "N": 41.9,
+     "E": 41.9,
+     "SW": 10.2
+    }
+   },
+   {
+    "id": "L3",
+    "name": "Lighting \u2013 kitchen, guest WC, bathroom",
+    "kind": "light",
+    "wire": 1.5,
+    "breaker": 10,
+    "conduit": 16,
+    "load": 280,
+    "df": 1.0,
+    "pts": [
+     {
+      "room": "kit",
+      "kind": "light",
+      "x": 499.6,
+      "y": 879.4,
+      "h": 2.9,
+      "mods": 0,
+      "c": "L3",
+      "label": "Ceiling light point"
+     },
+     {
+      "room": "kit",
+      "kind": "switch",
+      "x": 676.6,
+      "y": 963.4,
+      "h": 1.3,
+      "mods": 1,
+      "c": "L3",
+      "label": "1-gang light switch (by door)",
+      "nx": -0.9944,
+      "ny": 0.1058,
+      "ang": 1.4648,
+      "gang": 1,
+      "content": [
+       "switch"
+      ],
+      "blanks": 2,
+      "cap": 3,
+      "blank": 2,
+      "tag": "E13",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0645\u0641\u062a\u0627\u062d + 2 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "wc",
+      "kind": "light",
+      "x": 395.8,
+      "y": 708.2,
+      "h": 2.9,
+      "mods": 0,
+      "c": "L3",
+      "label": "Ceiling light point"
+     },
+     {
+      "room": "wc",
+      "kind": "light",
+      "x": 418.9,
+      "y": 652.3,
+      "h": 2.0,
+      "mods": 0,
+      "c": "L3",
+      "label": "Mirror light (above basin)",
+      "nx": 0.1087,
+      "ny": 0.9941,
+      "ang": -0.1089
+     },
+     {
+      "room": "wc",
+      "kind": "fan",
+      "x": 271.5,
+      "y": 723.8,
+      "h": 2.4,
+      "mods": 0,
+      "c": "L3",
+      "label": "Exhaust fan (wall, high level)",
+      "nx": 0.9899,
+      "ny": -0.1414,
+      "ang": -1.7127
+     },
+     {
+      "room": "wc",
+      "kind": "switch",
+      "x": 516.6,
+      "y": 641.8,
+      "h": 1.3,
+      "mods": 3,
+      "c": "L3",
+      "label": "3-gang light switch (by door)",
+      "nx": -0.9978,
+      "ny": 0.0665,
+      "ang": 1.5042,
+      "gang": 3,
+      "content": [
+       "switch",
+       "switch",
+       "switch"
+      ],
+      "blanks": 0,
+      "cap": 3,
+      "blank": 0,
+      "tag": "E18",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 3 \u0645\u0641\u062a\u0627\u062d"
+     },
+     {
+      "room": "bath",
+      "kind": "light",
+      "x": 565.0,
+      "y": 1912.2,
+      "h": 2.9,
+      "mods": 0,
+      "c": "L3",
+      "label": "Ceiling light point"
+     },
+     {
+      "room": "bath",
+      "kind": "light",
+      "x": 544.2,
+      "y": 1808.9,
+      "h": 2.0,
+      "mods": 0,
+      "c": "L3",
+      "label": "Mirror light (above basin)",
+      "nx": 0.0836,
+      "ny": 0.9965,
+      "ang": -0.0837
+     },
+     {
+      "room": "bath",
+      "kind": "fan",
+      "x": 432.9,
+      "y": 1924.8,
+      "h": 2.4,
+      "mods": 0,
+      "c": "L3",
+      "label": "Exhaust fan (wall, high level)",
+      "nx": 0.9922,
+      "ny": -0.1246,
+      "ang": -1.6957
+     },
+     {
+      "room": "bath",
+      "kind": "switch",
+      "x": 700.4,
+      "y": 1952.8,
+      "h": 1.3,
+      "mods": 3,
+      "c": "L3",
+      "label": "3-gang light switch (by door)",
+      "nx": -0.9981,
+      "ny": 0.0624,
+      "ang": 1.5084,
+      "gang": 3,
+      "content": [
+       "switch",
+       "switch",
+       "switch"
+      ],
+      "blanks": 0,
+      "cap": 3,
+      "blank": 0,
+      "tag": "E34",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 3 \u0645\u0641\u062a\u0627\u062d"
+     }
+    ],
+    "conduit_m": 44.7,
+    "wires": {
+     "L": 44.7,
+     "N": 44.7,
+     "E": 44.7,
+     "SW": 11.9
+    }
+   },
+   {
+    "id": "P1",
+    "name": "Sockets \u2013 reception & front terrace",
+    "kind": "socket",
+    "wire": 2.5,
+    "breaker": 16,
+    "conduit": 16,
+    "load": 1080,
+    "df": 0.3,
+    "pts": [
+     {
+      "room": "liv",
+      "kind": "socket",
+      "x": 451.5,
+      "y": 151.0,
+      "h": 0.4,
+      "mods": 2,
+      "c": "P1",
+      "label": "Socket 16 A schuko",
+      "nx": 1.0,
+      "ny": 0.0,
+      "ang": -1.5708,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E02",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "liv",
+      "kind": "socket",
+      "x": 746.5,
+      "y": 346.0,
+      "h": 0.4,
+      "mods": 2,
+      "c": "P1",
+      "label": "Socket 16 A schuko",
+      "nx": -1.0,
+      "ny": 0.0,
+      "ang": 1.5708,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E03",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "liv",
+      "kind": "socket",
+      "x": 690.8,
+      "y": 606.0,
+      "h": 0.4,
+      "mods": 2,
+      "c": "P1",
+      "label": "Socket 16 A schuko",
+      "nx": -0.1305,
+      "ny": -0.9915,
+      "ang": 3.0108,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E04",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "liv",
+      "kind": "socket",
+      "x": 375.8,
+      "y": 646.0,
+      "h": 0.4,
+      "mods": 2,
+      "c": "P1",
+      "label": "Socket 16 A schuko",
+      "nx": -0.1206,
+      "ny": -0.9927,
+      "ang": 3.0207,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E05",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "liv",
+      "kind": "socket",
+      "x": 200.0,
+      "y": 437.3,
+      "h": 0.4,
+      "mods": 2,
+      "c": "P1",
+      "label": "Socket 16 A schuko",
+      "nx": 0.9893,
+      "ny": -0.1457,
+      "ang": -1.717,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E06",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "ft",
+      "kind": "socket",
+      "x": 350.2,
+      "y": 86.5,
+      "h": 0.4,
+      "mods": 2,
+      "c": "P1",
+      "label": "Weatherproof socket IP55",
+      "nx": 0.0,
+      "ny": 1.0,
+      "ang": 0.0,
+      "ip": 1,
+      "content": [
+       "ip55"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E42",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 IP55 \u0645\u0642\u0627\u0648\u0645\u0629 \u0645\u064a\u0627\u0647 + 1 \u0633\u062f\u0627\u062f\u0629"
+     }
+    ],
+    "conduit_m": 34.2,
+    "wires": {
+     "L": 34.2,
+     "N": 34.2,
+     "E": 34.2,
+     "SW": 0
+    }
+   },
+   {
+    "id": "P2",
+    "name": "Sockets \u2013 bedroom 1 & bedroom 2",
+    "kind": "socket",
+    "wire": 2.5,
+    "breaker": 16,
+    "conduit": 16,
+    "load": 1440,
+    "df": 0.3,
+    "pts": [
+     {
+      "room": "b1",
+      "kind": "socket",
+      "x": 501.1,
+      "y": 1050.0,
+      "h": 0.4,
+      "mods": 2,
+      "c": "P2",
+      "label": "Socket 16 A schuko",
+      "nx": 0.0615,
+      "ny": 0.9981,
+      "ang": -0.0616,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E21",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "b1",
+      "kind": "socket",
+      "x": 768.5,
+      "y": 1307.8,
+      "h": 0.4,
+      "mods": 2,
+      "c": "P2",
+      "label": "Socket 16 A schuko",
+      "nx": -1.0,
+      "ny": 0.0,
+      "ang": 1.5708,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E22",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "b1",
+      "kind": "socket",
+      "x": 550.8,
+      "y": 1405.5,
+      "h": 0.4,
+      "mods": 2,
+      "c": "P2",
+      "label": "Socket 16 A schuko",
+      "nx": -0.1134,
+      "ny": -0.9935,
+      "ang": 3.0279,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E23",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "b1",
+      "kind": "socket",
+      "x": 308.5,
+      "y": 1246.8,
+      "h": 0.4,
+      "mods": 2,
+      "c": "P2",
+      "label": "Socket 16 A schuko",
+      "nx": 0.991,
+      "ny": -0.1339,
+      "ang": -1.7051,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E24",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "b2",
+      "kind": "socket",
+      "x": 552.2,
+      "y": 1417.5,
+      "h": 0.4,
+      "mods": 2,
+      "c": "P2",
+      "label": "Socket 16 A schuko",
+      "nx": 0.1184,
+      "ny": 0.993,
+      "ang": -0.1187,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E28",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "b2",
+      "kind": "socket",
+      "x": 768.5,
+      "y": 1681.0,
+      "h": 0.4,
+      "mods": 2,
+      "c": "P2",
+      "label": "Socket 16 A schuko",
+      "nx": -1.0,
+      "ny": 0.0,
+      "ang": 1.5708,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E29",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "b2",
+      "kind": "socket",
+      "x": 587.3,
+      "y": 1795.0,
+      "h": 0.4,
+      "mods": 2,
+      "c": "P2",
+      "label": "Socket 16 A schuko",
+      "nx": -0.1009,
+      "ny": -0.9949,
+      "ang": 3.0406,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E30",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "b2",
+      "kind": "socket",
+      "x": 371.0,
+      "y": 1628.2,
+      "h": 0.4,
+      "mods": 2,
+      "c": "P2",
+      "label": "Socket 16 A schuko",
+      "nx": 0.9824,
+      "ny": -0.187,
+      "ang": -1.7589,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E31",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     }
+    ],
+    "conduit_m": 43.3,
+    "wires": {
+     "L": 43.3,
+     "N": 43.3,
+     "E": 43.3,
+     "SW": 0
+    }
+   },
+   {
+    "id": "P3",
+    "name": "Sockets \u2013 master bedroom, hallway, rear terrace",
+    "kind": "socket",
+    "wire": 2.5,
+    "breaker": 16,
+    "conduit": 16,
+    "load": 1260,
+    "df": 0.3,
+    "pts": [
+     {
+      "room": "hall",
+      "kind": "socket",
+      "x": 883.5,
+      "y": 1452.5,
+      "h": 0.4,
+      "mods": 2,
+      "c": "P3",
+      "label": "Socket 16 A schuko",
+      "nx": -1.0,
+      "ny": 0.0,
+      "ang": 1.5708,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E10",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "hall",
+      "kind": "socket",
+      "x": 768.5,
+      "y": 1604.8,
+      "h": 0.4,
+      "mods": 2,
+      "c": "P3",
+      "label": "Socket 16 A schuko",
+      "nx": -1.0,
+      "ny": -0.0,
+      "ang": -1.5708,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E11",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "hall",
+      "kind": "socket",
+      "x": 691.2,
+      "y": 611.0,
+      "h": 0.4,
+      "mods": 2,
+      "c": "P3",
+      "label": "Socket 16 A schuko",
+      "nx": 0.1305,
+      "ny": 0.9915,
+      "ang": -0.1308,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E12",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "b3",
+      "kind": "socket",
+      "x": 509.4,
+      "y": 2035.7,
+      "h": 0.4,
+      "mods": 2,
+      "c": "P3",
+      "label": "Socket 16 A schuko",
+      "nx": 0.1133,
+      "ny": 0.9936,
+      "ang": -0.1136,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E37",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "b3",
+      "kind": "socket",
+      "x": 883.5,
+      "y": 2217.0,
+      "h": 0.4,
+      "mods": 2,
+      "c": "P3",
+      "label": "Socket 16 A schuko",
+      "nx": -1.0,
+      "ny": 0.0,
+      "ang": 1.5708,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E38",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "b3",
+      "kind": "socket",
+      "x": 436.5,
+      "y": 2238.3,
+      "h": 0.4,
+      "mods": 2,
+      "c": "P3",
+      "label": "Socket 16 A schuko",
+      "nx": 0.9947,
+      "ny": -0.1028,
+      "ang": -1.6738,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E39",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "rt",
+      "kind": "socket",
+      "x": 753.8,
+      "y": 2436.5,
+      "h": 0.4,
+      "mods": 2,
+      "c": "P3",
+      "label": "Weatherproof socket IP55",
+      "nx": 0.0,
+      "ny": 1.0,
+      "ang": 0.0,
+      "ip": 1,
+      "content": [
+       "ip55"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E43",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 IP55 \u0645\u0642\u0627\u0648\u0645\u0629 \u0645\u064a\u0627\u0647 + 1 \u0633\u062f\u0627\u062f\u0629"
+     }
+    ],
+    "conduit_m": 58.1,
+    "wires": {
+     "L": 58.1,
+     "N": 58.1,
+     "E": 58.1,
+     "SW": 0
+    }
+   },
+   {
+    "id": "P4",
+    "name": "Sockets \u2013 kitchen worktop & hood",
+    "kind": "socket",
+    "wire": 2.5,
+    "breaker": 16,
+    "conduit": 16,
+    "load": 900,
+    "df": 0.5,
+    "pts": [
+     {
+      "room": "kit",
+      "kind": "socket",
+      "x": 434.7,
+      "y": 768.0,
+      "h": 1.1,
+      "mods": 2,
+      "c": "P4",
+      "label": "Socket 16 A schuko (worktop)",
+      "nx": 0.1131,
+      "ny": 0.9936,
+      "ang": -0.1134,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E14",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "kit",
+      "kind": "socket",
+      "x": 675.5,
+      "y": 953.2,
+      "h": 1.1,
+      "mods": 2,
+      "c": "P4",
+      "label": "Socket 16 A schuko (worktop)",
+      "nx": -0.9944,
+      "ny": 0.1058,
+      "ang": 1.4648,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E15",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "kit",
+      "kind": "socket",
+      "x": 483.3,
+      "y": 1024.5,
+      "h": 1.1,
+      "mods": 2,
+      "c": "P4",
+      "label": "Socket 16 A schuko (worktop)",
+      "nx": -0.1299,
+      "ny": -0.9915,
+      "ang": 3.0114,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E16",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "kit",
+      "kind": "socket",
+      "x": 280.0,
+      "y": 918.4,
+      "h": 1.1,
+      "mods": 2,
+      "c": "P4",
+      "label": "Socket 16 A schuko (worktop)",
+      "nx": 0.9988,
+      "ny": -0.0486,
+      "ang": -1.6194,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E17",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "kit",
+      "kind": "socket",
+      "x": 452.4,
+      "y": 1028.6,
+      "h": 2.1,
+      "mods": 2,
+      "c": "P4",
+      "label": "Cooker hood outlet 16 A",
+      "nx": -0.1299,
+      "ny": -0.9915,
+      "ang": 3.0114,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E50",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     }
+    ],
+    "conduit_m": 17.9,
+    "wires": {
+     "L": 17.9,
+     "N": 17.9,
+     "E": 17.9,
+     "SW": 0
+    }
+   },
+   {
+    "id": "P5",
+    "name": "Sockets \u2013 bathroom & guest WC",
+    "kind": "socket",
+    "wire": 2.5,
+    "breaker": 16,
+    "conduit": 16,
+    "load": 360,
+    "df": 0.3,
+    "pts": [
+     {
+      "room": "wc",
+      "kind": "socket",
+      "x": 453.5,
+      "y": 648.6,
+      "h": 1.4,
+      "mods": 2,
+      "c": "P5",
+      "label": "Socket (shaver / hair-dryer), 1.40 m",
+      "nx": 0.1087,
+      "ny": 0.9941,
+      "ang": -0.1089,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E19",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     },
+     {
+      "room": "bath",
+      "kind": "socket",
+      "x": 578.9,
+      "y": 1806.0,
+      "h": 1.4,
+      "mods": 2,
+      "c": "P5",
+      "label": "Socket (shaver / hair-dryer), 1.40 m",
+      "nx": 0.0836,
+      "ny": 0.9965,
+      "ang": -0.0837,
+      "content": [
+       "socket16"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E35",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 16A + 1 \u0633\u062f\u0627\u062f\u0629"
+     }
+    ],
+    "conduit_m": 27.2,
+    "wires": {
+     "L": 27.2,
+     "N": 27.2,
+     "E": 27.2,
+     "SW": 0
+    }
+   },
+   {
+    "id": "K1",
+    "name": "Fridge (dedicated)",
+    "kind": "ded",
+    "wire": 2.5,
+    "breaker": 16,
+    "conduit": 16,
+    "load": 300,
+    "df": 1.0,
+    "pts": [
+     {
+      "room": "kit",
+      "kind": "ded",
+      "x": 605.7,
+      "y": 1008.5,
+      "h": 0.4,
+      "mods": 2,
+      "c": "K1",
+      "label": "Fridge outlet 20 A",
+      "nx": -0.1299,
+      "ny": -0.9915,
+      "ang": 3.0114,
+      "content": [
+       "socket20"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E46",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0633\u062f\u0627\u062f\u0629"
+     }
+    ],
+    "conduit_m": 5.5,
+    "wires": {
+     "L": 5.5,
+     "N": 5.5,
+     "E": 5.5,
+     "SW": 0
+    }
+   },
+   {
+    "id": "K2",
+    "name": "Washing machine (dedicated)",
+    "kind": "ded",
+    "wire": 2.5,
+    "breaker": 16,
+    "conduit": 16,
+    "load": 2000,
+    "df": 0.5,
+    "pts": [
+     {
+      "room": "kit",
+      "kind": "ded",
+      "x": 284.5,
+      "y": 1010.8,
+      "h": 0.4,
+      "mods": 2,
+      "c": "K2",
+      "label": "Washing machine outlet 20 A",
+      "nx": 0.9988,
+      "ny": -0.0486,
+      "ang": -1.6194,
+      "content": [
+       "socket20"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E44",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0633\u062f\u0627\u062f\u0629"
+     }
+    ],
+    "conduit_m": 9.4,
+    "wires": {
+     "L": 9.4,
+     "N": 9.4,
+     "E": 9.4,
+     "SW": 0
+    }
+   },
+   {
+    "id": "K3",
+    "name": "Dishwasher (dedicated)",
+    "kind": "ded",
+    "wire": 2.5,
+    "breaker": 16,
+    "conduit": 16,
+    "load": 1800,
+    "df": 0.3,
+    "pts": [
+     {
+      "room": "kit",
+      "kind": "ded",
+      "x": 561.9,
+      "y": 1014.2,
+      "h": 0.4,
+      "mods": 2,
+      "c": "K3",
+      "label": "Dishwasher outlet 20 A",
+      "nx": -0.1299,
+      "ny": -0.9915,
+      "ang": 3.0114,
+      "content": [
+       "socket20"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E45",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0633\u062f\u0627\u062f\u0629"
+     }
+    ],
+    "conduit_m": 6.1,
+    "wires": {
+     "L": 6.1,
+     "N": 6.1,
+     "E": 6.1,
+     "SW": 0
+    }
+   },
+   {
+    "id": "K4",
+    "name": "Built-in oven / microwave (dedicated)",
+    "kind": "ded",
+    "wire": 4,
+    "breaker": 20,
+    "conduit": 20,
+    "load": 2500,
+    "df": 0.4,
+    "pts": [
+     {
+      "room": "kit",
+      "kind": "ded",
+      "x": 472.1,
+      "y": 1026.0,
+      "h": 0.9,
+      "mods": 2,
+      "c": "K4",
+      "label": "Oven / microwave outlet 20 A (in cabinet)",
+      "nx": -0.1299,
+      "ny": -0.9915,
+      "ang": 3.0114,
+      "content": [
+       "socket20"
+      ],
+      "blanks": 1,
+      "cap": 3,
+      "blank": 1,
+      "tag": "E47",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0633\u062f\u0627\u062f\u0629"
+     }
+    ],
+    "conduit_m": 7.3,
+    "wires": {
+     "L": 7.3,
+     "N": 7.3,
+     "E": 7.3,
+     "SW": 0
+    }
+   },
+   {
+    "id": "H1",
+    "name": "Water heater \u2013 bathroom 50 L",
+    "kind": "ded",
+    "wire": 4,
+    "breaker": 20,
+    "conduit": 20,
+    "load": 2000,
+    "df": 0.8,
+    "pts": [
+     {
+      "room": "bath",
+      "kind": "ded",
+      "x": 422.6,
+      "y": 1842.8,
+      "h": 1.8,
+      "mods": 3,
+      "c": "H1",
+      "label": "Bathroom heater 50 L: 20 A outlet + 20 A switch with lamp",
+      "nx": 0.9922,
+      "ny": -0.1246,
+      "ang": -1.6957,
+      "content": [
+       "socket20",
+       "sw20"
+      ],
+      "blanks": 0,
+      "cap": 3,
+      "blank": 0,
+      "tag": "E49",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0645\u0641\u062a\u0627\u062d 20A \u0628\u0644\u0645\u0628\u0629"
+     }
+    ],
+    "conduit_m": 17.7,
+    "wires": {
+     "L": 17.7,
+     "N": 17.7,
+     "E": 17.7,
+     "SW": 0
+    }
+   },
+   {
+    "id": "H2",
+    "name": "Water heater \u2013 kitchen 30 L",
+    "kind": "ded",
+    "wire": 4,
+    "breaker": 20,
+    "conduit": 20,
+    "load": 1500,
+    "df": 0.6,
+    "pts": [
+     {
+      "room": "kit",
+      "kind": "ded",
+      "x": 277.2,
+      "y": 860.6,
+      "h": 1.8,
+      "mods": 3,
+      "c": "H2",
+      "label": "Kitchen heater 30 L: 20 A outlet + 20 A switch with lamp",
+      "nx": 0.9988,
+      "ny": -0.0486,
+      "ang": -1.6194,
+      "content": [
+       "socket20",
+       "sw20"
+      ],
+      "blanks": 0,
+      "cap": 3,
+      "blank": 0,
+      "tag": "E48",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0645\u0641\u062a\u0627\u062d 20A \u0628\u0644\u0645\u0628\u0629"
+     }
+    ],
+    "conduit_m": 11.0,
+    "wires": {
+     "L": 11.0,
+     "N": 11.0,
+     "E": 11.0,
+     "SW": 0
+    }
+   },
+   {
+    "id": "A1",
+    "name": "Split AC \u2013 reception 2.25 HP",
+    "kind": "ac",
+    "wire": 4,
+    "breaker": 25,
+    "conduit": 20,
+    "load": 2000,
+    "df": 0.8,
+    "pts": [
+     {
+      "room": "liv",
+      "kind": "ac",
+      "x": 485.8,
+      "y": 93.5,
+      "h": 2.3,
+      "mods": 3,
+      "c": "A1",
+      "label": "AC outlet 20 A + 45 A isolator",
+      "nx": 0.0,
+      "ny": 1.0,
+      "ang": 0.0,
+      "content": [
+       "socket20",
+       "sw45"
+      ],
+      "blanks": 0,
+      "cap": 3,
+      "blank": 0,
+      "tag": "E07",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0645\u0641\u062a\u0627\u062d 45A"
+     }
+    ],
+    "conduit_m": 17.6,
+    "wires": {
+     "L": 17.6,
+     "N": 17.6,
+     "E": 17.6,
+     "SW": 0
+    }
+   },
+   {
+    "id": "A2",
+    "name": "Split AC \u2013 bedroom 1 1.5 HP",
+    "kind": "ac",
+    "wire": 4,
+    "breaker": 20,
+    "conduit": 20,
+    "load": 1300,
+    "df": 0.8,
+    "pts": [
+     {
+      "room": "b1",
+      "kind": "ac",
+      "x": 327.5,
+      "y": 1387.4,
+      "h": 2.3,
+      "mods": 3,
+      "c": "A2",
+      "label": "AC outlet 20 A + 45 A isolator",
+      "nx": 0.991,
+      "ny": -0.1339,
+      "ang": -1.7051,
+      "content": [
+       "socket20",
+       "sw45"
+      ],
+      "blanks": 0,
+      "cap": 3,
+      "blank": 0,
+      "tag": "E25",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0645\u0641\u062a\u0627\u062d 45A"
+     }
+    ],
+    "conduit_m": 13.3,
+    "wires": {
+     "L": 13.3,
+     "N": 13.3,
+     "E": 13.3,
+     "SW": 0
+    }
+   },
+   {
+    "id": "A3",
+    "name": "Split AC \u2013 bedroom 2 1.5 HP",
+    "kind": "ac",
+    "wire": 4,
+    "breaker": 20,
+    "conduit": 20,
+    "load": 1300,
+    "df": 0.8,
+    "pts": [
+     {
+      "room": "b2",
+      "kind": "ac",
+      "x": 398.0,
+      "y": 1770.0,
+      "h": 2.3,
+      "mods": 3,
+      "c": "A3",
+      "label": "AC outlet 20 A + 45 A isolator",
+      "nx": 0.9824,
+      "ny": -0.187,
+      "ang": -1.7589,
+      "content": [
+       "socket20",
+       "sw45"
+      ],
+      "blanks": 0,
+      "cap": 3,
+      "blank": 0,
+      "tag": "E32",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0645\u0641\u062a\u0627\u062d 45A"
+     }
+    ],
+    "conduit_m": 17.0,
+    "wires": {
+     "L": 17.0,
+     "N": 17.0,
+     "E": 17.0,
+     "SW": 0
+    }
+   },
+   {
+    "id": "A4",
+    "name": "Split AC \u2013 master 1.5 HP",
+    "kind": "ac",
+    "wire": 4,
+    "breaker": 20,
+    "conduit": 20,
+    "load": 1300,
+    "df": 0.8,
+    "pts": [
+     {
+      "room": "b3",
+      "kind": "ac",
+      "x": 833.4,
+      "y": 2430.5,
+      "h": 2.3,
+      "mods": 3,
+      "c": "A4",
+      "label": "AC outlet 20 A + 45 A isolator",
+      "nx": 0.0,
+      "ny": -1.0,
+      "ang": 3.1416,
+      "content": [
+       "socket20",
+       "sw45"
+      ],
+      "blanks": 0,
+      "cap": 3,
+      "blank": 0,
+      "tag": "E40",
+      "txt": "\u0634\u0627\u0633\u064a\u0647 3: 1 \u0628\u0631\u064a\u0632\u0629 20A + 1 \u0645\u0641\u062a\u0627\u062d 45A"
+     }
+    ],
+    "conduit_m": 19.7,
+    "wires": {
+     "L": 19.7,
+     "N": 19.7,
+     "E": 19.7,
+     "SW": 0
+    }
+   }
+  ],
+  "counts": {
+   "Ceiling light point (octagonal ceiling box)": 23,
+   "1-way switch piece 16 A": 23,
+   "Blank module (\u0633\u062f\u0627\u062f\u0629)": 37,
+   "Schuko socket 16 A with shutters": 26,
+   "AC outlet 20 A + 25 A isolator": 4,
+   "TV coax socket": 4,
+   "SAT socket": 4,
+   "DATA socket CAT6": 4,
+   "Exhaust fan point": 2,
+   "Weatherproof socket IP55 16 A": 2,
+   "Dedicated outlet 16/20 A (with DP switch for heaters)": 6,
+   "Intercom handset (apartment)": 1
+  },
+  "boxes": {
+   "quad": 1,
+   "single": 48,
+   "six": 1
+  },
+  "ceiling_boxes": 25,
+  "junction_boxes": 12,
+  "lv_m": 48.1,
+  "plumbing": {
+   "fixtures": [
+    {
+     "name": "WC (floor mounted, concealed cistern line)",
+     "room": "wc",
+     "x": 340,
+     "y": 761,
+     "cold_m": 2.0,
+     "drain": 110,
+     "drain_m": 1.3,
+     "to": "S1"
+    },
+    {
+     "name": "Bidet spray (shattaf) \u2013 guest WC",
+     "room": "wc",
+     "x": 370,
+     "y": 745,
+     "cold_m": 1.5,
+     "hot_m": 3.7
+    },
+    {
+     "name": "Wash basin \u2013 guest WC",
+     "room": "wc",
+     "x": 420,
+     "y": 662,
+     "cold_m": 1.7,
+     "hot_m": 5.3,
+     "drain": 50,
+     "drain_m": 3.3,
+     "to": "S1"
+    },
+    {
+     "name": "Floor drain (gully trap) \u2013 guest WC",
+     "room": "wc",
+     "x": 400,
+     "y": 705,
+     "drain": 50,
+     "drain_m": 2.6,
+     "to": "S1"
+    },
+    {
+     "name": "Kitchen sink",
+     "room": "kit",
+     "x": 292,
+     "y": 915,
+     "cold_m": 2.4,
+     "hot_m": 2.3,
+     "drain": 50,
+     "drain_m": 2.2,
+     "to": "S1"
+    },
+    {
+     "name": "Dishwasher",
+     "room": "kit",
+     "x": 560,
+     "y": 990,
+     "cold_m": 3.3,
+     "drain": 50,
+     "drain_m": 6.1,
+     "to": "S1"
+    },
+    {
+     "name": "Washing machine",
+     "room": "kit",
+     "x": 300,
+     "y": 1010,
+     "cold_m": 2.8,
+     "drain": 50,
+     "drain_m": 3.3,
+     "to": "S1"
+    },
+    {
+     "name": "Kitchen water heater 30 L",
+     "room": "kit",
+     "x": 300,
+     "y": 860,
+     "cold_m": 3.0
+    },
+    {
+     "name": "Floor drain \u2013 kitchen",
+     "room": "kit",
+     "x": 420,
+     "y": 900,
+     "drain": 50,
+     "drain_m": 3.5,
+     "to": "S1"
+    },
+    {
+     "name": "WC (floor mounted) \u2013 bathroom",
+     "room": "bath",
+     "x": 640,
+     "y": 1999,
+     "cold_m": 3.1,
+     "drain": 110,
+     "drain_m": 3.0,
+     "to": "S2"
+    },
+    {
+     "name": "Bidet spray (shattaf) \u2013 bathroom",
+     "room": "bath",
+     "x": 610,
+     "y": 1985,
+     "cold_m": 2.5,
+     "hot_m": 5.2
+    },
+    {
+     "name": "Wash basin / vanity \u2013 bathroom",
+     "room": "bath",
+     "x": 545,
+     "y": 1819,
+     "cold_m": 1.9,
+     "hot_m": 2.9,
+     "drain": 50,
+     "drain_m": 4.0,
+     "to": "S2"
+    },
+    {
+     "name": "Shower (concealed mixer + rain head)",
+     "room": "bath",
+     "x": 498,
+     "y": 1968,
+     "cold_m": 2.0,
+     "hot_m": 3.7,
+     "drain": 50,
+     "drain_m": 1.8,
+     "to": "S2"
+    },
+    {
+     "name": "Floor drain (gully trap) \u2013 bathroom",
+     "room": "bath",
+     "x": 560,
+     "y": 1915,
+     "drain": 50,
+     "drain_m": 3.1,
+     "to": "S2"
+    },
+    {
+     "name": "Bathroom water heater 50 L",
+     "room": "bath",
+     "x": 445,
+     "y": 1840,
+     "cold_m": 2.8
+    }
+   ],
+   "cold_m": 57.5,
+   "hot_m": 23.1,
+   "d50_m": 29.9,
+   "d110_m": 4.3
+  }
+ },
+ "feeders": [
+  11.5,
+  14.7,
+  17.9,
+  21.1,
+  24.3
+ ],
+ "floors": 5,
+ "FH": 3.2
+};
+/* ===== MEP: finished wiring devices on the walls + electrical / plumbing layers (unit A coordinates; unit B mirrors with the interior) ===== */
 (function(){
   const D=window.MEPDATA;if(!D)return;
+  const SC=D.scale||96;
   const COL={light:'#FFD54A',fan:'#FFD54A',switch:'#FF8A3D',socket:'#3D8BFF',ac:'#27D3E0',ded:'#FF4D4D',tv:'#B46BFF',tel:'#B46BFF',intercom:'#B46BFF',bell:'#B46BFF',db:'#E8E8E8'};
   const CC={light:'#FFD54A',socket:'#3D8BFF',ded:'#FF4D4D',ac:'#27D3E0'};
-  const mats={};const mat=c=>mats[c]||(mats[c]=new THREE.MeshBasicMaterial({color:c,depthTest:false,transparent:true,opacity:.95}));
-  const glow=c=>mat(c);
-  let grp=null,cur=null;
+  const mats={};const mat=(c,x)=>{const k=c+(x?'x':'');return mats[k]||(mats[k]=new THREE.MeshBasicMaterial({color:c,depthTest:!x,transparent:!!x,opacity:x?.9:1}))};
+  const std=(c,r)=>{const k='s'+c+r;return mats[k]||(mats[k]=new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:0}))};
+  const WHITE=std('#F4F3EF',.35),MOD=std('#FBFBF9',.3),DARK=std('#2A2A2A',.6),GREY=std('#C9CCD0',.5),RED=std('#E0342B',.4);
   const Wp=(x,y)=>W([x,y]);
-  function seg(g,a,b,r,c){ // straight pipe/conduit between two world points
-    const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),L=va.distanceTo(vb);if(L<0.01)return;
-    const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,6,1),mat(c));m.position.copy(va).add(vb).multiplyScalar(.5);
+  /* ---------- finished plates (always visible, like the real finishing) ---------- */
+  const plates=new THREE.Group();plates.name='mepPlates';const hits=[];
+  function wallPos(q,out){const P2=Wp(q.x,q.y),nx=q.nx||0,nz=q.ny||0,back=1.5/SC-out;return[P2[0]-nx*back,P2[1]-nz*back]}
+  function plateOf(q){
+    const g=new THREE.Group();const ct=q.content||[];
+    if(q.kind==='db'){g.add(mesh(BXG(.38,.5,.02),WHITE,0,0,.01));g.add(mesh(BXG(.34,.012,.004),GREY,0,.12,.022));g.add(mesh(BXG(.07,.012,.004),GREY,.13,-.05,.022))}
+    else if(q.kind==='tel'){g.add(mesh(BXG(.3,.3,.016),WHITE,0,0,.008));g.add(mesh(BXG(.26,.01,.004),GREY,0,.1,.018))}
+    else if(q.kind==='intercom'){g.add(mesh(BXG(.1,.2,.035),WHITE,0,0,.018));g.add(mesh(BXG(.06,.04,.004),DARK,0,.05,.037))}
+    else if(q.kind==='fan'){g.add(mesh(BXG(.2,.2,.03),WHITE,0,0,.015));for(let i=-3;i<=3;i++)g.add(mesh(BXG(.16,.008,.004),GREY,0,i*.022,.032))}
+    else if(q.kind==='light'){if(q.h>2.6)return null;g.add(mesh(new THREE.CylinderGeometry(.06,.06,.05,16).rotateX(Math.PI/2),std('#FFF6D8',.2),0,0,.025))}
+    else{
+      const cap=q.cap||3,w=cap*.026+.04;g.add(mesh(BXG(w,.086,.009),WHITE,0,0,.0045));
+      let x=-cap*.026/2;const put=(n,fn)=>{fn(x+n*.013);x+=n*.026};
+      ct.forEach(k=>{
+        if(k==='switch'||k==='sw20'||k==='sw45')put(1,cx=>{g.add(mesh(BXG(.023,.05,.006),MOD,cx,0,.012));if(k!=='switch')g.add(mesh(BXG(.006,.006,.003),RED,cx,.017,.016))});
+        else if(k==='socket16'||k==='socket20'||k==='ip55')put(2,cx=>{g.add(mesh(new THREE.CylinderGeometry(.021,.021,.006,20).rotateX(Math.PI/2),k==='ip55'?GREY:MOD,cx,0,.012));[-.0095,.0095].forEach(dx=>g.add(mesh(new THREE.CylinderGeometry(.0025,.0025,.004,8).rotateX(Math.PI/2),DARK,cx+dx,0,.0155)))});
+        else put(1,cx=>{g.add(mesh(BXG(.023,.05,.005),MOD,cx,0,.011));g.add(mesh(new THREE.CylinderGeometry(.005,.005,.003,10).rotateX(Math.PI/2),DARK,cx,-.008,.0145))})});
+      for(let i=0;i<(q.blanks||0);i++)put(1,cx=>g.add(mesh(BXG(.023,.05,.003),MOD,cx,0,.0105)))}
+    const [px,pz]=wallPos(q,.001);g.position.set(px,q.h,pz);g.rotation.y=Math.atan2(q.nx||0,q.ny||1);
+    g.traverse(o=>{if(o.isMesh){o.userData.mep=q;o.castShadow=false;o.receiveShadow=false;hits.push(o)}});return g}
+  function mesh(geo,m,x,y,z){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);return o}
+  D.points.forEach(q=>{if(q.kind==='light'&&!(q.h<=2.6))return;const g=plateOf(q);if(g)plates.add(g)});
+  // keep the plates inside the interior group (it is cleared on every rebuild)
+  setInterval(()=>{if(typeof intr!=='undefined'&&plates.parent!==intr){intr.add(plates);if(grp&&grp.parent!==intr)intr.add(grp);fixLabels()}},400);
+  // in walk mode show tags only for the room you are standing in (no clutter through walls)
+  setInterval(()=>{if(!grp||cur!=='elec')return;let rk=null;try{rk=(mode==='walk'&&roomSel)?roomSel.k:null}catch(e){}
+    grp.children.forEach(o=>{if(o.userData.room)o.visible=!rk||o.userData.room===rk})},250);
+  /* ---------- tags ---------- */
+  function label(text,c){
+    const cv=document.createElement('canvas'),x=cv.getContext('2d');x.font='600 34px Inter,Arial,sans-serif';
+    const w=Math.ceil(x.measureText(text).width)+28;cv.width=w;cv.height=54;
+    x.fillStyle='rgba(18,22,28,.86)';x.beginPath();x.roundRect?x.roundRect(0,0,w,54,12):x.rect(0,0,w,54);x.fill();
+    x.fillStyle=c;x.fillRect(0,0,8,54);x.fillStyle='#fff';x.font='600 34px Inter,Arial,sans-serif';x.textBaseline='middle';x.fillText(text,18,28);
+    const t=new THREE.CanvasTexture(cv);t.minFilter=THREE.LinearFilter;
+    const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.renderOrder=1000;
+    s.userData.w=w/54*.11;s.scale.set(s.userData.w,.11,1);return s}
+  function fixLabels(){if(!grp)return;const f=(typeof intr!=='undefined'&&intr.scale.x<0)?-1:1;grp.traverse(o=>{if(o.isSprite)o.scale.x=f*o.userData.w})}
+  let grp=null,cur=null,conduits=false;
+  function seg(g,a,b,r,c){const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),L=va.distanceTo(vb);if(L<0.01)return;
+    const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,6,1),mat(c,1));m.renderOrder=999;m.position.copy(va).add(vb).multiplyScalar(.5);
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),vb.clone().sub(va).normalize());g.add(m)}
   function manh(g,p,q,y,r,c){const A=Wp(p[0],p[1]),B=Wp(q[0],q[1]);seg(g,[A[0],y,A[1]],[B[0],y,A[1]],r,c);seg(g,[B[0],y,A[1]],[B[0],y,B[1]],r,c)}
-  function marker(g,q,c,s){const P=Wp(q.x,q.y);const m=new THREE.Mesh(BXG(s[0],s[1],s[2]),glow(c));m.position.set(P[0],q.h,P[1]);g.add(m);return m}
   function buildElec(){
-    const g=new THREE.Group();const CEIL=P.ceiling-0.04;
+    const g=new THREE.Group();const CEIL=P.ceiling-0.03;
     D.points.forEach(q=>{const c=COL[q.kind]||'#fff';
-      if(q.kind==='light'||q.kind==='fan'){const P2=Wp(q.x,q.y);const m=new THREE.Mesh(new THREE.SphereGeometry(.08,12,8),glow(c));m.position.set(P2[0],q.h>2.5?CEIL-.05:q.h,P2[1]);g.add(m)}
-      else if(q.kind==='db')marker(g,q,c,[.42,.6,.42]);
-      else marker(g,q,c,q.mods>3?[.2,.2,.2]:[.16,.16,.16]);
-      if(q.h<CEIL&&q.kind!=='light'){const P2=Wp(q.x,q.y);seg(g,[P2[0],q.h,P2[1]],[P2[0],CEIL,P2[1]],.012,c)}});
-    const byId={};D.points.forEach(q=>{if(q.c)(byId[q.c]=byId[q.c]||[]).push(q)});
-    Object.entries(D.routes).forEach(([id,path])=>{const kind=id[0]==='L'?'light':id[0]==='P'?'socket':id[0]==='A'?'ac':'ded';const c=CC[kind];const y=CEIL-({light:0,socket:.05,ded:.1,ac:.15})[kind];
-      for(let i=0;i<path.length-1;i++)manh(g,path[i],path[i+1],y,.018,c)});
-    // DB drop to ceiling and the feeder from the riser
-    const db=Wp(D.DB[0],D.DB[1]),rs=Wp(D.RISER[0],D.RISER[1]);seg(g,[db[0],1.9,db[1]],[db[0],CEIL,db[1]],.03,'#E8E8E8');manh(g,D.RISER,D.DB,CEIL,.03,'#E8E8E8');
-    seg(g,[rs[0],-0.3,rs[1]],[rs[0],P.ceiling+.3,rs[1]],.09,'#9AA3AD');
+      if(q.kind==='light'&&q.h>2.6){const P2=Wp(q.x,q.y);const m=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.02,16),mat(c,1));m.renderOrder=999;m.position.set(P2[0],CEIL,P2[1]);g.add(m);return}
+      if(!q.tag&&q.kind!=='fan'&&q.kind!=='light')return;
+      const [px,pz]=wallPos(q,.03);
+      const ring=new THREE.Mesh(BXG(q.kind==='db'?.44:(q.cap||3)*.026+.07,q.kind==='db'?.56:.12,.004),mat(c,1));ring.renderOrder=998;ring.position.set(px,q.h,pz);ring.rotation.y=Math.atan2(q.nx||0,q.ny||1);ring.userData.room=q.room;g.add(ring);
+      if(q.tag){const s=label(q.tag+(q.cap?' · '+q.cap+'M':''),c);s.position.set(px,q.h+(q.kind==='db'?.36:.13),pz);s.userData.mep=q;s.userData.room=q.room;g.add(s)}
+      if(conduits){const [wx,wz]=wallPos(q,.012);seg(g,[wx,q.h,wz],[wx,CEIL,wz],.008,c)}});
+    if(conduits){Object.entries(D.routes).forEach(([id,path])=>{const kind=id[0]==='L'?'light':id[0]==='P'?'socket':id[0]==='A'?'ac':'ded';const y=CEIL-({light:0,socket:.03,ded:.06,ac:.09})[kind];
+      for(let i=0;i<path.length-1;i++)manh(g,path[i],path[i+1],y,.01,CC[kind])});
+      const rs=Wp(D.RISER[0],D.RISER[1]);manh(g,D.RISER,D.DB,CEIL,.02,'#E8E8E8');seg(g,[rs[0],0,rs[1]],[rs[0],P.ceiling,rs[1]],.06,'#9AA3AD')}
     return g}
   function buildPlumb(){
     const g=new THREE.Group();const fx=D.apt.plumbing.fixtures;
-    const grp={wc:[400,720],kit:[400,940],bath:[540,1910]},heat={kit:[300,860],wc:[300,860],bath:[445,1840]};
-    const yC=.32,yH=.42,yD=.06;
-    // cold main
-    [['wc'],['kit']].forEach(([k])=>manh(g,D.WATER_IN,grp[k],yC,.02,'#2F7BFF'));
-    manh(g,D.WATER_IN,[828,790],yC,.02,'#2F7BFF');manh(g,[828,790],grp.bath,yC,.02,'#2F7BFF');
+    const grp_={wc:[400,720],kit:[400,940],bath:[540,1910]};
+    const H={};D.points.forEach(q=>{if(q.c==='H1')H.bath=q;if(q.c==='H2')H.kit=H.wc=q});
+    const yC=.32,yH=.42;
+    [['wc'],['kit']].forEach(([k])=>manh(g,D.WATER_IN,grp_[k],yC,.016,'#2F7BFF'));
+    manh(g,D.WATER_IN,[828,790],yC,.016,'#2F7BFF');manh(g,[828,790],grp_.bath,yC,.016,'#2F7BFF');
     fx.forEach(f=>{const P2=Wp(f.x,f.y);
-      const m=new THREE.Mesh(BXG(.22,.22,.22),glow(f.drain===110?'#C9A46A':'#EDEDED'));m.position.set(P2[0],.11,P2[1]);g.add(m);
-      if(f.cold_m){manh(g,grp[f.room],[f.x,f.y],yC,.022,'#2F7BFF');seg(g,[P2[0],yC,P2[1]],[P2[0],.6,P2[1]],.022,'#2F7BFF')}
-      if(f.hot_m){manh(g,heat[f.room],[f.x,f.y],yH,.022,'#FF4040');seg(g,[P2[0],yH,P2[1]],[P2[0],.6,P2[1]],.022,'#FF4040')}
-      if(f.drain){manh(g,[f.x,f.y],f.to==='S1'?D.S1:D.S2,yD,f.drain===110?.06:.035,f.drain===110?'#8B6B4A':'#9E9E9E')}});
-    [D.S1,D.S2].forEach(s=>{const P2=Wp(s[0],s[1]);seg(g,[P2[0],-.35,P2[1]],[P2[0],P.ceiling+.3,P2[1]],.055,'#8B6B4A')});
-    const wi=Wp(D.WATER_IN[0],D.WATER_IN[1]);seg(g,[wi[0],-.35,wi[1]],[wi[0],P.ceiling+.3,wi[1]],.02,'#2F7BFF');
-    [[445,1840],[300,860]].forEach(h=>{const P2=Wp(h[0],h[1]);const m=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.55,16),glow('#FF7A59'));m.position.set(P2[0],1.9,P2[1]);g.add(m)});
+      const m=new THREE.Mesh(BXG(.16,.16,.16),mat(f.drain===110?'#C9A46A':'#EDEDED',1));m.renderOrder=999;m.position.set(P2[0],.08,P2[1]);g.add(m);
+      if(f.cold_m){manh(g,grp_[f.room],[f.x,f.y],yC,.012,'#2F7BFF');seg(g,[P2[0],yC,P2[1]],[P2[0],.6,P2[1]],.012,'#2F7BFF')}
+      if(f.hot_m&&H[f.room]){manh(g,[H[f.room].x,H[f.room].y],[f.x,f.y],yH,.012,'#FF4040');seg(g,[P2[0],yH,P2[1]],[P2[0],.6,P2[1]],.012,'#FF4040')}
+      if(f.drain){manh(g,[f.x,f.y],f.to==='S1'?D.S1:D.S2,.03,f.drain===110?.05:.022,f.drain===110?'#8B6B4A':'#B8B8B8')}});
+    [D.S1,D.S2].forEach(s=>{const P2=Wp(s[0],s[1]);seg(g,[P2[0],0,P2[1]],[P2[0],P.ceiling,P2[1]],.055,'#8B6B4A')});
+    const wi=Wp(D.WATER_IN[0],D.WATER_IN[1]);seg(g,[wi[0],0,wi[1]],[wi[0],P.ceiling,wi[1]],.02,'#2F7BFF');
+    // water heaters hung on the wall above their 1.80 m outlet
+    [H.bath,H.kit].forEach((q,i)=>{if(!q)return;const r=i?.17:.21;const [px,pz]=wallPos(q,r+.01);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,i?.5:.6,18),mat('#FF7A59',1));m.renderOrder=999;m.position.set(px,2.25,pz);g.add(m);seg(g,[px,yH,pz],[px,1.95,pz],.012,'#FF4040')});
     return g}
-  function setFurniture(on){intr.traverse(o=>{if(o.userData&&o.userData.furn!==undefined)o.visible=on})}
-  function show(kind){
-    if(grp){intr.remove(grp);grp=null}
-    cur=cur===kind?null:kind;
-    document.getElementById('tElec').classList.toggle('on',cur==='elec');document.getElementById('tPlumb').classList.toggle('on',cur==='plumb');
-    document.getElementById('tElec').setAttribute('aria-pressed',cur==='elec');document.getElementById('tPlumb').setAttribute('aria-pressed',cur==='plumb');
+  /* ---------- tooltip: hover (desktop) or tap (phone) a plate / tag ---------- */
+  const tip=document.createElement('div');tip.className='ui mep-tip';tip.hidden=true;document.body.appendChild(tip);
+  const ray=new THREE.Raycaster(),v2=new THREE.Vector2();
+  const RN={liv:'Reception',hall:'Hallway',kit:'Kitchen',wc:'Guest WC',b1:'Bedroom 1',b2:'Bedroom 2',bath:'Bathroom',b3:'Master bedroom',ft:'Front terrace',rt:'Rear terrace'};
+  function pick(e){
+    if(cur!=='elec'){tip.hidden=true;return false}
+    const r=renderer.domElement.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,camera);
+    const list=hits.concat(grp?grp.children.filter(o=>o.isSprite):[]);const h=ray.intersectObjects(list,false)[0];
+    if(!h||!h.object.userData.mep){tip.hidden=true;return false}
+    const q=h.object.userData.mep;
+    tip.innerHTML=`<b>${q.tag||''} · ${RN[q.room]||q.room}</b><span dir="rtl">${q.txt||q.label}</span><small>${q.label}<br>Height ${q.h.toFixed(2)} m to box centre${q.c?' · circuit '+q.c:''}</small>`;
+    tip.style.left=Math.min(e.clientX+14,innerWidth-250)+'px';tip.style.top=Math.max(8,e.clientY-10)+'px';tip.hidden=false;return true}
+  renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')pick(e)});
+  renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')pick(e)});
+  function show(kind,keep){
+    if(grp){grp.parent&&grp.parent.remove(grp);grp=null}
+    if(!keep)cur=cur===kind?null:kind;
+    tip.hidden=true;
+    ['tElec','tPlumb'].forEach(id=>{const b=document.getElementById(id),on=(id==='tElec')===(cur==='elec')&&!!cur;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
     const lg=document.getElementById('mepLegend');
-    if(!cur){lg.hidden=true;if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true;return}
-    grp=cur==='elec'?buildElec():buildPlumb();grp.traverse(o=>{o.castShadow=false;o.receiveShadow=false;o.renderOrder=999});intr.add(grp);
-    const a=D.apt;
+    if(!cur){lg.hidden=true;return}
+    grp=cur==='elec'?buildElec():buildPlumb();grp.traverse(o=>{o.castShadow=false;o.receiveShadow=false});intr.add(grp);fixLabels();
+    const a=D.apt,c=a.counts,bx=a.boxes;
     lg.innerHTML=cur==='elec'?
-      `<b>Electrical layer · per apartment</b><span><i style="background:#FFD54A"></i>Lighting points ${a.counts['Ceiling light point (octagonal ceiling box)']} · switch pieces ${a.counts['1-way switch piece 16 A']}</span><span><i style="background:#3D8BFF"></i>Socket boxes ${a.counts['Schuko socket 16 A with shutters']} (one on every wall)</span><span><i style="background:#27D3E0"></i>AC outlets ${a.counts['AC outlet 20 A + 25 A isolator']}</span><span><i style="background:#FF4D4D"></i>Dedicated (fridge, washer, dishwasher, oven, heaters) ${a.counts['Dedicated outlet 16/20 A (with DP switch for heaters)']}</span><span><i style="background:#B46BFF"></i>TV · SAT · DATA · intercom</span><span><i style="background:#E8E8E8"></i>DB behind the entrance door · feeder from the core riser</span><a href="mep/R151_MEP_Takeoff.xlsx" download>Download Excel take-off</a>`:
-      `<b>Plumbing layer · per apartment</b><span><i style="background:#2F7BFF"></i>Cold PPR ${a.plumbing.cold_m} m</span><span><i style="background:#FF4040"></i>Hot PPR ${a.plumbing.hot_m} m · 2 heaters</span><span><i style="background:#B8B8B8"></i>UPVC 50 mm ${a.plumbing.d50_m} m</span><span><i style="background:#8B6B4A"></i>UPVC 110 mm ${a.plumbing.d110_m} m + 2 stacks</span><a href="mep/R151_MEP_Takeoff.xlsx" download>Download Excel take-off</a>`;
-    lg.hidden=false;if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true}
+      `<b>Electrical · per apartment</b><span><i style="background:#FF8A3D"></i>Switch boxes by each door · 1.30 m · ${c['1-way switch piece 16 A']} switches</span><span><i style="background:#3D8BFF"></i>Socket box on every wall · 0.40 m (kitchen 1.10, bath 1.40) · ${c['Schuko socket 16 A with shutters']} sockets</span><span><i style="background:#27D3E0"></i>AC 20 A + 45 A isolator · 2.30 m · ${c['AC outlet 20 A + 25 A isolator']}</span><span><i style="background:#FF4D4D"></i>Dedicated 20 A (fridge, washer, dishwasher, oven, heaters 1.80 m) · ${c['Dedicated outlet 16/20 A (with DP switch for heaters)']}</span><span><i style="background:#B46BFF"></i>TV · SAT · DATA 0.40 m · intercom 1.50 m</span><span><i style="background:#E8E8E8"></i>DB 24-way flush in the hallway · 1.60 m</span><span class="mep-sum">Frames: ${bx.single||0}× 3M · ${bx.quad||0}× 4M · ${bx.six||0}× 6M · blanks (سدادات) ${c['Blank module (سدادة)']}</span><span class="mep-hint">Hover or tap a box to see what is in it</span><label class="mep-chk"><input type="checkbox" id="mepCond" ${conduits?'checked':''}> Show conduit routes</label><a href="mep/R151_MEP_Takeoff.xlsx" download>Download Excel take-off</a>`:
+      `<b>Plumbing · per apartment</b><span><i style="background:#2F7BFF"></i>Cold PPR ${a.plumbing.cold_m} m</span><span><i style="background:#FF4040"></i>Hot PPR ${a.plumbing.hot_m} m · 2 wall heaters</span><span><i style="background:#B8B8B8"></i>UPVC 50 mm ${a.plumbing.d50_m} m</span><span><i style="background:#8B6B4A"></i>UPVC 110 mm ${a.plumbing.d110_m} m + 2 stacks</span><a href="mep/R151_MEP_Takeoff.xlsx" download>Download Excel take-off</a>`;
+    const cb=document.getElementById('mepCond');if(cb)cb.onchange=()=>{conduits=cb.checked;show(cur,true)};
+    lg.hidden=false}
   document.getElementById('tExit').onclick=()=>{if(cur)show(cur);goBuilding()};document.getElementById('tElec').onclick=()=>show('elec');document.getElementById('tPlumb').onclick=()=>show('plumb');
-  window.__mep={show,off:()=>{if(cur)show(cur)}};
+  window.__mep={show,off:()=>{if(cur)show(cur)},plates};
 })();
+
 window.__app={M,floorMat,scene,ext,intr,skyExt,goEntrance,startPhoto,setSimple,JOY,stopPlay,goBuild,goQTO,setStage,applyDesign,applyOpt,toggleDims:()=>document.getElementById('tDims').click(),goFloor,enterApt,goRoom,goDollhouse,goBuilding,hoverFloor,hoverApt,cam:camera,controls};
 })();
 </script>

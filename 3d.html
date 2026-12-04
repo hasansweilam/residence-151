@@ -602,7 +602,8 @@ const floorMat={
 floorMat.marble.map=T.marble.clone();floorMat.marble.map.needsUpdate=true;floorMat.marble.map.repeat.set(1/1.2,1/1.2);
 floorMat.oak.map.repeat.set(1/2.2,1/2.2);floorMat.porcelain.map.repeat.set(1/1.2,1/1.2);floorMat.tile.map=T.tile.clone();floorMat.tile.map.needsUpdate=true;floorMat.tile.map.repeat.set(1/1.2,1/1.2);floorMat.deck.map.repeat.set(1/1.4,1/1.4);
 M.trav0=M.trav.clone();
-const bathWallMat=tmat(T.tile,[1,1],{roughness:.22});
+const bathWallMat=tmat(T.tile,[1,1],{roughness:.22}),kitWallMat=tmat(T.tile,[1,1],{roughness:.22});
+const TILEFACE={};function tileFaces(tm,inward){const k=(tm===bathWallMat?'b':'k')+inward;if(!TILEFACE[k]){const P=M.paint;TILEFACE[k]=inward>0?[P,P,P,P,tm,P]:[P,P,P,P,P,tm]}return TILEFACE[k]}
 [[floorMat.porcelain,.3],[floorMat.tile,.3],[floorMat.deck,1.2],[M.granite,.5],[M.boucle,.22],[M.sand,.22],[M.navyF,.22],[M.terra,.22],[M.olive,.22],[M.charcoal,.22],[M.bedFab,.22],[M.oak,.15],[M.walnut,.15],[M.outCush,.22],[M.towel,.3]].forEach(([m,s])=>{m.bumpMap=m.map;m.bumpScale=s});
 [M.trav,M.band,M.fin,M.granite].forEach(m=>m.envMapIntensity=.55);
 const travCache={};
@@ -633,13 +634,15 @@ let hdrEnv=null;(function(){const img=new Image();img.onload=()=>{try{const c=do
    ===================================================================== */
 const ASSET='assets/';const TL=new THREE.TextureLoader();
 const REAL={calacatta:['marble_01',2.2,.5],travFloor:['marble_tiles',2,.5],greyPorc:['large_grey_tiles',2.4,.8],oak:['herringbone_parquet',2,1],oakLight:['laminate_floor_02',2,1],walnutFloor:['wood_floor',2,1],
-  travertine:['rectangular_facade_tiles',3,1],render:['white_plaster_02',3,1],basalt:['volcanic_rock_tiles',2.5,1],sandstone:['white_sandstone_blocks_02',3,1],brick:['red_brick_03',2,1],concrete:['concrete_wall_008',3,1],deck:['wood_floor_deck',1.6,1]};
+  travertine:['rectangular_facade_tiles',3,1],render:['white_plaster_02',3,1],basalt:['volcanic_rock_tiles',2.5,1],sandstone:['white_sandstone_blocks_02',3,1],brick:['red_brick_03',2,1],concrete:['concrete_wall_008',3,1],deck:['wood_floor_deck',1.6,1],
+  w_white:['tiles/w_white',1.2,1],w_calacatta:['tiles/w_calacatta',1.2,1],w_cream:['tiles/w_cream',1.2,1],w_sage:['tiles/w_sage',.6,1],w_concrete:['tiles/w_concrete',1.2,1],
+  f_lightgrey:['tiles/f_lightgrey',1.2,1],f_cream_marble:['tiles/f_cream_marble',2.4,1],f_travertine:['tiles/f_travertine',1.2,1],f_terrazzo:['tiles/f_terrazzo',1.2,1],f_anthracite:['tiles/f_anthracite',1.2,1]};
 function loadTex(file,srgb,rep){const t=TL.load(ASSET+'tex/'+file);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=srgb?THREE.sRGBEncoding:THREE.LinearEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.repeat.set(rep,rep);return t}
 function applyReal(mat,key,uvUnit){const r=REAL[key];if(!r)return false;const rep=uvUnit/r[1];mat.map=loadTex(r[0]+'_diff.jpg',1,rep);mat.normalMap=loadTex(r[0]+'_nor.jpg',0,rep);mat.normalScale.set(.9,.9);mat.roughnessMap=loadTex(r[0]+'_rough.jpg',0,rep);mat.roughness=r[2];mat.bumpMap=null;mat.color.set('#FFFFFF');mat.needsUpdate=true;return true}
 function realFabric(){const mk2=()=>{const t=loadTex('wool_boucle_diff.jpg',1,2.5);return t};[M.boucle,M.sand,M.navyF,M.terra,M.olive,M.charcoal,M.bedFab,M.outCush,M.towel].forEach(m=>{m.normalMap=loadTex('wool_boucle_nor.jpg',0,2.5);m.normalScale.set(.6,.6);m.bumpMap=null;m.needsUpdate=true});
   M.oak.map=loadTex('oak_veneer_01_diff.jpg',1,1);M.oak.normalMap=loadTex('oak_veneer_01_nor.jpg',0,1);M.oak.bumpMap=null;M.oak.needsUpdate=true;
   M.walnut.map=loadTex('mocha_oak_veneer_diff.jpg',1,1);M.walnut.normalMap=loadTex('mocha_oak_veneer_nor.jpg',0,1);M.walnut.bumpMap=null;M.walnut.needsUpdate=true;
-  applyReal(floorMat.deck,'deck',1);applyReal(floorMat.porcelain,'greyPorc',1);floorMat.porcelain.color.set('#EDEAE4')}
+  applyReal(floorMat.deck,'deck',1);}
 // skies
 const SKYF={sunset:['qwantani_sunset_puresky',16.7347],day:['kloofendal_48d_partly_cloudy_puresky',15.9009],night:['qwantani_night_puresky',7.2854]};const SKYT={};let CUR_SKY=null,SKY_KEY='sunset';
 function loadSky(k,cb){if(SKYT[k])return cb(SKYT[k]);const [n,L]=SKYF[k];const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);const d=g.getImageData(0,0,c.width,c.height).data;const w=c.width,h=c.height;const f=new Uint16Array(w*h*4);const H16=THREE.DataUtils.toHalfFloat;const lut=new Uint16Array(256),lutB=new Uint16Array(256);for(let i=0;i<256;i++){const v=Math.pow(2,i/255*L)-1;lut[i]=H16(Math.min(60000,v));lutB[i]=H16(Math.min(2.2,v))}const fb=new Uint16Array(w*h*4);
@@ -1019,13 +1022,13 @@ function buildInterior(){
     const fl=new THREE.Mesh(new THREE.ShapeGeometry(shapeOf(r.pts)),floorMat[r.floor]);fl.geometry.rotateX(-Math.PI/2);fl.position.y=.001;fl.receiveShadow=true;fl.userData.room=r.k;g.add(fl);intFloors.push(fl);
     if(r.terrace){const n=r.pts.length;const edges=r.k==='ft'?[[0,1],[3,0]]:[[1,2],[2,3],[3,0]];edges.forEach(([i,j])=>{const p=r.pts[i],q=r.pts[j];const L=Math.hypot(q[0]-p[0],q[1]-p[1]),ry=-Math.atan2(q[1]-p[1],q[0]-p[0]);const m=mk(BXG(L,1.0,.02),M.rail,(p[0]+q[0])/2,.55,(p[1]+q[1])/2,g,false);m.rotation.y=ry;const tr=mk(BXG(L,.045,.07),M.bronze,(p[0]+q[0])/2,1.07,(p[1]+q[1])/2,g);tr.rotation.y=ry});return}
     const ceil=new THREE.Mesh(new THREE.ShapeGeometry(shapeOf(r.pts)),M.ceiling);ceil.geometry.rotateX(-Math.PI/2);ceil.position.y=H;ceil.userData.ceiling=true;ceil.visible=false;ceil.castShadow=true;g.add(ceil);
-    const wet=r.k==='bath'||r.k==='wc';
+    const wet=r.k==='bath'||r.k==='wc',tiled=wet||r.k==='kit';
     const inward=sign>0?1:-1;
     for(let i=0;i<r.pts.length;i++){
       const p=r.pts[i],q=r.pts[(i+1)%r.pts.length];
-      const T=wallThick(r,p,q,-inward),off=-inward*T/2,t=T;
+      const T0=wallThick(r,p,q,-inward),T=tiled?T0+.016:T0,off=-inward*(tiled?T0/2-.008:T0/2),t=T;
       const ops=[...openingsOn(p,q,doorsA,.28),...openingsOn(p,q,winsA,.28)].sort((a,b)=>a.s0-b.s0);
-      const w=buildWall(p,q,{H,t,offset:off,ops,spec:SPECI,mat:wet?bathWallMat:M.paint,parent:g,uv:wet?1.2:0,skirt:!wet,onOpen:(op,a,b,h)=>{
+      const w=buildWall(p,q,{H,t,offset:off,ops,spec:SPECI,mat:tiled?tileFaces(wet?bathWallMat:kitWallMat,inward):M.paint,parent:g,uv:tiled?1.2:0,skirt:!tiled,onOpen:(op,a,b,h)=>{
         const len=op.s1-op.s0,s=(op.s0+op.s1)/2;
         if(op.t){ // door architrave
           if(op.t==='door'){h.piece(op.s0-.07,op.s0,0,b+.07,M.skirt,off,t+.03);h.piece(op.s1,op.s1+.07,0,b+.07,M.skirt,off,t+.03);h.piece(op.s0,op.s1,b,b+.07,M.skirt,off,t+.03);
@@ -1242,6 +1245,10 @@ const OPT={
   style:{label:'Interior furniture style',txt:1,items:[['Modern warm','warm'],['Scandinavian','scandi'],['Classic luxe','luxe'],['Minimal grey','minimal']]},
   livingFloor:{label:'Reception & hall floor',items:[['Calacatta marble','calacatta','#ECE8E1'],['Travertine','travFloor','#D7C8AE'],['Grey porcelain','greyPorc','#8F8E8B'],['Light oak','oakLight','#CDAA80'],['Walnut','walnutFloor','#6B4A33']]},
   bedFloor:{label:'Bedroom floor',items:[['Oak parquet','oak','#A8794F'],['Light oak','oakLight','#CDAA80'],['Walnut','walnutFloor','#6B4A33'],['Grey porcelain','greyPorc','#8F8E8B']]},
+  kitWall:{label:'Kitchen wall tiles',items:[['White gloss 30×60','w_white','#EEEDE9'],['Calacatta marble-look 60×120','w_calacatta','#F1EFEB'],['Crema marble-look 60×120','w_cream','#E6DCC9'],['Sage glazed 7.5×30','w_sage','#8DA087'],['Concrete-look 60×120','w_concrete','#A4A199']]},
+  bathWall:{label:'Bathroom wall tiles',items:[['White gloss 30×60','w_white','#EEEDE9'],['Calacatta marble-look 60×120','w_calacatta','#F1EFEB'],['Crema marble-look 60×120','w_cream','#E6DCC9'],['Sage glazed 7.5×30','w_sage','#8DA087'],['Concrete-look 60×120','w_concrete','#A4A199']]},
+  kitFloor:{label:'Kitchen floor',items:[['Light grey porcelain 60×60','f_lightgrey','#CECCC7'],['Crema marble-look 60×120','f_cream_marble','#ECE6DC'],['Travertine-look 60×60','f_travertine','#D8C8AE'],['Terrazzo 60×60','f_terrazzo','#E2DDD4'],['Anthracite 60×60','f_anthracite','#4E4E50'],['Wood-look porcelain','oakLight','#CDAA80']]},
+  bathFloor:{label:'Bathroom floor',items:[['Light grey porcelain 60×60','f_lightgrey','#CECCC7'],['Crema marble-look 60×120','f_cream_marble','#ECE6DC'],['Travertine-look 60×60','f_travertine','#D8C8AE'],['Terrazzo 60×60','f_terrazzo','#E2DDD4'],['Anthracite 60×60','f_anthracite','#4E4E50']]},
   paint:{label:'Wall paint',items:[['Linen','#EDE8E0'],['Warm white','#F5F1EA'],['Greige','#D6CDC0'],['Sand','#DCC7A8'],['Sage','#B9C1AA'],['Mist blue','#C6D0D8'],['Clay','#CFA98E'],['Charcoal','#5B5B5E']]},
   joinery:{label:'Kitchen & joinery',items:[['Navy','#23324A'],['Sage','#7D8B74'],['Black','#1E1E20'],['Ivory','#E6DFD4'],['Walnut','walnut','#6B4A33'],['Terracotta','#9C5A3C']]},
   fabric:{label:'Upholstery',items:[['Cream bouclé','#EEE8DD'],['Sand','#CDB89C'],['Stone grey','#A3A19C'],['Olive','#767B57'],['Navy','#2E3F5A'],['Rust','#A85A38']]},
@@ -1251,9 +1258,9 @@ const OPT={
   temp:{label:'Interior light colour',txt:1,items:[['Warm 2700K','#FFC98A'],['Neutral 4000K','#FFE7CC'],['Daylight 5000K','#F2F4FF']]}
 };
 const DESIGNS=[
-  {name:'Travertine & Bronze',sel:{layout:0,style:0,facade:0,frames:0,livingFloor:0,bedFloor:0,paint:0,joinery:0,fabric:0,accent:0,metal:0}},
-  {name:'White & Oak',sel:{layout:1,style:1,facade:1,frames:1,livingFloor:3,bedFloor:1,paint:1,joinery:1,fabric:1,accent:2,metal:1}},
-  {name:'Basalt & Brass',sel:{layout:2,style:2,facade:2,frames:2,livingFloor:2,bedFloor:2,paint:2,joinery:2,fabric:2,accent:1,metal:0}}
+  {name:'Travertine & Bronze',sel:{layout:0,style:0,facade:0,frames:0,livingFloor:0,bedFloor:0,kitWall:2,bathWall:1,kitFloor:2,bathFloor:2,paint:0,joinery:0,fabric:0,accent:0,metal:0}},
+  {name:'White & Oak',sel:{layout:1,style:1,facade:1,frames:1,livingFloor:3,bedFloor:1,kitWall:0,bathWall:3,kitFloor:0,bathFloor:3,paint:1,joinery:1,fabric:1,accent:2,metal:1}},
+  {name:'Basalt & Brass',sel:{layout:2,style:2,facade:2,frames:2,livingFloor:2,bedFloor:2,kitWall:4,bathWall:1,kitFloor:4,bathFloor:1,paint:2,joinery:2,fabric:2,accent:1,metal:0}}
 ];
 const SEL={time:0,temp:0};let BRIGHT=1,CURD=0,EXT_FOG='#C89A80',EXT_EXPO=.8,TEMP='#FFC98A';
 const TIMES={
@@ -1273,6 +1280,10 @@ function applyOpt(cat,i,silent){const it=OPT[cat].items[i];if(!it)return;SEL[cat
     case 'frames':M.bronze.color.set(v);M.frame.color.set(v);M.bronze.metalness=v==='#1C1C1E'?.5:.85;break;
     case 'livingFloor':setFloorMap(floorMat.marble,v);break;
     case 'bedFloor':setFloorMap(floorMat.oak,v);break;
+    case 'kitWall':applyReal(kitWallMat,v,1.2);break;
+    case 'bathWall':applyReal(bathWallMat,v,1.2);break;
+    case 'kitFloor':applyReal(floorMat.porcelain,v,1);break;
+    case 'bathFloor':applyReal(floorMat.tile,v,1);break;
     case 'paint':M.paint.color.set(v);M.paintWarm.color.set(v).multiplyScalar(.9);break;
     case 'joinery':if(v==='walnut'){M.cab.map=T.walnut;M.cab.color.set('#FFFFFF')}else{M.cab.map=null;M.cab.color.set(v)}M.cab.needsUpdate=true;break;
     case 'fabric':M.boucle.color.set(v);M.bedFab.color.set(v).multiplyScalar(.86);break;
@@ -1296,7 +1307,7 @@ function setStyle(k,silent){const st=STYLES[k];if(!st)return;setClassic(k==='lux
   PLACED.forEach(({k:kind,g})=>{if(kind==='rug')g.traverse(o=>{if(o.isMesh&&o.material.userData.v!==undefined){o.material.map=RUGS[(o.material.userData.v+st.rug)%4];o.material.needsUpdate=true}})})}
 function applyDesign(d){CURD=d;Object.entries(DESIGNS[d].sel).forEach(([c,i])=>applyOpt(c,i,true));saveSel();renderDrawer();renderDesigns()}
 function saveSel(){try{localStorage.setItem('r151-sel',JSON.stringify({SEL,BRIGHT}))}catch(e){}}
-function loadSel(){try{const o=JSON.parse(localStorage.getItem('r151-sel')||'null');if(o&&o.SEL){Object.entries(o.SEL).forEach(([c,i])=>OPT[c]&&applyOpt(c,i,true));if(o.BRIGHT)setBright(o.BRIGHT);CURD=DESIGNS.findIndex(d=>Object.entries(d.sel).every(([c,j])=>SEL[c]===j));return true}}catch(e){}return false}
+function loadSel(){try{const o=JSON.parse(localStorage.getItem('r151-sel')||'null');if(o&&o.SEL){Object.entries(o.SEL).forEach(([c,i])=>OPT[c]&&applyOpt(c,i,true));Object.keys(DESIGNS[0].sel).forEach(c=>{if(SEL[c]===undefined)applyOpt(c,DESIGNS[0].sel[c],true)});if(o.BRIGHT)setBright(o.BRIGHT);CURD=DESIGNS.findIndex(d=>Object.entries(d.sel).every(([c,j])=>SEL[c]===j));return true}}catch(e){}return false}
 const drawer=document.getElementById('drawer'),tools=document.getElementById('tools');
 function renderDesigns(){const d=document.getElementById('designs');d.innerHTML='';DESIGNS.forEach((x,i)=>{const b=document.createElement('button');b.textContent='Design '+(i+1);b.title=x.name;b.className=i===CURD?'on':'';b.onclick=()=>applyDesign(i);d.appendChild(b)})}
 function renderDrawer(){if(drawer.hidden)return;
@@ -1399,13 +1410,13 @@ function edgeNeighbour(r,p,q,out){const L=Math.hypot(q[0]-p[0],q[1]-p[1]);const 
 function computeQTO(){
   const H=P.ceiling,flName=k=>({marble:OPT.livingFloor.items[SEL.livingFloor||0][0],oak:OPT.bedFloor.items[SEL.bedFloor||0][0],porcelain:'Porcelain tiles (kitchen)',tile:'Porcelain tiles (bathrooms)',deck:'Outdoor deck tiles (terraces)'}[k]);
   const fl={};let paint=0,tiles=0,ceil=0,skirt=0,net=0,partLen=0;const doors={},wins={};
-  roomsA.forEach(r=>{const A=roomArea(r);fl[r.floor]=(fl[r.floor]||0)+A;if(r.terrace)return;net+=A;ceil+=A;const wet=r.k==='bath'||r.k==='wc';const inward=Math.sign(area(r.pts))>0?1:-1;let open=0,dw=0;
+  roomsA.forEach(r=>{const A=roomArea(r);fl[r.floor]=(fl[r.floor]||0)+A;if(r.terrace)return;net+=A;ceil+=A;const wet=r.k==='bath'||r.k==='wc'||r.k==='kit';const inward=Math.sign(area(r.pts))>0?1:-1;let open=0,dw=0;
     r.pts.forEach((p,i)=>{const q=r.pts[(i+1)%r.pts.length];openingsOn(p,q,doorsA,.28).forEach(o=>{const h=SPECI[o.t][1];open+=(o.s1-o.s0)*h;dw+=o.s1-o.s0});openingsOn(p,q,winsA,.28).forEach(o=>{const [a,b]=SPECI[o.k];open+=(o.s1-o.s0)*(b-a)});
       const k=edgeNeighbour(r,p,q,-inward),L=Math.hypot(q[0]-p[0],q[1]-p[1]);if(k==='room')partLen+=L/2;else if(k==='core')partLen+=L});
     const wall=polyLen(r.pts)*H-open;if(wet)tiles+=wall;else{paint+=wall;skirt+=polyLen(r.pts)-dw}});
   doorsA.forEach(d=>{const k=d.t==='arch'?'Opening (no leaf) '+d.w.toFixed(2)+' m':(d.w>=1?'Entrance door ':'Internal door ')+d.w.toFixed(2)+' × 2.15 m';doors[k]=(doors[k]||0)+1});
   let winA=0;winsA.forEach(w=>{const [a,b]=SPECI[w.k];const k=`Aluminium ${w.k==='full'?'sliding door':'window'} ${w.w.toFixed(2)} × ${(b-a).toFixed(2)} m`;wins[k]=(wins[k]||0)+1;winA+=w.w*(b-a)});
-  const apt=[['Areas'],['Net internal area','m²',net],['Terraces','m²',(fl.deck||0)],['Floor finishes'],...Object.entries(fl).map(([k,v])=>[flName(k),'m²',v]),['Skirting','m',skirt],['Walls & ceilings'],['Emulsion paint, walls','m²',paint],['Wall tiles, wet areas (full height)','m²',tiles],['Ceiling paint / gypsum board','m²',ceil],['Internal plaster, walls (both finishes)','m²',paint+tiles],['Masonry'],['Internal partitions, 12 cm brick','m²',partLen*(FH-.16)-Object.values(doorsA).reduce((a,d)=>a+d.w*2.15,0)],['Doors & windows'],...Object.entries(doors).map(([k,v])=>[k,'no.',v]),...Object.entries(wins).map(([k,v])=>[k,'no.',v]),['Aluminium glazing, total','m²',winA]];
+  const apt=[['Areas'],['Net internal area','m²',net],['Terraces','m²',(fl.deck||0)],['Floor finishes'],...Object.entries(fl).map(([k,v])=>[flName(k),'m²',v]),['Skirting','m',skirt],['Walls & ceilings'],['Emulsion paint, walls','m²',paint],['Wall tiles, kitchen & bathrooms (full height)','m²',tiles],['Ceiling paint / gypsum board','m²',ceil],['Internal plaster, walls (both finishes)','m²',paint+tiles],['Masonry'],['Internal partitions, 12 cm brick','m²',partLen*(FH-.16)-Object.values(doorsA).reduce((a,d)=>a+d.w*2.15,0)],['Doors & windows'],...Object.entries(doors).map(([k,v])=>[k,'no.',v]),...Object.entries(wins).map(([k,v])=>[k,'no.',v]),['Aluminium glazing, total','m²',winA]];
   // structure per floor
   const bandA=Math.abs(area(fillet(P.band.map(W),P.bandR))),stairA=Math.abs(area(P.core.stair.map(W)));
   const slab=(bandA-stairA)*.16,beamL=BEAMS.reduce((a,[p,q])=>a+Math.hypot(q.X-p.X,q.Z-p.Z),0),beams=beamL*.25*.44,cols=COLS.length*.3*.5*(FH-.16);

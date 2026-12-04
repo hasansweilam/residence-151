@@ -267,6 +267,7 @@ body.walking .panel{max-height:calc(100% - 360px)}
 @media (max-width:640px){.mep-legend{max-width:calc(100vw - 28px);font-size:11px;gap:4px;padding:9px 11px;max-height:42vh;overflow:auto}}
 
 .tools button.on{color:#fff;border-color:#C9A46A}
+.qt[dir=rtl] th,.qt[dir=rtl] td{text-align:right}
 </style>
 </head>
 <body>
@@ -666,7 +667,7 @@ function swapModels(){
       case 'console':{const v=part('ceramic_vase_01');if(v){v.position.set((k==='console'?.3:.45),k==='console'?.835:.81,k==='console'?.18:.21);g.add(v)}const pp=part('potted_plant_04');if(pp){pp.position.set(-.35,k==='console'?.835:.81,k==='console'?.18:.21);g.add(pp)}break}
       case 'coffeeBar':{const pp=part('potted_plant_04');if(pp){pp.position.set(.5,1.885,.13);g.add(pp)}break}
       case 'night':{const pp=part('potted_plant_04');if(pp){pp.position.set(-.14,.59,.22);g.add(pp)}break}
-      case 'plant':{const t=o.t||'fiddle';m=t==='fiddle'?part('pachira_aquatica_01',['bark_d','leaves_d']):t==='olive'?part('pachira_aquatica_01',['bark_c','leaves_c']):null;if(m){hide();m.scale.setScalar((o.h||1.4)/m.userData.h);g.add(m)}break}
+      case 'plant':{const t=o.t||'fiddle';m=t==='fiddle'?part('pachira_aquatica_01',['bark_d','leaves_d']):t==='olive'?part('pachira_aquatica_01',['bark_b','leaves_b']):null;if(m){hide();m.scale.setScalar((o.h||1.4)/m.userData.h);g.add(m)}break}
       case 'planter':m=part('calathea_orbifolia_01',['_a']);if(m){g.children.forEach(c=>{if(c.isInstancedMesh)c.visible=false});m.scale.setScalar(1.4);m.position.y=.5;g.add(m)}break;
       case 'outTable':m=part('outdoor_table_chair_set_01');if(m){hide();m.rotation.y=Math.PI/2;g.add(m)}break;
       case 'outChair':if(MODELS.outdoor_table_chair_set_01)hide();break;
@@ -1408,7 +1409,7 @@ const fmt=(v,d=1)=>(Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toLocaleString(
 const polyLen=pts=>pts.reduce((a,p,i)=>{const q=pts[(i+1)%pts.length];return a+Math.hypot(q[0]-p[0],q[1]-p[1])},0);
 function edgeNeighbour(r,p,q,out){const L=Math.hypot(q[0]-p[0],q[1]-p[1]);const ux=(q[0]-p[0])/L,uz=(q[1]-p[1])/L;const n=[-uz*out,ux*out];const o=[p[0]+ux*L*.5,p[1]+uz*L*.5];let best=null,kind='ext';NEIGH().forEach(nb=>{if(nb.k===r.k)return;nb.pts.forEach((a,i)=>{const b=nb.pts[(i+1)%nb.pts.length];const h=rayHit(o,n,a,b);if(h!==null&&h<.45&&(best===null||h<best)){best=h;kind=nb.k==='core'?'core':(roomsA.find(x=>x.k===nb.k).terrace?'ext':'room')}})});return kind}
 function computeQTO(){
-  const H=P.ceiling,flName=k=>({marble:OPT.livingFloor.items[SEL.livingFloor||0][0],oak:OPT.bedFloor.items[SEL.bedFloor||0][0],porcelain:'Porcelain tiles (kitchen)',tile:'Porcelain tiles (bathrooms)',deck:'Outdoor deck tiles (terraces)'}[k]);
+  const H=P.ceiling,flName=k=>({marble:OPT.livingFloor.items[SEL.livingFloor||0][0],oak:OPT.bedFloor.items[SEL.bedFloor||0][0],porcelain:'Kitchen floor – '+OPT.kitFloor.items[SEL.kitFloor||0][0],tile:'Bathroom floors – '+OPT.bathFloor.items[SEL.bathFloor||0][0],deck:'Outdoor deck tiles (terraces)'}[k]);
   const fl={};let paint=0,tiles=0,ceil=0,skirt=0,net=0,partLen=0;const doors={},wins={};
   roomsA.forEach(r=>{const A=roomArea(r);fl[r.floor]=(fl[r.floor]||0)+A;if(r.terrace)return;net+=A;ceil+=A;const wet=r.k==='bath'||r.k==='wc'||r.k==='kit';const inward=Math.sign(area(r.pts))>0?1:-1;let open=0,dw=0;
     r.pts.forEach((p,i)=>{const q=r.pts[(i+1)%r.pts.length];openingsOn(p,q,doorsA,.28).forEach(o=>{const h=SPECI[o.t][1];open+=(o.s1-o.s0)*h;dw+=o.s1-o.s0});openingsOn(p,q,winsA,.28).forEach(o=>{const [a,b]=SPECI[o.k];open+=(o.s1-o.s0)*(b-a)});
@@ -1430,19 +1431,35 @@ function computeQTO(){
   const foot=COLS.length,footC=foot*2*2*.5,pc=foot*2.2*2.2*.1,tie=BEAMS.length?beamL*.25*.5:0;
   const bld=[['Foundations (assumed isolated footings)'],['Excavation','m³',Math.abs(area(P.band.map(W)))*1.4],['Lean concrete, 10 cm','m³',pc],['Footings, 2.0 × 2.0 × 0.5 m ('+foot+' no.)','m³',footC],['Ground tie beams, 25 × 50 cm','m³',tie],['Ground slab, 16 cm','m³',slab],['Superstructure'],['Concrete, slabs + beams + columns + walls','m³',NF*(slab+beams+cols+liftP*FH*.2)+stairConc*NF],['Reinforcement (≈ 110 kg/m³)','t',(NF*(slab+beams+cols+liftP*FH*.2)+footC+tie+slab)*.11],['External brickwork, 25 cm','m³',NF*extBrickA*.25],['Internal partitions, 12 cm','m²',NF*2*apt.find(r=>r[0]==='Internal partitions, 12 cm brick')[2]],['Roof'],['Waterproofing + insulation + tiles','m²',bandA],['Parapet glass balustrade','m',polyLen(fillet(P.band.map(W),P.bandR))],['Finishes, whole building'],['Net internal area ('+NF*2+' apartments)','m²',NF*2*net],['Floor finishes, all types','m²',NF*2*Object.values(fl).reduce((a,v)=>a+v,0)],['Paint, walls','m²',NF*2*paint],['Wall tiles','m²',NF*2*tiles],['Aluminium glazing','m²',NF*2*winA],['Facade cladding / render','m²',NF*extBrickA]];
   return{apt,floor:floorRows,stair:stairRows,bld}}
+const QAR={'Areas':'المساحات','Net internal area':'صافي المساحة الداخلية','Terraces':'التراسات','Floor finishes':'تشطيب الأرضيات','Skirting':'وزرة','Walls & ceilings':'الحوائط والأسقف','Emulsion paint, walls':'دهان بلاستيك للحوائط','Wall tiles, kitchen & bathrooms (full height)':'سيراميك حوائط المطبخ والحمامات (لحد السقف)','Ceiling paint / gypsum board':'دهان الأسقف / جبس بورد','Internal plaster, walls (both finishes)':'محارة داخلية للحوائط (تحت الدهان والسيراميك)','Masonry':'المباني','Internal partitions, 12 cm brick':'حوائط داخلية طوب 12 سم','Doors & windows':'الأبواب والشبابيك','Aluminium glazing, total':'إجمالي الألوميتال',
+'Concrete (per floor)':'الخرسانة (للدور)','Slab, 16 cm':'بلاطة 16 سم','Beams, 25 × 60 cm':'كمرات 25 × 60 سم','Lift shaft walls, 20 cm':'حوائط بير الأسانسير 20 سم','Reinforcement (≈ 110 kg/m³)':'حديد التسليح (≈ 110 كجم/م³)','External walls, 25 cm brick':'حوائط خارجية طوب 25 سم','Party wall between units, 20 cm':'الحائط الفاصل بين الشقتين 20 سم','Internal partitions, both apartments':'الحوائط الداخلية، الشقتين','Facade':'الواجهة','External render + cladding':'محارة خارجية + تكسيات','Both apartments':'الشقتين','Paint, walls':'دهان الحوائط','Wall tiles':'سيراميك الحوائط','Floor finishes, all types':'تشطيب الأرضيات، كل الأنواع',
+'Stair (per floor)':'السلم (للدور)','Stair flights & landing, concrete':'قلبات وبسطة السلم، خرسانة','Marble treads, risers & landing':'رخام النوائم والقوائم والبسطة','Handrail, stainless / bronze':'درابزين ستانلس / برونز','Lift landing door':'باب أسانسير الدور','Lobby (per floor)':'اللوبي (للدور)','Lobby floor, marble':'أرضية اللوبي رخام','Lobby walls, paint':'دهان حوائط اللوبي','Entrance (ground floor, once)':'المدخل (الأرضي، مرة واحدة)','Entrance steps, granite':'سلالم المدخل جرانيت','Entrance canopy, metal + soffit':'مظلة المدخل معدن + سقف','Main entrance door, glass + bronze':'باب المدخل الرئيسي زجاج + برونز','Forecourt paving':'بلاط الساحة الأمامية','Building totals':'إجمالي العمارة','Stair concrete, all floors':'خرسانة السلم، كل الأدوار','Stair marble, all floors':'رخام السلم، كل الأدوار','Lift travel':'مشوار الأسانسير',
+'Foundations (assumed isolated footings)':'الأساسات (قواعد منفصلة مفترضة)','Excavation':'الحفر','Lean concrete, 10 cm':'خرسانة عادية 10 سم','Ground tie beams, 25 × 50 cm':'سملات أرضية 25 × 50 سم','Ground slab, 16 cm':'بلاطة أرضية 16 سم','Superstructure':'الهيكل الخرساني','Concrete, slabs + beams + columns + walls':'الخرسانة: بلاطات + كمرات + أعمدة + حوائط','External brickwork, 25 cm':'مباني خارجية 25 سم','Internal partitions, 12 cm':'حوائط داخلية 12 سم','Roof':'السطح','Waterproofing + insulation + tiles':'عزل مائي + عزل حراري + بلاط','Parapet glass balustrade':'درابزين زجاج للسور','Finishes, whole building':'التشطيبات، العمارة كلها','Aluminium glazing':'الألوميتال','Facade cladding / render':'تكسيات / محارة الواجهة',
+'Calacatta marble':'رخام كالاكاتا','Travertine':'ترافرتين','Grey porcelain':'بورسلين رمادي','Light oak':'باركيه بلوط فاتح','Walnut':'باركيه جوز','Oak parquet':'باركيه بلوط','Outdoor deck tiles (terraces)':'بلاط ديك خارجي (التراسات)',
+'Light grey porcelain 60×60':'بورسلين رمادي فاتح 60×60','Crema marble-look 60×120':'بورسلين شكل رخام كريما 60×120','Travertine-look 60×60':'بورسلين شكل ترافرتين 60×60','Terrazzo 60×60':'تيرازو 60×60','Anthracite 60×60':'بورسلين أنثراسيت 60×60','Wood-look porcelain':'بورسلين شكل خشب'};
+const QU={'m²':'م²','m³':'م³','m':'م.ط','no.':'عدد','t':'طن','floors':'دور'};
+let QLANG='en';
+function qt(x){if(QLANG!=='ar')return x;if(QAR[x])return QAR[x];let m;
+  if((m=x.match(/^Kitchen floor – (.+)$/)))return 'أرضية المطبخ – '+(QAR[m[1]]||m[1]);if((m=x.match(/^Bathroom floors – (.+)$/)))return 'أرضيات الحمامات – '+(QAR[m[1]]||m[1]);
+  if((m=x.match(/^Columns, 30 × 50 cm \((\d+) no\.\)$/)))return `أعمدة 30 × 50 سم (${m[1]} عمود)`;if((m=x.match(/^Footings, 2\.0 × 2\.0 × 0\.5 m \((\d+) no\.\)$/)))return `قواعد 2.0 × 2.0 × 0.5 م (${m[1]} قاعدة)`;
+  if((m=x.match(/^Net internal area \((\d+) apartments\)$/)))return `صافي المساحة الداخلية (${m[1]} شقة)`;
+  if((m=x.match(/^Opening \(no leaf\) ([\d.]+) m$/)))return `فتحة بدون ضلفة ${m[1]} م`;if((m=x.match(/^Entrance door ([\d.]+) × 2\.15 m$/)))return `باب الشقة ${m[1]} × 2.15 م`;if((m=x.match(/^Internal door ([\d.]+) × 2\.15 m$/)))return `باب داخلي ${m[1]} × 2.15 م`;
+  if((m=x.match(/^Aluminium sliding door ([\d.]+) × ([\d.]+) m$/)))return `باب ألوميتال جرار ${m[1]} × ${m[2]} م`;if((m=x.match(/^Aluminium window ([\d.]+) × ([\d.]+) m$/)))return `شباك ألوميتال ${m[1]} × ${m[2]} م`;
+  return x}
 let QTAB='apt';
-function qtoTable(rows){let h='<table class="qt"><thead><tr><th>Item</th><th>Unit</th><th>Qty</th></tr></thead><tbody>';rows.forEach(r=>{if(r.length===1)h+=`<tr class="sec"><td colspan="3">${r[0]}</td></tr>`;else h+=`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[1]==='no.'||r[1]==='floors'?r[2]:fmt(r[2],r[1]==='t'?2:1)}</td></tr>`});return h+'</tbody></table>'}
+function qtoTable(rows){const ar=QLANG==='ar';let h=`<table class="qt"${ar?' dir="rtl" style="text-align:right"':''}><thead><tr><th>${ar?'البند':'Item'}</th><th>${ar?'الوحدة':'Unit'}</th><th>${ar?'الكمية':'Qty'}</th></tr></thead><tbody>`;rows.forEach(r=>{if(r.length===1)h+=`<tr class="sec"><td colspan="3">${qt(r[0])}</td></tr>`;else h+=`<tr><td>${qt(r[0])}</td><td>${ar?(QU[r[1]]||r[1]):r[1]}</td><td>${r[1]==='no.'||r[1]==='floors'?r[2]:fmt(r[2],r[1]==='t'?2:1)}</td></tr>`});return h+'</tbody></table>'}
 function goQTO(tab){stopPlay();exitBuild();if(tab)QTAB=tab;const fromInt=mode==='dollhouse'||mode==='walk';
   const run=()=>{mode='qto';setView('ext');hero.classList.add('hide');hoverFloor(null);hlApt.forEach(h=>{h.A.visible=h.B.visible=false});orbit(10,110);
     if(floorSel!==null){const y=BASE+floorSel*FH;hlFloor.forEach((h,i)=>h.visible=i===floorSel)}
     const [hp,ht]=heroCam();fly(hp,ht,fromInt?.01:1.2);renderQTO();renderCrumbs();renderBar();clearHots();setHint(null)};
   fromInt?fadeSwap(run):run()}
-function renderQTO(){const Q=computeQTO();const tabs=[['apt','Apartment'],['floor','Floor'],['stair','Stair & entrance'],['bld','Building']];
-  const ttl={apt:'Per apartment (A or B, identical)',floor:'Per typical floor (2 apartments + structure)',stair:'Common stair, lobby & entrance',bld:'Whole building · '+NF+' floors'}[QTAB];
-  panel.classList.add('wide');panel.innerHTML=`<div class="eyebrow">Bill of quantities · preliminary</div><h2>Quantities</h2><div class="sw txt" id="qtabs" style="margin:10px 0 12px">${tabs.map(([k,t])=>`<button data-t="${k}" class="${QTAB===k?'on':''}">${t}</button>`).join('')}</div><p class="sub">${ttl}. Floor finishes follow the selected design.</p>${qtoTable(Q[QTAB])}<div class="row">${window.self===window.top?'<button class="cta" id="qcsv">Download CSV</button>':''}<button class="cta ghost" id="qbk">← Back</button></div><p class="note">Generated from the 3D model. Net areas from the architectural plan; structure assumes the illustrative grid (slab 16 cm, beams 25 × 60, columns 30 × 50, footings 2.0 × 2.0 × 0.5) and 110 kg/m³ steel. Verify against the final structural and architectural drawings before pricing.</p>`;
+function renderQTO(){const Q=computeQTO();const ar=QLANG==='ar';const tabs=ar?[['apt','الشقة'],['floor','الدور'],['stair','السلم والمدخل'],['bld','العمارة']]:[['apt','Apartment'],['floor','Floor'],['stair','Stair & entrance'],['bld','Building']];
+  const ttl=(ar?{apt:'للشقة الواحدة (A أو B، متطابقين)',floor:'للدور المتكرر (شقتين + الهيكل)',stair:'السلم واللوبي والمدخل',bld:'العمارة كلها · '+NF+' أدوار'}:{apt:'Per apartment (A or B, identical)',floor:'Per typical floor (2 apartments + structure)',stair:'Common stair, lobby & entrance',bld:'Whole building · '+NF+' floors'})[QTAB];
+  panel.classList.add('wide');panel.innerHTML=`<div class="eyebrow">${ar?'حصر الكميات · مبدئي':'Bill of quantities · preliminary'}</div><h2>${ar?'الحصر':'Quantities'}</h2><div class="sw txt" id="qlang" style="margin:8px 0 0"><button data-l="en" class="${ar?'':'on'}">English</button><button data-l="ar" class="${ar?'on':''}">عربي</button></div><div class="sw txt" id="qtabs" style="margin:10px 0 12px">${tabs.map(([k,t])=>`<button data-t="${k}" class="${QTAB===k?'on':''}">${t}</button>`).join('')}</div><p class="sub"${ar?' dir="rtl"':''}>${ttl}${ar?'. تشطيب الأرضيات حسب التصميم المختار.':'. Floor finishes follow the selected design.'}</p>${qtoTable(Q[QTAB])}<div class="row">${window.self===window.top?`<button class="cta" id="qcsv">${ar?'تحميل CSV':'Download CSV'}</button>`:''}<a class="cta ghost" href="mep/${ar?'R151_MEP_Takeoff_AR.xlsx':'R151_MEP_Takeoff.xlsx'}" download>${ar?'حصر الكهرباء والسباكة (Excel)':'MEP take-off (Excel)'}</a><button class="cta ghost" id="qbk">← Back</button></div><p class="note">Generated from the 3D model. Net areas from the architectural plan; structure assumes the illustrative grid (slab 16 cm, beams 25 × 60, columns 30 × 50, footings 2.0 × 2.0 × 0.5) and 110 kg/m³ steel. Verify against the final structural and architectural drawings before pricing.</p>`;
   panel.querySelectorAll('#qtabs button').forEach(b=>b.onclick=()=>{QTAB=b.dataset.t;renderQTO();hlFloor.forEach(h=>h.visible=false)});
+  panel.querySelectorAll('#qlang button').forEach(b=>b.onclick=()=>{QLANG=b.dataset.l;renderQTO()});
   $('qbk').onclick=()=>{panel.classList.remove('wide');floorSel!==null?goFloor(floorSel):goBuilding()};
-  if($('qcsv'))$('qcsv').onclick=()=>{const rows=[['Section/Item','Unit','Qty']];Object.entries({Apartment:Q.apt,Floor:Q.floor,'Stair & entrance':Q.stair,Building:Q.bld}).forEach(([n,rs])=>{rows.push([n.toUpperCase(),'','']);rs.forEach(r=>rows.push(r.length===1?[r[0],'','']:[r[0],r[1],(+r[2]).toFixed(2)]))});const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=P.name.replace(/\s+/g,'-')+'-quantities.csv';document.body.appendChild(a);a.click();a.remove()}catch(e){}}}
+  if($('qcsv'))$('qcsv').onclick=()=>{const rows=[ar?['القسم/البند','الوحدة','الكمية']:['Section/Item','Unit','Qty']];Object.entries(ar?{'الشقة':Q.apt,'الدور':Q.floor,'السلم والمدخل':Q.stair,'العمارة':Q.bld}:{Apartment:Q.apt,Floor:Q.floor,'Stair & entrance':Q.stair,Building:Q.bld}).forEach(([n,rs])=>{rows.push([ar?n:n.toUpperCase(),'','']);rs.forEach(r=>rows.push(r.length===1?[qt(r[0]),'','']:[qt(r[0]),ar?(QU[r[1]]||r[1]):r[1],(+r[2]).toFixed(2)]))});const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=P.name.replace(/\s+/g,'-')+'-quantities.csv';document.body.appendChild(a);a.click();a.remove()}catch(e){}}}
 
 /* =====================================================================
    WALK CONTROLS · twin joysticks (left = move, right = look), zoom, WASD
@@ -1588,16 +1605,16 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
   640
  ],
  "S1": [
-  286,
-  776
+  240.8,
+  794.1
  ],
  "S2": [
-  442,
-  2022
+  408.5,
+  1996.1
  ],
  "WATER_IN": [
-  798,
-  760
+  283.5,
+  1022
  ],
  "points": [
   {
@@ -5300,8 +5317,8 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
      "where": "Apartment cold main",
      "item": "PPR pipe cold main",
      "size": "25 mm PN20",
-     "qty": 20.7,
-     "rule": "Measured on the 3D route: inlet \u2192 hallway trunk \u2192 three manifolds (+ drops)"
+     "qty": 26.1,
+     "rule": "Measured on the 3D route: side-wall riser \u2192 kitchen inlet \u2192 hallway trunk \u2192 three manifolds (+ drops)"
     },
     {
      "where": "Apartment cold main",
@@ -5315,13 +5332,20 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
      "item": "PPR equal tee",
      "size": "25 mm",
      "qty": 2,
-     "rule": "Trunk take-offs to the WC and kitchen"
+     "rule": "Feed joins the trunk + kitchen take-off"
+    },
+    {
+     "where": "Apartment inlet",
+     "item": "Wall sleeve through the side wall (\u062c\u0644\u0628\u0629 \u062d\u0627\u0626\u0637)",
+     "size": "40 mm",
+     "qty": 1,
+     "rule": "Where the riser enters the kitchen"
     },
     {
      "where": "Apartment cold main",
      "item": "PPR coupling (\u062c\u0644\u0628\u0629)",
      "size": "25 mm",
-     "qty": 5,
+     "qty": 6,
      "rule": "One every 4 m bar"
     },
     {
@@ -5329,7 +5353,7 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
      "item": "Ball valve (\u0645\u062d\u0628\u0633 \u0631\u0626\u064a\u0633\u064a)",
      "size": "1\"",
      "qty": 1,
-     "rule": "On the hallway wall at the entrance, 0.40 m"
+     "rule": "Inside the kitchen sink cabinet, on the side wall, 0.40 m"
     },
     {
      "where": "Apartment inlet",
@@ -6105,14 +6129,14 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
      "where": "WC (concealed cistern) \u2013 guest WC",
      "item": "UPVC drain pipe",
      "size": "110 mm",
-     "qty": 1.1,
-     "rule": "Measured on the 3D route to the stack S1"
+     "qty": 1.6,
+     "rule": "Measured on the 3D route to the stack S1 (outside, side wall)"
     },
     {
      "where": "WC (concealed cistern) \u2013 guest WC",
      "item": "UPVC elbow 87\u00b0",
      "size": "110 mm",
-     "qty": 1,
+     "qty": 2,
      "rule": "Counted on the route (+ drop from the wall outlet)"
     },
     {
@@ -6128,6 +6152,13 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
      "size": "110 mm",
      "qty": 1,
      "rule": "Joins the stack"
+    },
+    {
+     "where": "WC (concealed cistern) \u2013 guest WC",
+     "item": "Wall sleeve through the side wall",
+     "size": "125 mm",
+     "qty": 1,
+     "rule": "Pipe leaves the room to the stack outside"
     },
     {
      "where": "Wash basin \u2013 guest WC",
@@ -6217,14 +6248,14 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
      "where": "WC (concealed cistern) \u2013 bathroom",
      "item": "UPVC drain pipe",
      "size": "110 mm",
-     "qty": 2.7,
-     "rule": "Measured on the 3D route to the stack S2"
+     "qty": 2.8,
+     "rule": "Measured on the 3D route to the stack S2 (outside, side wall)"
     },
     {
      "where": "WC (concealed cistern) \u2013 bathroom",
      "item": "UPVC elbow 87\u00b0",
      "size": "110 mm",
-     "qty": 1,
+     "qty": 2,
      "rule": "Counted on the route (+ drop from the wall outlet)"
     },
     {
@@ -6240,6 +6271,13 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
      "size": "110 mm",
      "qty": 1,
      "rule": "Joins the stack"
+    },
+    {
+     "where": "WC (concealed cistern) \u2013 bathroom",
+     "item": "Wall sleeve through the side wall",
+     "size": "125 mm",
+     "qty": 1,
+     "rule": "Pipe leaves the room to the stack outside"
     },
     {
      "where": "Wash basin / vanity \u2013 bathroom",
@@ -6294,14 +6332,14 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
      "where": "Floor drain (gully trap) \u2013 Guest WC",
      "item": "UPVC drain pipe",
      "size": "75 mm",
-     "qty": 2.2,
+     "qty": 2.7,
      "rule": "Measured on the 3D route to stack S1"
     },
     {
      "where": "Floor drain (gully trap) \u2013 Guest WC",
      "item": "UPVC elbow 87\u00b0",
      "size": "75 mm",
-     "qty": 1,
+     "qty": 2,
      "rule": "Counted on the route"
     },
     {
@@ -6310,6 +6348,13 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
      "size": "110 \u00d7 75 mm",
      "qty": 1,
      "rule": "Joins the stack"
+    },
+    {
+     "where": "Floor drain (gully trap) \u2013 Guest WC",
+     "item": "Wall sleeve through the side wall",
+     "size": "90 mm",
+     "qty": 1,
+     "rule": "Pipe leaves the room to the stack outside"
     },
     {
      "where": "Floor drain (gully trap) \u2013 Kitchen",
@@ -6322,14 +6367,14 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
      "where": "Floor drain (gully trap) \u2013 Kitchen",
      "item": "UPVC drain pipe",
      "size": "75 mm",
-     "qty": 3.0,
+     "qty": 3.3,
      "rule": "Measured on the 3D route to stack S1"
     },
     {
      "where": "Floor drain (gully trap) \u2013 Kitchen",
      "item": "UPVC elbow 87\u00b0",
      "size": "75 mm",
-     "qty": 1,
+     "qty": 2,
      "rule": "Counted on the route"
     },
     {
@@ -6338,6 +6383,13 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
      "size": "110 \u00d7 75 mm",
      "qty": 1,
      "rule": "Joins the stack"
+    },
+    {
+     "where": "Floor drain (gully trap) \u2013 Kitchen",
+     "item": "Wall sleeve through the side wall",
+     "size": "90 mm",
+     "qty": 1,
+     "rule": "Pipe leaves the room to the stack outside"
     },
     {
      "where": "Floor drain (gully trap) \u2013 Bathroom",
@@ -6350,14 +6402,14 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
      "where": "Floor drain (gully trap) \u2013 Bathroom",
      "item": "UPVC drain pipe",
      "size": "75 mm",
-     "qty": 2.6,
+     "qty": 2.7,
      "rule": "Measured on the 3D route to stack S2"
     },
     {
      "where": "Floor drain (gully trap) \u2013 Bathroom",
      "item": "UPVC elbow 87\u00b0",
      "size": "75 mm",
-     "qty": 1,
+     "qty": 2,
      "rule": "Counted on the route"
     },
     {
@@ -6368,18 +6420,25 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
      "rule": "Joins the stack"
     },
     {
+     "where": "Floor drain (gully trap) \u2013 Bathroom",
+     "item": "Wall sleeve through the side wall",
+     "size": "90 mm",
+     "qty": 1,
+     "rule": "Pipe leaves the room to the stack outside"
+    },
+    {
      "where": "Stack S1 (this floor)",
      "item": "Stack pipe clamp (\u0642\u0641\u064a\u0632)",
      "size": "110 mm",
      "qty": 2,
-     "rule": "Two per floor height"
+     "rule": "Two per floor height, on the outside of the side wall"
     },
     {
      "where": "Stack S2 (this floor)",
      "item": "Stack pipe clamp (\u0642\u0641\u064a\u0632)",
      "size": "110 mm",
      "qty": 2,
-     "rule": "Two per floor height"
+     "rule": "Two per floor height, on the outside of the side wall"
     },
     {
      "where": "Pressure test",
@@ -6395,7 +6454,7 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
      "room": "wc",
      "cold_m": 4.4,
      "drain": 110,
-     "drain_m": 1.1,
+     "drain_m": 1.6,
      "to": "S1"
     },
     {
@@ -6443,7 +6502,7 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
      "room": "bath",
      "cold_m": 4.4,
      "drain": 110,
-     "drain_m": 2.7,
+     "drain_m": 2.8,
      "to": "S2"
     },
     {
@@ -6484,21 +6543,21 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
      "name": "Floor drain (gully trap) \u2013 Guest WC",
      "room": "wc",
      "drain": 75,
-     "drain_m": 2.2,
+     "drain_m": 2.7,
      "to": "S1"
     },
     {
      "name": "Floor drain (gully trap) \u2013 Kitchen",
      "room": "kit",
      "drain": 75,
-     "drain_m": 3.0,
+     "drain_m": 3.3,
      "to": "S1"
     },
     {
      "name": "Floor drain (gully trap) \u2013 Bathroom",
      "room": "bath",
      "drain": 75,
-     "drain_m": 2.6,
+     "drain_m": 2.7,
      "to": "S2"
     }
    ],
@@ -6509,23 +6568,41 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
       "dia": 25,
       "pts": [
        [
-        832,
+        255.9,
         0.4,
-        760
+        1025.6
        ],
        [
-        798,
+        285.5,
         0.4,
-        760
+        1022
+       ],
+       [
+        285.5,
+        0.035,
+        1022
+       ]
+      ],
+      "fixture": "Apartment inlet",
+      "info": "Riser on the side wall \u2192 through the wall into the kitchen \u2192 inlet valve \u2192 down into the floor"
+     },
+     {
+      "svc": "main",
+      "dia": 25,
+      "pts": [
+       [
+        285.5,
+        0.035,
+        1022
        ],
        [
         798,
         0.035,
-        760
+        1022
        ]
       ],
-      "fixture": "Apartment inlet",
-      "info": "Riser \u2192 inlet valve \u2192 down into the floor"
+      "fixture": "Cold main",
+      "info": "Feed across the kitchen floor to the hallway trunk"
      },
      {
       "svc": "main",
@@ -7218,18 +7295,23 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
         748.1
        ],
        [
-        286,
+        279.4,
         0.077,
         748.1
        ],
        [
-        286,
+        279.4,
         0.077,
         776
+       ],
+       [
+        240.8,
+        0.077,
+        794.1
        ]
       ],
       "fixture": "WC (concealed cistern) \u2013 guest WC",
-      "info": "UPVC 110 mm \u2192 stack S1 \u00b7 1.1 m"
+      "info": "UPVC 110 mm \u2192 stack S1 (outside, side wall) \u00b7 1.6 m"
      },
      {
       "svc": "drain",
@@ -7353,18 +7435,23 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
         1987.4
        ],
        [
-        442,
+        442.4,
         0.077,
         1987.4
        ],
        [
-        442,
+        442.4,
         0.077,
-        2022
+        1996.1
+       ],
+       [
+        408.5,
+        0.077,
+        1996.1
        ]
       ],
       "fixture": "WC (concealed cistern) \u2013 bathroom",
-      "info": "UPVC 110 mm \u2192 stack S2 \u00b7 2.7 m"
+      "info": "UPVC 110 mm \u2192 stack S2 (outside, side wall) \u00b7 2.8 m"
      },
      {
       "svc": "drain",
@@ -7427,18 +7514,23 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
         705
        ],
        [
-        286,
+        279.4,
         0.059,
         705
        ],
        [
-        286,
+        279.4,
         0.059,
         776
+       ],
+       [
+        240.8,
+        0.059,
+        794.1
        ]
       ],
       "fixture": "Floor drain (gully trap) \u2013 Guest WC",
-      "info": "UPVC 75 mm floor trap \u2192 stack S1 \u00b7 2.2 m"
+      "info": "UPVC 75 mm floor trap \u2192 through the side wall \u2192 stack S1 (outside) \u00b7 2.7 m"
      },
      {
       "svc": "drain",
@@ -7452,16 +7544,21 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
        [
         420,
         0.059,
-        776
+        794.1
        ],
        [
-        286,
+        274.4,
         0.059,
-        776
+        794.1
+       ],
+       [
+        240.8,
+        0.059,
+        794.1
        ]
       ],
       "fixture": "Floor drain (gully trap) \u2013 Kitchen",
-      "info": "UPVC 75 mm floor trap \u2192 stack S1 \u00b7 3.0 m"
+      "info": "UPVC 75 mm floor trap \u2192 through the side wall \u2192 stack S1 (outside) \u00b7 3.3 m"
      },
      {
       "svc": "drain",
@@ -7473,18 +7570,23 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
         1915
        ],
        [
-        442,
+        442.4,
         0.059,
         1915
        ],
        [
-        442,
+        442.4,
         0.059,
-        2022
+        1996.1
+       ],
+       [
+        408.5,
+        0.059,
+        1996.1
        ]
       ],
       "fixture": "Floor drain (gully trap) \u2013 Bathroom",
-      "info": "UPVC 75 mm floor trap \u2192 stack S2 \u00b7 2.6 m"
+      "info": "UPVC 75 mm floor trap \u2192 through the side wall \u2192 stack S2 (outside) \u00b7 2.7 m"
      }
     ],
     "outlets": [
@@ -7769,32 +7871,32 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
     },
     "stacks": {
      "S1": [
-      286,
-      776
+      240.8,
+      794.1
      ],
      "S2": [
-      442,
-      2022
+      408.5,
+      1996.1
      ]
     },
     "inlet": {
-     "x": 798.0,
-     "y": 760.0,
+     "x": 285.5,
+     "y": 1022,
      "h": 0.4,
-     "nx": -1,
+     "nx": 1,
      "ny": 0
     },
     "wriser": [
-     832,
-     760
+     255.9,
+     1025.6
     ],
-    "main_m": 20.7
+    "main_m": 26.1
    },
-   "cold_m": 82.0,
+   "cold_m": 87.3,
    "hot_m": 28.3,
    "d50_m": 13.4,
-   "d75_m": 7.9,
-   "d110_m": 3.8
+   "d75_m": 8.7,
+   "d110_m": 4.4
   }
  },
  "feeders": [
@@ -7965,14 +8067,14 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
       const pn=new THREE.Mesh(BXG(.3,.22,.012),mat('#EDE7DC'));pn.position.set(P2[0]+m.nx*.006,1.0,P2[1]+m.ny*.006);pn.rotation.y=ang;
       const info={t:`${({wc:'Guest WC',kit:'Kitchen',bath:'Bathroom'})[k]} manifold – stop valves (محابس دفن)`,d:list(({wc:'Guest WC',kit:'Kitchen',bath:'Bathroom'})[k]+' manifold'),s:'Behind a 30 × 20 cm access cover at 1.00 m'};pn.userData.info=info;g.add(pn);
       [-.07,.07].forEach((dx,i)=>{const h=new THREE.Mesh(BXG(.05,.012,.03),mat(i?'#FF4040':'#2F7BFF'));h.position.set(P2[0]+m.nx*.03+(-m.ny)*dx,1.0,P2[1]+m.ny*.03+m.nx*dx);h.rotation.y=ang;h.userData.info=info;g.add(h)})});
-    // apartment inlet valve + riser in the core
+    // apartment inlet valve (kitchen side wall) + riser outside on the side wall
     {const I=G.inlet,P2=Wp(I.x,I.y);const v=knot(g,P2[0]-.04,I.h,P2[1],.035,'#C9A46A',{t:'Apartment inlet (محبس رئيسي)',d:list('Apartment inlet'),s:'From this apartment’s own meter and pump at ground'});v.material=mat('#C9A46A');
-     const R=Wp(G.wriser[0],G.wriser[1]);INF={t:'This apartment’s water riser · PPR 25 mm PN20',d:'From its own meter and 0.5 HP pump at ground level',s:'In the stair-core shaft'};seg(g,[R[0],0,R[1]],[R[0],P.ceiling,R[1]],.016,'#2F7BFF',1);INF=null}
+     const R=Wp(G.wriser[0],G.wriser[1]);INF={t:'This apartment’s water riser · PPR 25 mm PN20',d:'From its own meter and 0.5 HP pump at ground level',s:'Runs up the OUTSIDE of the side wall (neighbour side), clamped every 1.5 m, then through the wall into the kitchen'};seg(g,[R[0],0,R[1]],[R[0],P.ceiling,R[1]],.016,'#2F7BFF',1);INF=null}
     // floor traps
     Object.entries(G.traps).forEach(([k,t])=>{const P2=Wp(t[0],t[1]);const nm=`Floor drain (gully trap) – ${({wc:'Guest WC',kit:'Kitchen',bath:'Bathroom'})[k]}`;
       const m=new THREE.Mesh(BXG(.15,.012,.15),mat('#8E959C'));m.position.set(P2[0],.008,P2[1]);m.userData.info={t:nm,d:list(nm),s:'Grating flush with the floor tiles'};g.add(m)});
     // stacks (this apartment’s own) – floor to ceiling here, continuing down to ground and up as a vent
-    Object.entries(G.stacks).forEach(([k,s])=>{const P2=Wp(s[0],s[1]);INF={t:`Stack ${k} – this apartment’s own · UPVC 110 mm`,d:'Down to the ground → 110 mm pipe to the inspection chamber on this side (2 chambers, one each side) → 160 mm to the public sewer',s:'Above: 75 mm vent through the roof with a cowl · cleanout at the base · 2 clamps per floor'};
+    Object.entries(G.stacks).forEach(([k,s])=>{const P2=Wp(s[0],s[1]);INF={t:`Stack ${k} – this apartment’s own · UPVC 110 mm`,d:'Outside on the side wall (neighbour side). Down to the ground → 110 mm pipe to the inspection chamber on this side (2 chambers, one each side) → 160 mm to the public sewer',s:'Above: 75 mm vent through the roof with a cowl · cleanout at the base · 2 clamps per floor'};
       seg(g,[P2[0],0,P2[1]],[P2[0],P.ceiling,P2[1]],.056,'#8B6B4A',1);INF=null});
     // water heaters on the wall (body 1.95–2.55 m)
     Object.values(G.heaters).forEach(H=>{const big=H.room==='bath',r=big?.2:.17,P2=Wp(H.x,H.y);
@@ -8045,8 +8147,8 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
     grp=cur==='elec'?buildElec():buildPlumb();grp.traverse(o=>{o.castShadow=false;o.receiveShadow=false});intr.add(grp);fixLabels();
     const a=D.apt,c=a.counts,bx=a.boxes;
     lg.innerHTML=cur==='elec'?
-      `<b>Electrical · per apartment</b><span><i style="background:#FF8A3D"></i>Switch boxes by each door · 1.30 m · ${c['1-way switch piece 16 A']} switches</span><span><i style="background:#3D8BFF"></i>Socket box on every wall · 0.40 m (kitchen 1.10, bath 1.40) · ${c['Schuko socket 16 A with shutters']} sockets</span><span><i style="background:#27D3E0"></i>AC 20 A + 45 A isolator · 2.30 m · ${c['AC outlet 20 A + 25 A isolator']}</span><span><i style="background:#FF4D4D"></i>Dedicated 20 A (fridge, washer, dishwasher, oven, heaters 1.80 m) · ${c['Dedicated outlet 16/20 A (with DP switch for heaters)']}</span><span><i style="background:#B46BFF"></i>TV · SAT · DATA 0.40 m · intercom 1.50 m</span><span><i style="background:#E8E8E8"></i>DB 36-way flush in the hallway · 1.60 m · <a href="#" class="db-open">open it ▸</a></span><span class="mep-sum">Wires: lighting 1.5 mm² · sockets 2.5 mm² · AC, oven, heaters 4 mm² · feeder per floor in Excel</span><span class="mep-sum">Frames: ${bx.single||0}× 3M · ${bx.quad||0}× 4M · ${bx.six||0}× 6M · blanks (سدادات) ${c['Blank module (سدادة)']}</span><span class="mep-hint">Hover or tap a box or a wire to see its contents, wire size and breaker</span>${STAGE_UI()}<label class="mep-chk"><input type="checkbox" id="mepCond" ${conduits?'checked':''}> Show wiring routes (conduits)</label><a href="mep/R151_MEP_Takeoff.xlsx" download>Download Excel take-off</a>`:
-      `<b>Plumbing · per apartment</b><span><i style="background:#2F7BFF"></i>Cold PPR 25/20 mm ${a.plumbing.cold_m} m</span><span><i style="background:#FF4040"></i>Hot PPR 20 mm ${a.plumbing.hot_m} m · 2 wall heaters</span><span><i style="background:#B9BDC2"></i>UPVC 50 mm ${a.plumbing.d50_m} m · 75 mm ${a.plumbing.d75_m} m</span><span><i style="background:#8B6B4A"></i>UPVC 110 mm ${a.plumbing.d110_m} m + own 2 stacks</span><span><i style="background:#C9A46A"></i>Manifolds, valves and fittings (balls = elbows)</span><span class="mep-hint">Hover or tap a pipe, fitting or fixture to see its size and every piece it needs</span>${STAGE_UI()}<a href="mep/R151_MEP_Takeoff.xlsx" download>Download Excel take-off</a>`;
+      `<b>Electrical · per apartment</b><span><i style="background:#FF8A3D"></i>Switch boxes by each door · 1.30 m · ${c['1-way switch piece 16 A']} switches</span><span><i style="background:#3D8BFF"></i>Socket box on every wall · 0.40 m (kitchen 1.10, bath 1.40) · ${c['Schuko socket 16 A with shutters']} sockets</span><span><i style="background:#27D3E0"></i>AC 20 A + 45 A isolator · 2.30 m · ${c['AC outlet 20 A + 25 A isolator']}</span><span><i style="background:#FF4D4D"></i>Dedicated 20 A (fridge, washer, dishwasher, oven, heaters 1.80 m) · ${c['Dedicated outlet 16/20 A (with DP switch for heaters)']}</span><span><i style="background:#B46BFF"></i>TV · SAT · DATA 0.40 m · intercom 1.50 m</span><span><i style="background:#E8E8E8"></i>DB 36-way flush in the hallway · 1.60 m · <a href="#" class="db-open">open it ▸</a></span><span class="mep-sum">Wires: lighting 1.5 mm² · sockets 2.5 mm² · AC, oven, heaters 4 mm² · feeder per floor in Excel</span><span class="mep-sum">Frames: ${bx.single||0}× 3M · ${bx.quad||0}× 4M · ${bx.six||0}× 6M · blanks (سدادات) ${c['Blank module (سدادة)']}</span><span class="mep-hint">Hover or tap a box or a wire to see its contents, wire size and breaker</span>${STAGE_UI()}<label class="mep-chk"><input type="checkbox" id="mepCond" ${conduits?'checked':''}> Show wiring routes (conduits)</label><a href="mep/R151_MEP_Takeoff.xlsx" download>Download Excel take-off</a><a href="mep/R151_MEP_Takeoff_AR.xlsx" download dir="rtl">تحميل الحصر بالعربي (Excel)</a>`:
+      `<b>Plumbing · per apartment</b><span><i style="background:#2F7BFF"></i>Cold PPR 25/20 mm ${a.plumbing.cold_m} m</span><span><i style="background:#FF4040"></i>Hot PPR 20 mm ${a.plumbing.hot_m} m · 2 wall heaters</span><span><i style="background:#B9BDC2"></i>UPVC 50 mm ${a.plumbing.d50_m} m · 75 mm ${a.plumbing.d75_m} m</span><span><i style="background:#8B6B4A"></i>UPVC 110 mm ${a.plumbing.d110_m} m + own 2 stacks</span><span><i style="background:#C9A46A"></i>Manifolds, valves and fittings (balls = elbows)</span><span class="mep-hint">Hover or tap a pipe, fitting or fixture to see its size and every piece it needs</span>${STAGE_UI()}<a href="mep/R151_MEP_Takeoff.xlsx" download>Download Excel take-off</a><a href="mep/R151_MEP_Takeoff_AR.xlsx" download dir="rtl">تحميل الحصر بالعربي (Excel)</a>`;
     {const t=lg.querySelector('b');if(t){t.style.cursor='pointer';t.insertAdjacentHTML('beforeend',' <span class="mep-tg">▾</span>');if(innerWidth<640&&!lg.dataset.open)lg.classList.add('min');t.onclick=()=>{lg.classList.toggle('min');lg.dataset.open=lg.classList.contains('min')?'':'1'}}}
     lg.querySelectorAll('.mep-stage button').forEach(b=>{b.classList.toggle('on',b.dataset.s===stage);b.onclick=()=>setStage(b.dataset.s)});
     {const o=lg.querySelector('.db-open');if(o)o.onclick=e=>{e.preventDefault();openDB()}}
@@ -8056,7 +8158,7 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
   window.__mep={show,off:()=>{if(cur)show(cur)},plates,openDB,setStage};
 })();
 
-window.__app={M,floorMat,scene,ext,intr,skyExt,goEntrance,startPhoto,setSimple,JOY,stopPlay,goBuild,goQTO,setStage,applyDesign,applyOpt,toggleDims:()=>document.getElementById('tDims').click(),goFloor,enterApt,goRoom,goDollhouse,goBuilding,hoverFloor,hoverApt,cam:camera,controls};
+window.__app={peek:(e,l,h,lh)=>{const E=L2W(e,h||1.5),T=L2W(l,lh||1.2);walkTo(E,T.clone().sub(E).normalize(),.05)},M,floorMat,scene,ext,intr,skyExt,goEntrance,startPhoto,setSimple,JOY,stopPlay,goBuild,goQTO,setStage,applyDesign,applyOpt,toggleDims:()=>document.getElementById('tDims').click(),goFloor,enterApt,goRoom,goDollhouse,goBuilding,hoverFloor,hoverApt,cam:camera,controls};
 })();
 </script>
 

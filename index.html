@@ -878,7 +878,7 @@ const LIB={
     g.r(.9,.06,.1,.03,M.black,0,.62,.4);g.c(.06,.09,.3,M.ceramic,.95,.73,.35,24);g.s(.07,M.brass,-.9,.65,.35);g.r(.26,.05,.2,.006,M.book[1],-.6,.605,.35);g.r(.24,.04,.19,.006,M.book[3],-.6,.65,.35);
     const pl=new THREE.PointLight('#FFD3A0',.25,3,2);pl.position.set(0,.2,.8);g.add(pl);return g},
   dining(o){const g=F(),L=o.l||2,Wd=1.0,TY=.755;
-    if(!M.walnutD){const cv=document.createElement('canvas');cv.width=cv.height=1024;const x=cv.getContext('2d');x.fillStyle='#5B3B29';x.fillRect(0,0,1024,1024);
+    if(!M.walnutD){const cv=document.createElement('canvas');cv.width=cv.height=1024;const x=cv.getContext('2d');x.fillStyle='#4C2F20';x.fillRect(0,0,1024,1024);
       for(let i=0;i<420;i++){const y=Math.random()*1024,a=.04+Math.random()*.08,dark=Math.random()<.6;x.strokeStyle=dark?`rgba(30,16,8,${a})`:`rgba(150,100,70,${a*.8})`;x.lineWidth=.6+Math.random()*2.2;x.beginPath();x.moveTo(0,y);
         for(let k=1;k<=16;k++)x.lineTo(k*64,y+Math.sin(k*.7+i)*3+Math.sin(k*.21+i*1.7)*6);x.stroke()}
       const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=8;M.walnutD=STD({map:t,color:'#ffffff',roughness:.42,metalness:0})}const WD=M.walnutD;

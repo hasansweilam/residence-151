@@ -279,7 +279,7 @@ body.walking .panel{max-height:calc(100% - 360px)}
 <div class="ui top">
   <div class="brand">
     <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7FA6D6"/><stop offset="1" stop-color="#2F5F9E"/></linearGradient></defs><rect width="64" height="64" fill="#F4F6FA"/><path d="M0 64V46H32A7 7 0 0 0 32 32A7 7 0 0 1 32 18H64V64Z" fill="url(#lg)"/><path d="M0 46H32A7 7 0 0 0 32 32A7 7 0 0 1 32 18H64" fill="none" stroke="#081A33" stroke-width="5"/></svg>
-    <div><b>RESIDENCE 151</b><small>© 2026 SWEILAM ENGINEERING · ALL RIGHTS RESERVED</small></div>
+    <div><b>RESIDENCE 151</b><small>© 2026 SWEILAM ENGINEERING · ALL RIGHTS RESERVED</small><small style="opacity:.55;font-size:9px;letter-spacing:0">Some furniture models: Amazon Berkeley Objects © Amazon.com, CC BY 4.0</small></div>
   </div>
   <nav class="crumbs" id="crumbs" aria-label="Location"></nav>
 </div>
@@ -651,7 +651,7 @@ const MODELS={};const PLACED=[];const CLASSIC=[];const DOORSET=new Set();const D
 const MODEL_FILES=['modern_arm_chair_01','modern_wooden_cabinet','pachira_aquatica_01','calathea_orbifolia_01','outdoor_table_chair_set_01','sofa_03','throw_pillows_01','dining_chair_02','mid_century_lounge_chair','modern_ceiling_lamp_01','ceramic_vase_01','potted_plant_04'];
 function part(f,names){const src=MODELS[f];if(!src)return null;const g=new THREE.Group();src.children.forEach(c=>{if(!names||names.some(nm=>c.name.endsWith(nm)))g.add(c.clone())});g.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(g);const cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2;g.position.set(-cx,-b.min.y,-cz);const w=new THREE.Group();w.add(g);w.userData.w=b.max.x-b.min.x;w.userData.h=b.max.y-b.min.y;w.userData.size=[b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z];return w}
 function swapModels(){
-  PLACED.forEach(({k,g,o})=>{const hide=()=>g.children.forEach(c=>{if(!c.isLight)c.visible=false});let m;
+  PLACED.forEach(({k,g,o})=>{if(g.children.some(c=>c.userData.abo))return;const hide=()=>g.children.forEach(c=>{if(!c.isLight)c.visible=false});let m;
     switch(k){
       case 'armchair':m=o.lounge?part('mid_century_lounge_chair'):part('modern_arm_chair_01');if(m){hide();if(o.lounge)m.scale.setScalar(.85);g.add(m)}break;
       case 'sofa':m=part('sofa_03');if(m){const w=o.w||2.6;g.userData.par=g.children.filter(c=>!c.isLight);m.scale.set(w/m.userData.w,1,1);m.userData.classic=1;g.add(m);CLASSIC.push(g)}break;
@@ -671,6 +671,29 @@ function swapModels(){
   setClassic(OPT.style.items[SEL.style||0][1]==='luxe');
   intr.traverse(o=>{if(o.isMesh&&o.material&&o.material.map&&o.material.map.anisotropy<4)o.material.map.anisotropy=8})}
 function setClassic(on){CLASSIC.forEach(g=>{(g.userData.par||[]).forEach(c=>c.visible=!on);g.children.forEach(c=>{if(c.userData.classic)c.visible=on})});if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true}
+
+// ---- real product models (Amazon Berkeley Objects, CC BY 4.0) ----
+const ABO={};const ABO_FILES=['dining_table_b','dining_chair','bed_master','bed_b','armchair','nightstand','sideboard'];
+function aboPart(n){const src=ABO[n];if(!src)return null;const m=src.clone(true);const w=new THREE.Group();w.add(m);const b=new THREE.Box3().setFromObject(m);w.userData.box=b;w.userData.abo=1;return w}
+function applyABO(){
+  PLACED.forEach(({k,g,o})=>{const hideAll=()=>g.children.forEach(c=>{if(!c.isLight&&!c.userData.abo)c.visible=false});let m;
+    switch(k){
+      case 'dining':{const t=aboPart('dining_table_b');if(!t)break;const L=o.l||2,b=t.userData.box,tl=b.max.x-b.min.x,td=b.max.z-b.min.z;
+        const chairs=g.children.filter(c=>c.userData.chair).map(c=>({x:c.position.x,s:Math.sign(c.position.z),ry:c.rotation.y}));hideAll();
+        t.scale.set(L/tl,1,1);t.traverse(x=>{if(x.isMesh){x.material=x.material.clone();x.material.color.setRGB(.62,.5,.44)}});g.add(t);const top=b.max.y;
+        chairs.forEach(c=>{const ch=aboPart('dining_chair');if(!ch)return;ch.position.set(c.x,0,c.s*(td/2+.18));ch.rotation.y=c.ry;g.add(ch)});
+        const bowl=new THREE.Mesh(new THREE.SphereGeometry(.15,32,12,0,Math.PI*2,Math.PI/2,Math.PI/2),M.ceramic);bowl.scale.y=.55;bowl.position.set(-.1,top+.075,0);bowl.castShadow=true;bowl.userData.abo=1;g.add(bowl);
+        const v=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,.24,24),M.terraPot);v.position.set(.25,top+.12,.05);v.castShadow=true;v.userData.abo=1;g.add(v);break}
+      case 'bed':{const Wd=o.w||1.8,L=o.l||2.1;m=aboPart(Wd>=1.8?'bed_master':'bed_b');if(!m)break;hideAll();const b=m.userData.box,bw=b.max.x-b.min.x,bl=b.max.z-b.min.z;
+        const sx=(Wd+.12)/bw,sz=Math.min(1.08,(L+.15)/bl);m.scale.set(sx,1,sz);m.position.z=-b.min.z*sz+.01;g.add(m);break}
+      case 'armchair':{m=aboPart('armchair');if(!m)break;hideAll();g.add(m);break}
+      case 'night':{m=aboPart('nightstand');if(!m)break;hideAll();const b=m.userData.box,s=.52/(b.max.x-b.min.x);m.scale.setScalar(s);m.position.z=-b.min.z*s+.01;g.add(m);
+        const l=LIB.tableLamp({k:.85});l.position.set(.06,b.max.y*s,.2);l.userData.abo=1;g.add(l);break}
+      case 'sideboard':{m=aboPart('sideboard');if(!m)break;hideAll();const w=o.w||1.6,b=m.userData.box,sx=w/(b.max.x-b.min.x);m.scale.set(sx,1,1);m.position.z=-b.min.z+.01;g.add(m);const top=b.max.y;
+        const lamp=LIB.tableLamp({k:.9});lamp.position.set(-w/2+.25,top,.22);lamp.userData.abo=1;g.add(lamp);const v=part('ceramic_vase_01');if(v){v.position.set(w/2-.3,top,.24);v.userData.abo=1;g.add(v)}const pp=part('potted_plant_04');if(pp){pp.position.set(w/2-.62,top,.25);pp.userData.abo=1;g.add(pp)}break}
+    }});
+  if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true}
+function loadABO(){const GL=new THREE.GLTFLoader();let n=0;ABO_FILES.forEach(f=>GL.load(ASSET+'models/abo/'+f+'.glb',g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;const mm=o.material;if(mm&&mm.map)mm.map.anisotropy=8;if(mm&&mm.map)mm.map.encoding=THREE.sRGBEncoding}});ABO[f]=g.scene;if(++n===ABO_FILES.length)applyABO()},undefined,e=>{console.warn('abo',f,e);if(++n===ABO_FILES.length)applyABO()}))}
 function loadModels(){const LM=new THREE.LoadingManager();LM.setURLModifier(u=>u.replace(/\/Models\/gltf\/1k\/([^/]+)\/textures\//,'/Models/jpg/1k/$1/'));const GL=new THREE.GLTFLoader(LM);let n=0;const done=()=>{if(++n===MODEL_FILES.length)swapModels()};const ok=f=>g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});MODELS[f]=g.scene;done()};MODEL_FILES.forEach(f=>GL.load(ASSET+'models/'+f+'.json',ok(f),undefined,()=>GL.load('https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/'+f+'/'+f+'_1k.gltf',ok(f),undefined,e=>{console.warn('model',f,e);done()})))}
 
 /* ---------------- wall builder ---------------- */
@@ -1536,7 +1559,7 @@ var PRK=window.PRK||'hero';const PRM={hero:0,liv:1,kit:2,b1:3,b2:8,b3:8,bath:9,e
   document.getElementById('galLbX').onclick=()=>{lb.hidden=true};document.getElementById('galP').onclick=()=>show(cur-1);document.getElementById('galN').onclick=()=>show(cur+1);
   let sx=null;lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)show(cur+(dx<0?1:-1));sx=null});
   addEventListener('keydown',e=>{if(gal.hidden)return;if(e.key==='Escape'){if(!lb.hidden)lb.hidden=true;else gal.hidden=true}if(!lb.hidden&&e.key==='ArrowRight')show(cur+1);if(!lb.hidden&&e.key==='ArrowLeft')show(cur-1)})})();
-realFabric();loadModels();
+realFabric();loadModels();loadABO();
 resize();if(!loadSel())applyDesign(0);else{renderDesigns()}setView('ext');orbit(10,95);
 camera.position.set(-70,62,-110);controls.target.set(0,4,10);
 mode='building';panelBuilding();renderCrumbs();

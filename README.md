@@ -14,3 +14,7 @@ Photo render uses three-gpu-pathtracer 0.0.16 and three-mesh-bvh 0.5.24 (MIT), b
 
 ---
 © 2026 Sweilam Engineering. All rights reserved. Proprietary: no copying, derivative works or AI/ML training or scraping without written permission. See [LICENSE](LICENSE).
+
+## Third-party assets
+- Some furniture models: Amazon Berkeley Objects (ABO) dataset, © Amazon.com, licensed CC BY 4.0 (https://amazon-berkeley-objects.s3.amazonaws.com/index.html). Models were resized/compressed.
+- Other models and textures: Poly Haven (CC0).

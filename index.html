@@ -1437,7 +1437,7 @@ function setBright(k){BRIGHT=k;const f=k*(typeof INF==='number'?INF:1);eachIntLi
 function bump(mat,s){if(!mat.map||mat.normalMap)return;mat.bumpMap=mat.map;mat.bumpScale=s;mat.needsUpdate=true}
 function applyOpt(cat,i,silent){const it=OPT[cat].items[i];if(!it)return;SEL[cat]=i;const v=it[1];
   switch(cat){
-    case 'facade':if(v.startsWith('paint')){const [,wc,bc,gc,fc]=v.split(':');applyReal(M.trav,'render',2.4);applyReal(M.trav0,'render',2.4);M.trav.color.set(wc);M.trav0.color.set(gc);M.trav.normalScale.set(.35,.35);M.trav0.normalScale.set(.35,.35);M.band.color.set(bc);M.fin.map=null;M.fin.color.set(fc);M.fin.needsUpdate=true;break}
+    case 'facade':if(v.startsWith('paint')){const [,wc,bc,gc,fc]=v.split(':');applyReal(M.trav,'render',2.4);applyReal(M.trav0,'render',2.4);M.trav.map=null;M.trav0.map=null;M.trav.needsUpdate=true;M.trav0.needsUpdate=true;M.trav.color.set(wc);M.trav0.color.set(gc);M.trav.normalScale.set(.35,.35);M.trav0.normalScale.set(.35,.35);M.band.color.set(bc);M.fin.map=null;M.fin.color.set(fc);M.fin.needsUpdate=true;break}
       if(!applyReal(M.trav,v,2.4)){M.trav.map=getTex(v);M.trav.normalMap=null;M.trav.roughnessMap=null;M.trav.needsUpdate=true}applyReal(M.trav0,v,2.4)||(M.trav0.map=M.trav.map,M.trav0.needsUpdate=true);M.trav0.color.set('#FFFFFF');M.fin.map=v==='render'?T.wood:null;M.fin.color.set(v==='render'?'#FFFFFF':v==='basalt'?'#E9E5DE':'#EEEAE2');M.fin.needsUpdate=true;M.band.color.set(v==='basalt'?'#E6E1D8':'#F1EDE6');break;
     case 'frames':M.bronze.color.set(v);M.frame.color.set(v);M.bronze.metalness=v==='#1C1C1E'?.5:.85;break;
     case 'livingFloor':setFloorMap(floorMat.marble,v);break;
@@ -1824,14 +1824,15 @@ async function exportRCpdf(){setHint('Drawing the structural sheets…');try{awa
   const tick=(x,y)=>{LW(.35);ln(x-.9,y+.9,x+.9,y-.9)};
   const dimH=(x1,x2,y,t,up)=>{LW(.12);ln(x1,y,x2,y);tick(x1,y);tick(x2,y);ln(x1,y-1.5,x1,y+1.5);ln(x2,y-1.5,x2,y+1.5);F(7.5);TX(t,(x1+x2)/2,up===false?y+3.3:y-1,{align:'center'})};
   const dimV=(x,y1,y2,t)=>{LW(.12);ln(x,y1,x,y2);tick(x,y1);tick(x,y2);ln(x-1.5,y1,x+1.5,y1);ln(x-1.5,y2,x+1.5,y2);F(7.5);TX(t,x-1,(y1+y2)/2,{align:'center',angle:90})};
-  const leader=(x,y,tx,ty,t,al)=>{if(!t)return;const R=al==='right',dir=R?-1:1,land=4;
-    // MLeader: closed arrowhead on the object, leader line to a horizontal landing, boxed bar mark + text on the landing
-    const ex=tx,ey=ty,ang=Math.atan2(y-ey,x-ex),ah=1.6,aw=.55;LW(.18);ln(ex,ey,x-Math.cos(ang)*ah*.8,y-Math.sin(ang)*ah*.8);
-    doc.setFillColor(0);doc.triangle(x,y,x-Math.cos(ang)*ah+Math.sin(ang)*aw,y-Math.sin(ang)*ah-Math.cos(ang)*aw,x-Math.cos(ang)*ah-Math.sin(ang)*aw,y-Math.sin(ang)*ah+Math.cos(ang)*aw,'F');
-    ln(ex,ey,ex+dir*land,ey);let cx=ex+dir*(land+1);const m=String(t).match(/^([A-Z]{1,3}\d?-[\w]+|[A-Z]{1,3}\d?n?-\d+)\s+(.*)$/);F(8.5);
+  const leader=(x,y,tx,ty,t,al)=>{if(!t)return;const R=al==='right',dir=R?-1:1,dy=ty-y;
+    // MLeader: arrowhead on the object, straight leg at 60 deg, horizontal landing, boxed bar mark + text
+    const room=dir*(tx-x)-4;let ex=room>0?x+dir*Math.min(Math.abs(dy)*.577,room):tx-dir*4;if(Math.abs(dy)<.5&&room>0)ex=x;const ey=ty,lend=tx;
+    const ang=Math.atan2(y-ey,x-ex),ah=1.5,aw=.5;LW(.18);doc.setDrawColor(0);doc.setFillColor(0);if(Math.hypot(x-ex,y-ey)>ah)ln(ex,ey,x-Math.cos(ang)*ah*.8,y-Math.sin(ang)*ah*.8);
+    if(Math.hypot(x-ex,y-ey)>ah)doc.triangle(x,y,x-Math.cos(ang)*ah+Math.sin(ang)*aw,y-Math.sin(ang)*ah-Math.cos(ang)*aw,x-Math.cos(ang)*ah-Math.sin(ang)*aw,y-Math.sin(ang)*ah+Math.cos(ang)*aw,'F');
+    ln(ex,ey,lend,ey);let cx=lend+dir*1.2;const m=String(t).match(/^([A-Z]{1,3}\d?n?-[\w]+)\s+(.*)$/);F(8.5);
     if(m){F(8,1);const mw=doc.getTextWidth(m[1])+3;const bx=R?cx-mw:cx;LW(.25);doc.roundedRect(bx,ey-2.4,mw,4.8,1,1,'S');TX(m[1],bx+mw/2,ey+1,{align:'center'});F(8.5);cx=R?bx-1.5:bx+mw+1.5;TX(m[2],cx,ey+1,{align:R?'right':'left'})}
     else TX(t,cx,ey+1,{align:R?'right':'left'})};
-  const dot=(x,y,d,k)=>doc.circle(x,y,Math.max(.6,d/2000*k),'F');
+  const dot=(x,y,d,k)=>{doc.setFillColor(0);doc.circle(x,y,Math.max(.6,d/2000*k),'F')};
   const bar=(pts,w,r)=>{LW(w||.5);doc.setLineCap('round');r=r===undefined?1.1:r;let cur=pts[0];
     for(let i=1;i<pts.length-1;i++){const a=pts[i-1],b=pts[i],c=pts[i+1],l1=Math.hypot(a[0]-b[0],a[1]-b[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1]);if(!l1||!l2||!r){ln(cur[0],cur[1],b[0],b[1]);cur=b;continue}
       const u=[(a[0]-b[0])/l1,(a[1]-b[1])/l1],v=[(c[0]-b[0])/l2,(c[1]-b[1])/l2],ang=Math.acos(Math.max(-1,Math.min(1,u[0]*v[0]+u[1]*v[1]))),t=Math.min(r/Math.tan(ang/2),l1*.45,l2*.45),p1=[b[0]+u[0]*t,b[1]+u[1]*t],p2=[b[0]+v[0]*t,b[1]+v[1]*t];
@@ -1888,12 +1889,19 @@ async function exportRCpdf(){setHint('Drawing the structural sheets…');try{awa
     leader(X+B*.45,Y+Lf*.32,X+B+9,Y-3,'F1-01');leader(X+B*.68,Y+Lf*.6,X-3,Y+Lf+11,'F1-02','right');
     vtitle(X,Y+Lf+18,'F1 — PLAN','1:40');F(8.5);TX(['F1-01  '+nb+' Ø'+ft.bot.d+' @ '+mm(ft.bot.s)+'  bottom, short direction','F1-02  '+nb+' Ø'+ft.bot.d+' @ '+mm(ft.bot.s)+'  bottom, long direction','U-bars: ends bent up to top cover'],X,Y+Lf+31);
     // F1 section 1:40
-    const sx=X,sy=172,t=ft.t*k,pc=ft.pc*k,nh=1.0*k,ch=cl.h*k,cx=sx+B/2;LW(.35);doc.setFillColor(225);doc.rect(sx-.1*k,sy+t,B+.2*k,pc,'FD');LW(.5);doc.rect(sx,sy,B,t);doc.rect(cx-ch/2,sy-nh,ch,nh);
+    const sx=X-16,sy=172,t=ft.t*k,pc=ft.pc*k,nh=1.0*k,ch=cl.h*k,cx=sx+B/2;LW(.35);doc.setFillColor(225);doc.rect(sx-.1*k,sy+t,B+.2*k,pc,'FD');LW(.5);doc.rect(sx,sy,B,t);doc.rect(cx-ch/2,sy-nh,ch,nh);
     LW(.2);DASH([1.5,1]);doc.rect(cx-ch/2-12,sy-nh,ch+24,tb.h*k);DASH();
-    const yb=sy+t-cF*k;bar([[sx+cF*k,sy+cF*k],[sx+cF*k,yb],[sx+B-cF*k,yb],[sx+B-cF*k,sy+cF*k]],.5);for(let i=0;i<nb;i++)dot(sx+(cF+i*ft.bot.s)*k,yb-.9,ft.bot.d,k);
-    [-1,1].forEach(s=>{const xb=cx+s*(ch/2-c*k);bar([[xb,sy-nh-3],[xb,yb-1.8],[xb+s*.3*k,yb-1.8]],.5)});LW(.2);[sy+t*.35,sy+t*.7].forEach(y=>ln(cx-ch/2+c*k,y,cx+ch/2-c*k,y));for(let y=sy-nh+3;y<sy;y+=cl.stir.s*k)ln(cx-ch/2+c*k,y,cx+ch/2-c*k,y);
+    const yb=sy+t-cF*k,yd=yb-1.25,yf=yb-2.5;bar([[sx+cF*k,sy+cF*k],[sx+cF*k,yb],[sx+B-cF*k,yb],[sx+B-cF*k,sy+cF*k]],.55,1.2);   // F1-01 U-bar (this direction)
+    for(let i=0;i<nb;i++)dot(sx+(cF+i*ft.bot.s)*k,yd,ft.bot.d,k);                                                                    // F1-02 bars (other direction) on top of F1-01
+    [-1,1].forEach(s_=>{const xb=cx+s_*(ch/2-c*k);bar([[xb,sy-nh-3],[xb,yf],[xb+s_*.3*k,yf]],.55,1)});                               // starter bars: L-foot 300 outward, resting on the mesh
+    LW(.25);[sy+t*.3,sy+t*.55].forEach(y=>ln(cx-ch/2+c*k,y,cx+ch/2-c*k,y));for(let y=sy-nh+3;y<sy-.5;y+=cl.stir.s*k)ln(cx-ch/2+c*k,y,cx+ch/2-c*k,y);
     dimV(sx-6,sy,sy+t,String(mm(ft.t)));dimV(sx-6,sy+t,sy+t+pc,'100');dimH(sx,sx+B,sy+t+pc+5,String(mm(ft.B)),false);
-    leader(cx+ch/2-c*k,sy-nh+8,sx+B+6,sy-nh+4,'C1-00 '+cl.main.n+' Ø'+cl.main.d);leader(cx+ch/2-c*k+.3*k-2,yb-1.8,sx+B+6,sy+3,'foot 300');leader(sx+B-cF*k,sy+t*.5,sx+B+6,sy+t*.5+5,'F1-01/02');leader(cx,sy+t+pc*.5,sx+B+6,sy+t+pc+6,'PC 100');F(8);TX('TB1',cx+ch/2+3,sy-nh+4);TX('T.O.F. -1.50',sx-2,sy-2,{align:'right'});
+    const lx=sx+B+8;leader(cx+ch/2-c*k,sy-nh+6,lx,sy-nh+2,'C1-00 '+cl.main.n+' Ø'+cl.main.d+', foot 300 out');
+    leader(cx+ch/2-c*k,sy-nh+tb.h*k*.5,lx,sy-nh+9,'TB1 tie beam (dashed)');
+    leader(sx+B-cF*k,sy+t*.45,lx,sy+t*.25,'F1-01 Ø'+ft.bot.d+' @ '+mm(ft.bot.s)+' U-bars');
+    leader(sx+(cF+(nb-2)*ft.bot.s)*k,yd,lx,sy+t*.25+7,'F1-02 Ø'+ft.bot.d+' @ '+mm(ft.bot.s)+' top layer');
+    leader(sx+B*.4,sy+t+pc*.5,lx,sy+t+pc+3,'PC 100, fcu 15');
+    F(8);TX('T.O.F. -1.50',sx-2,sy-2,{align:'right'});
     vtitle(sx,sy+t+pc+16,'F1 — SECTION','1:40');
     // schedules
     const ty=219;F(10,1);TX('FOUNDATION SCHEDULE',X-2,ty);const fg=footGroups(),types={};fg.forEach(g=>{(types[g.mark]=types[g.mark]||{g,n:0}).n++});table(X-2,ty+3,[12,10,26,38],[['Mark','No.','B × L × t (m)','Reinforcement'],...Object.values(types).filter(t=>t.g.cols.length>1).map(({g,n})=>[g.mark,n,g.B.toFixed(2)+'×'+g.L.toFixed(2)+'×'+RC.cfoot.t.toFixed(2),'B: Ø'+ft.bot.d+'@'+mm(ft.bot.s)+', T: Ø'+RC.cfoot.top.d+'@'+mm(RC.cfoot.top.s)]),['F1',fg.filter(g=>g.cols.length===1).length,ft.B.toFixed(2)+'×'+ft.L.toFixed(2)+'×'+ft.t.toFixed(2),'Ø'+ft.bot.d+' @ '+mm(ft.bot.s)+' both ways, B'],['TB1',BEAMS.length,mm(tb.b)+' × '+mm(tb.h)+' mm',tb.top.n+'Ø'+tb.top.d+' T, '+tb.bot.n+'Ø'+tb.bot.d+' B, Ø'+tb.stir.d+'@'+mm(tb.stir.s)]],8,true)}
@@ -1935,7 +1943,7 @@ async function exportRCpdf(){setHint('Drawing the structural sheets…');try{awa
   frame(['Typical continuous beam B1 '+mm(bm.b)+' × '+mm(bm.h)+' on the column grid; spans as per the plan (L = clear span).','Bottom bars bend up 90° into end columns ('+mm(RC.anchor)+' mm) and lap over interior supports.','Top hanger bars run continuous and bend down 90° into end columns.','Extra top bars: L/3 each side of interior supports, L/4 at end supports with a 90° bend into the column.','Stirrups Ø'+bm.stir.d+' @ '+mm(bm.stir.sE)+' over 2h from the support face, @ '+mm(bm.stir.s)+' elsewhere.','Tie beams TB1 follow the same bending rules.']);
   {const k=40,X=X0+16,Yt=Y0+92,h=bm.h*k,L=4.0,cwd=.5,Lt=cwd+L+cwd+1.6,u=m=>X+m*k,v=m=>Yt+m*k,up=.3,dn=.8,an=RC.anchor,o=.03;
     LW(.5);ln(u(cwd),v(0),u(cwd+L),v(0));ln(u(cwd),v(bm.h),u(cwd+L),v(bm.h));ln(u(2*cwd+L),v(0),u(Lt),v(0));ln(u(2*cwd+L),v(bm.h),u(Lt),v(bm.h));brk(u(Lt),v(0)-3,v(bm.h)+3);
-    LW(.3);ln(u(cwd),v(sl.t),u(cwd+L),v(sl.t));ln(u(2*cwd+L),v(sl.t),u(Lt),v(sl.t));
+    
     [0,cwd+L].forEach(a=>{LW(.5);ln(u(a),v(-up),u(a),v(bm.h+dn));ln(u(a+cwd),v(-up),u(a+cwd),v(0));ln(u(a+cwd),v(bm.h),u(a+cwd),v(bm.h+dn));if(a>0){ln(u(a),v(-up),u(a),v(0)*0+v(-up))}
       LW(.15);ln(u(a)-2,v(-up),u(a+cwd)+2,v(-up));ln(u(a)-2,v(bm.h+dn),u(a+cwd)+2,v(bm.h+dn));LW(.35);[a+c,a+cwd-c].forEach(x=>ln(u(x),v(-up),u(x),v(bm.h+dn)));LW(.12);for(let m=-up+.05;m<bm.h+dn;m+=.1)ln(u(a+c),v(m),u(a+cwd-c),v(m))});
     if(true){LW(.5);ln(u(0),v(0),u(0),v(0))}
@@ -1997,7 +2005,7 @@ async function exportRCpdf(){setHint('Drawing the structural sheets…');try{awa
     for(let m=bb+.075;m<xe;m+=sl.bot.s)dot(u(m),v(yB-r(sl.bot.d)*2-.002),sl.bot.d,K);     // bottom mesh, other direction
     [bb+.55,bb+1.1].forEach(m=>bar([[u(m-.06),v(yB-.03)],[u(m),v(yB-.03)],[u(m),v(yT+.03)],[u(m+.06),v(yT+.03)]],.25,.3)); // chairs
     dimV(u(bb+L)+5,v(0),v(t),String(mm(t)));dimV(u(0)-6,v(0),v(hb),String(mm(hb)));dimH(u(0),u(bb),v(hb)+6,String(mm(bb)),false);
-    leader(u(bb+.85),v(yT),u(bb+.55),Y-12,'Sn-03 Ø'+sl.top.d+' @ '+mm(sl.top.s)+' top, bent down 300 inside edge beam');
+    leader(u(bb+.35),v(yT),u(bb+.2),Y-12,'Sn-03 Ø'+sl.top.d+' @ '+mm(sl.top.s)+' top, bent down 300 inside edge beam');
     leader(u(bb+.95),v(yB),u(bb+.7),v(hb)+14,'Sn-01 Ø'+sl.bot.d+' @ '+mm(sl.bot.s)+' bottom, to far face of beam');
     leader(u(bb+1.1),v(t/2),u(bb+.95),v(hb)+22,'Chairs Ø10 @ 1000 both ways');
     leader(u(c+.012),v(hb-c-.012),u(0)-5,v(hb)+8,'B1 bars + link (S-03)','right');

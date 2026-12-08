@@ -289,6 +289,13 @@ body.walking .panel{max-height:calc(100% - 360px)}
 .mini[hidden]{display:none!important}.mini b{display:block;font-size:12px;letter-spacing:.06em;margin:0 0 4px 2px}.mini .plan{margin:0}.mini svg{width:100%;height:auto;display:block}.mini polygon{cursor:pointer}
 body.mep-open .mini{display:none}
 @media (max-width:640px){.mini{left:auto;right:max(10px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 104px);bottom:auto;width:150px;padding:6px}.mini b{font-size:11px}}
+.tl-modal{position:fixed;inset:0;z-index:40;background:rgba(6,10,18,.94);color:#E8E4DC;display:flex;flex-direction:column;font-size:12px;padding:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 14px max(14px,env(safe-area-inset-left,0px))}
+.tl-modal[hidden]{display:none!important}.tl-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.tl-head h2{font-size:18px;margin:0 12px 0 0}.tl-head label{display:flex;gap:6px;align-items:center}
+.tl-head input[type=date]{background:#121a28;color:#E8E4DC;border:1px solid #33405a;padding:4px 6px}.tl-head button{background:#1a2436;color:#E8E4DC;border:1px solid #33405a;padding:6px 10px;cursor:pointer}.tl-head button.on{border-color:#E9B47E;background:rgba(233,180,126,.18)}
+.tl-kpi{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 10px}.tl-kpi div{background:#111a29;border:1px solid #26324a;padding:6px 10px}.tl-kpi b{display:block;font-size:15px}
+.tl-body{flex:1;overflow:auto;border:1px solid #26324a;background:#0b111c}.tl-body table{border-collapse:collapse;font-variant-numeric:tabular-nums}.tl-body th,.tl-body td{border-bottom:1px solid #1b2538;padding:0 6px;height:22px;white-space:nowrap;text-align:left}
+.tl-body th{position:sticky;top:0;background:#141d2e;z-index:2;height:34px}.tl-body td.g{padding:0}.tl-body tr.crit td:nth-child(2){color:#FF8A80}.tl-body tr.wbs td{background:#121b2b;font-weight:600}
+.tl-risk{margin-top:10px;max-height:24vh;overflow:auto;border:1px solid #26324a}.tl-risk table{width:100%;border-collapse:collapse}.tl-risk td,.tl-risk th{padding:4px 6px;border-bottom:1px solid #1b2538;text-align:left}
 </style>
 </head>
 <body>
@@ -1189,7 +1196,7 @@ function renderCrumbs(){
   crumbs.innerHTML='';items.forEach(([t,fn],i)=>{const b=document.createElement('button');b.textContent=t;if(i===items.length-1)b.className='cur';b.onclick=fn;crumbs.appendChild(b)});
 }
 function panelBuilding(){
-  panel.innerHTML=`<div class="eyebrow">Explore residences</div><h2>Select a floor</h2><p class="sub">Two mirrored three-bedroom apartments on every floor, ≈ ${AREA} m² net each.</p><div class="list" id="fl"></div><div class="row"><button class="cta ghost" id="bEnt">Entrance</button><button class="cta ghost" id="bStg">Construction stages</button><button class="cta ghost" id="bQto">Quantities</button></div><p class="note">Drag to orbit · scroll to zoom · hover the building to preview a floor.</p>`;$('bStg').onclick=goBuild;$('bEnt').onclick=goEntrance;$('bQto').onclick=()=>goQTO('bld');
+  panel.innerHTML=`<div class="eyebrow">Explore residences</div><h2>Select a floor</h2><p class="sub">Two mirrored three-bedroom apartments on every floor, ≈ ${AREA} m² net each.</p><div class="list" id="fl"></div><div class="row"><button class="cta ghost" id="bEnt">Entrance</button><button class="cta ghost" id="bStg">Construction stages</button><button class="cta ghost" id="bQto">Quantities</button><button class="cta ghost" id="bTl">Timeline</button></div><p class="note">Drag to orbit · scroll to zoom · hover the building to preview a floor.</p>`;$('bStg').onclick=goBuild;$('bEnt').onclick=goEntrance;$('bQto').onclick=()=>goQTO('bld');$('bTl').onclick=openTimeline;
   const fl=$('fl');for(let f=NF-1;f>=0;f--){const b=document.createElement('button');b.className='item';b.innerHTML=`<span class="n">${P.floorCodes[f]}</span><span>${P.floors[f]}<small>Apartments ${aptName(f,'A')} · ${aptName(f,'B')}</small></span><span class="v">VIEW →</span>`;b.onmouseenter=()=>hoverFloor(f);b.onmouseleave=()=>hoverFloor(null);b.onclick=()=>goFloor(f);fl.appendChild(b)}
 }
 function panelFloor(f){
@@ -1533,9 +1540,9 @@ function setStage(p){STAGE=p;buildConstruction();const fin=p>=3.95;cons.visible=
 function playStages(){clearInterval(playT);let p=STAGE>=3.95?0:STAGE;const b=document.getElementById('stgPlay');if(b)b.textContent='Pause';playT=setInterval(()=>{p+=.012;if(p>=4){p=4;clearInterval(playT);playT=null;if(b)b.textContent='Play again'}setStage(p)},50)}
 function stopPlay(){clearInterval(playT);playT=null}
 function goBuild(){stopPlay();mode='build';floorSel=null;setView('ext');hero.classList.add('hide');hoverFloor(null);orbit(10,110);const [hp,ht]=heroCam();fly(hp.clone().multiplyScalar(1.15),ht,1.4);
-  panel.classList.remove('wide');panel.innerHTML=`<div class="eyebrow">Construction sequence</div><h2>Building stages</h2><p class="sub">Show the client how the building goes up, from footings to finishes.</p><div class="list" id="stg"></div><input class="rng" id="stgR" type="range" min="0" max="400" value="0" aria-label="Construction progress" style="margin-top:14px"><div class="row"><button class="cta" id="stgPlay">Play</button><button class="cta ghost" id="stgBk">← Building</button></div><div class="row"><button class="cta ghost" id="rebT">Show reinforcement</button><button class="cta ghost" id="rebX">Bar schedule (Excel)</button><button class="cta ghost" id="rebP">RC drawings (PDF)</button></div><p class="note">Reinforcement is <b>preliminary</b>: typical ECP 203 values (C1 30×50 8Ø16 · B1 25×60 3Ø16+2Ø12 · S1 16 cm Ø10@150/200 · F1 2×2×0.5 Ø16@150), generated from the architectural grid. Not for construction — replace with the structural engineer's design.</p>`;
+  panel.classList.remove('wide');panel.innerHTML=`<div class="eyebrow">Construction sequence</div><h2>Building stages</h2><p class="sub">Show the client how the building goes up, from footings to finishes.</p><div class="list" id="stg"></div><input class="rng" id="stgR" type="range" min="0" max="400" value="0" aria-label="Construction progress" style="margin-top:14px"><div class="row"><button class="cta" id="stgPlay">Play</button><button class="cta ghost" id="stgBk">← Building</button></div><div class="row"><button class="cta ghost" id="rebT">Show reinforcement</button><button class="cta ghost" id="rebX">Bar schedule (Excel)</button><button class="cta ghost" id="rebP">RC drawings (PDF)</button><button class="cta ghost" id="tlB">Timeline</button></div><p class="note">Reinforcement is <b>preliminary</b>: typical ECP 203 values (C1 30×50 8Ø16 · B1 25×60 3Ø16+2Ø12 · S1 16 cm Ø10@150/200 · F1 2×2×0.5 Ø16@150), generated from the architectural grid. Not for construction — replace with the structural engineer's design.</p>`;
   STAGES.forEach((s,i)=>{const b=document.createElement('button');b.className='item';b.innerHTML=`<span class="n">${i+1}</span><span>${s[0]}<small>${s[1]}</small></span><span class="v"></span>`;b.onclick=()=>{stopPlay();setStage(i===4?4:i+.999);const pb=document.getElementById('stgPlay');if(pb)pb.textContent='Play'};$('stg').appendChild(b)});
-  const r=$('stgR');r.oninput=()=>{stopPlay();setStage(r.value/100)};$('stgPlay').onclick=()=>{if(playT){stopPlay();$('stgPlay').textContent='Play'}else playStages()};$('stgBk').onclick=goBuilding;$('rebT').onclick=()=>setRebar(!REB_ON);$('rebX').onclick=()=>exportBBS();$('rebP').onclick=()=>exportRCpdf();
+  const r=$('stgR');r.oninput=()=>{stopPlay();setStage(r.value/100)};$('stgPlay').onclick=()=>{if(playT){stopPlay();$('stgPlay').textContent='Play'}else playStages()};$('stgBk').onclick=goBuilding;$('rebT').onclick=()=>setRebar(!REB_ON);$('rebX').onclick=()=>exportBBS();$('rebP').onclick=()=>exportRCpdf();$('tlB').onclick=openTimeline;
   setStage(0);setTimeout(playStages,900);renderCrumbs();renderBar();clearHots();setHint(null)}
 
 /* =====================================================================
@@ -1687,6 +1694,68 @@ async function exportRCpdf(){setHint('Drawing the RC sheets…');try{await loadL
     while(i<R.length&&y<240){const r=R[i++];let x=16;[r.mark,r.member,r.loc,r.d,r.shape,r.no,r.len,r.tot,r.kg].forEach((t,j)=>{doc.rect(x,y,cols[j][1],6);doc.text(String(t),x+1.5,y+4.3);x+=cols[j][1]});y+=6;if(y>=240&&pg===0)break}
     if(i>=R.length){y+=6;doc.setFontSize(10);doc.setFont('helvetica','bold');doc.text('Steel by diameter',280,40);doc.setFont('helvetica','normal');let yy=48;Object.entries(T.byD).sort((a,b)=>a[0]-b[0]).forEach(([d,kg])=>{doc.text('Ø'+d+'  '+(kg/1000).toFixed(2)+' t',280,yy);yy+=6});doc.setFont('helvetica','bold');doc.text('Total  '+(T.tot/1000).toFixed(2)+' t (+5% laps & waste = '+(T.tot*1.05/1000).toFixed(2)+' t)',280,yy+2);doc.setFont('helvetica','normal');break}}
   doc.save('R151_RC_Drawings_PRELIMINARY.pdf');setHint('RC drawings downloaded')}
+
+/* =====================================================================
+   TIMELINE · Primavera-style schedule (CPM, 6-day week, critical path, delay risks)
+   ===================================================================== */
+const PTL={start:'2027-01-02',showRisk:true,weekend:[5]}; // Friday off
+function tlActivities(){const A=[],add=(id,wbs,name,dur,pred,res)=>A.push({id,wbs,name,dur,pred:pred||[],res:res||''});
+  add('A1000','Site','Mobilisation, hoarding, site office',7);add('A1010','Site','Survey & setting out',3,[['A1000']]);
+  add('A1100','Substructure','Excavation to formation level',10,[['A1010']],'Excavator');add('A1110','Substructure','Lean concrete (PC) under footings',4,[['A1100']]);
+  add('A1120','Substructure','Footings F1: rebar + formwork + pour',14,[['A1110']],'Steel fixers');add('A1130','Substructure','Neck columns & tie beams',10,[['A1120']]);
+  add('A1140','Substructure','Waterproofing + backfill + ground slab',9,[['A1130']]);
+  const fl=P.floors.slice(0,NF);fl.forEach((f,i)=>add('A2'+(i+1)+'00','Frame',f+': columns + beams + slab',21,[[i?'A2'+i+'00':'A1140']],'Formwork crew'));
+  add('A2900','Frame','Roof parapet & lift machine room',8,[['A2'+NF+'00']]);
+  fl.forEach((f,i)=>add('A3'+(i+1)+'00','Masonry',f+': brickwork',12,[['A2'+(i+1)+'00','FS',14],i?['A3'+i+'00']:null].filter(Boolean),'Masons'));
+  fl.forEach((f,i)=>add('A4'+(i+1)+'00','MEP first fix',f+': conduits, boxes, pipes',10,[['A3'+(i+1)+'00'],i?['A4'+i+'00']:null].filter(Boolean),'MEP'));
+  fl.forEach((f,i)=>add('A5'+(i+1)+'00','Plaster',f+': internal plaster',12,[['A4'+(i+1)+'00'],i?['A5'+i+'00']:null].filter(Boolean),'Plasterers'));
+  add('A5900','Envelope','Roof waterproofing & insulation',7,[['A2900']]);add('A5910','Envelope','Façade render / cladding (all floors)',45,[['A5'+Math.min(2,NF)+'00','SS',0],['A2900']],'Façade crew');
+  add('A5920','Envelope','Aluminium windows & glazing',25,[['A5'+NF+'00','SS',0]]);
+  fl.forEach((f,i)=>add('A6'+(i+1)+'00','Finishes',f+': floor & wall tiles',12,[['A5'+(i+1)+'00'],i?['A6'+i+'00']:null].filter(Boolean),'Tilers'));
+  fl.forEach((f,i)=>add('A7'+(i+1)+'00','Finishes',f+': paint, doors, joinery',10,[['A6'+(i+1)+'00'],i?['A7'+i+'00']:null].filter(Boolean),'Painters'));
+  add('A7800','MEP','Lift installation & commissioning',40,[['A2900','FS',10]],'Lift supplier');add('A7900','MEP','MEP second fix, testing, meters',15,[['A7'+NF+'00']]);
+  add('A8000','External','Entrance, landscaping, boundary walls',20,[['A5910']]);add('A9000','Handover','Snagging & handover',10,[['A7900'],['A7800'],['A8000'],['A5920']]);add('A9999','Handover','Project completion',0,[['A9000']]);
+  return A}
+const TL_RISKS=[
+  {id:'R1',name:'Permit / inspection hold before pouring',on:['A1120','A2100'],p:.35,days:10},
+  {id:'R2',name:'Steel or cement supply shortage / price jump',on:['A2200','A2300'],p:.30,days:12},
+  {id:'R3',name:'Ready-mix pump breakdown or power cut on pour day',on:['A2100','A2300','A2500'],p:.30,days:3},
+  {id:'R4',name:'Labour shortage after Eid / Ramadan productivity',on:['A3100','A5100','A6100'],p:.55,days:7},
+  {id:'R5',name:'Client late in choosing finishes',on:['A6100'],p:.45,days:14},
+  {id:'R6',name:'Lift delivery delay',on:['A7800'],p:.40,days:20},
+  {id:'R7',name:'Summer heat — reduced working hours',on:['A5910'],p:.50,days:8},
+  {id:'R8',name:'Utility connections (water/power meters) late',on:['A7900'],p:.40,days:15}];
+// working-day calendar
+function tlAddDays(d0,n){const d=new Date(d0);let k=0;while(k<n){d.setDate(d.getDate()+1);if(!PTL.weekend.includes(d.getDay()))k++}return d}
+function tlWorkDate(n){const d=new Date(PTL.start+'T00:00:00');while(PTL.weekend.includes(d.getDay()))d.setDate(d.getDate()+1);return n>0?tlAddDays(d,n):d}
+function cpm(A,extra){const by={};A.forEach(a=>{a.d=a.dur+(extra&&extra[a.id]||0);by[a.id]=a;a.succ=[]});A.forEach(a=>a.pred.forEach(([p])=>by[p]&&by[p].succ.push(a)));
+  A.forEach(a=>{a.es=0;a.pred.forEach(([p,t,l])=>{const q=by[p];if(!q)return;const lag=l||0;const v=(t==='SS'?q.es:q.ef)+lag;if(v>a.es)a.es=v});a.ef=a.es+a.d});
+  const end=Math.max(...A.map(a=>a.ef));[...A].reverse().forEach(a=>{a.lf=end;a.succ.forEach(s=>{const pr=s.pred.find(x=>x[0]===a.id);const lag=pr[2]||0;const v=pr[1]==='SS'?s.ls-lag+a.d:s.ls-lag;if(v<a.lf)a.lf=v});a.ls=a.lf-a.d;a.tf=a.ls-a.es});return end}
+function riskExtra(mode,rng){const ex={};TL_RISKS.forEach(r=>{const hit=mode==='exp'?r.p:(mode==='all'?1:(rng()<r.p?1:0));if(!hit)return;r.on.forEach(id=>{ex[id]=(ex[id]||0)+(mode==='exp'?r.days*r.p/ r.on.length*r.on.length/r.on.length:r.days)})});return ex}
+function tlSim(){const A=tlActivities();const base=cpm(A);const runs=[];let seed=7;const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);for(let i=0;i<400;i++){runs.push(cpm(tlActivities(),riskExtra('mc',rnd)))}runs.sort((a,b)=>a-b);
+  const worst=cpm(tlActivities(),riskExtra('all'));return{base,p50:runs[200],p80:runs[320],worst}}
+const fmtD=d=>d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+function openTimeline(){let el=document.getElementById('tlModal');if(!el){el=document.createElement('div');el.id='tlModal';el.className='tl-modal';document.body.appendChild(el)}el.hidden=false;renderTimeline()}
+function renderTimeline(){const el=document.getElementById('tlModal');const A=tlActivities();const exp={};if(PTL.showRisk){TL_RISKS.forEach(r=>r.on.forEach(id=>{exp[id]=(exp[id]||0)+Math.round(r.days*r.p)}))}
+  const base=cpm(tlActivities());const end=cpm(A,PTL.showRisk?exp:null);const sim=tlSim();const B={};tlActivities().forEach(a=>B[a.id]=a);{const tmp=tlActivities();cpm(tmp);tmp.forEach(a=>B[a.id]=a)}
+  const dayW=2.2,W=Math.ceil((sim.worst+20)*dayW);const d0=tlWorkDate(0);
+  // month header (calendar days → working-day index)
+  let months='';{let d=new Date(d0),n=0,last=-1;for(let k=0;k<sim.worst*1.3+40;k++){if(!PTL.weekend.includes(d.getDay())){if(d.getMonth()!==last){last=d.getMonth();months+=`<text x="${n*dayW+3}" y="13" fill="#9FB2CF" font-size="10">${d.toLocaleDateString('en-GB',{month:'short',year:'2-digit'})}</text><line x1="${n*dayW}" y1="0" x2="${n*dayW}" y2="20" stroke="#33405a"/>`}n++}d.setDate(d.getDate()+1);if(n*dayW>W)break}}
+  let rows='',wbs='';A.forEach(a=>{if(a.wbs!==wbs){wbs=a.wbs;rows+=`<tr class="wbs"><td></td><td colspan="7">${wbs}</td><td class="g"></td></tr>`}
+    const crit=a.tf<=0&&a.d>0,b=B[a.id];const x0=a.es*dayW,w=Math.max(a.d*dayW,a.d?2:0),bx=b.es*dayW,bw=b.d*dayW,ext=PTL.showRisk&&exp[a.id]?exp[a.id]:0;
+    const bar=a.d===0?`<polygon points="${x0},4 ${x0+6},11 ${x0},18 ${x0-6},11" fill="#E9B47E"/>`:`<rect x="${bx}" y="15" width="${bw}" height="3" fill="#5D6B85"/><rect x="${x0}" y="4" width="${w-ext*dayW}" height="10" rx="2" fill="${crit?'#E5554B':'#4F8BD6'}"/>${ext?`<rect x="${x0+w-ext*dayW}" y="4" width="${ext*dayW}" height="10" fill="url(#hatch)"/>`:''}`;
+    rows+=`<tr class="${crit?'crit':''}"><td>${a.id}</td><td>${a.name}</td><td>${a.d}${ext?` <small style="color:#E9B47E">(+${ext})</small>`:''}</td><td>${fmtD(tlWorkDate(a.es))}</td><td>${fmtD(tlWorkDate(Math.max(a.es,a.ef-1)))}</td><td>${a.tf}</td><td>${a.res}</td><td>${a.pred.map(p=>p[0]+(p[1]&&p[1]!=='FS'?' '+p[1]:'')+(p[2]?'+'+p[2]:'')).join(', ')}</td><td class="g"><svg width="${W}" height="22">${bar}</svg></td></tr>`});
+  el.innerHTML=`<div class="tl-head"><h2>Project timeline</h2><label>Start <input type="date" id="tlStart" value="${PTL.start}"></label><button id="tlRisk" class="${PTL.showRisk?'on':''}">Possible delays: ${PTL.showRisk?'shown':'hidden'}</button><button id="tlX">Export to Excel</button><button id="tlClose">Close ✕</button></div>
+  <div class="tl-kpi"><div>Baseline finish<b>${fmtD(tlWorkDate(base))}</b>${base} working days</div><div>Expected with delays<b>${fmtD(tlWorkDate(end))}</b>+${end-base} days</div><div>P50 (400 runs)<b>${fmtD(tlWorkDate(sim.p50))}</b></div><div>P80<b>${fmtD(tlWorkDate(sim.p80))}</b></div><div>Worst case (all risks)<b>${fmtD(tlWorkDate(sim.worst))}</b></div><div style="max-width:320px">6-day week (Friday off). <span style="color:#E5554B">Red</span> = critical path, grey line = baseline, hatched = expected delay.</div></div>
+  <div class="tl-body"><table><thead><tr><th>ID</th><th>Activity</th><th>Dur</th><th>Start</th><th>Finish</th><th>Float</th><th>Resource</th><th>Predecessors</th><th class="g"><svg width="${W}" height="20"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#3a2a18"/><line x1="0" y1="0" x2="0" y2="6" stroke="#E9B47E" stroke-width="3"/></pattern></defs>${months}</svg></th></tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="tl-risk"><table><thead><tr><th>Risk</th><th>Affects</th><th>Probability</th><th>Impact (days)</th><th>Expected (days)</th></tr></thead><tbody>${TL_RISKS.map(r=>`<tr><td>${r.id} ${r.name}</td><td>${r.on.join(', ')}</td><td>${Math.round(r.p*100)}%</td><td>${r.days}</td><td>${Math.round(r.p*r.days)}</td></tr>`).join('')}</tbody></table></div>`;
+  $('tlClose').onclick=()=>el.hidden=true;$('tlRisk').onclick=()=>{PTL.showRisk=!PTL.showRisk;renderTimeline()};$('tlStart').onchange=e=>{PTL.start=e.target.value||PTL.start;renderTimeline()};$('tlX').onclick=exportTimeline}
+async function exportTimeline(){try{await loadLib(XLSX_URL,()=>window.XLSX)}catch(e){return}const A=tlActivities();const exp={};TL_RISKS.forEach(r=>r.on.forEach(id=>{exp[id]=(exp[id]||0)+Math.round(r.days*r.p)}));cpm(A,PTL.showRisk?exp:null);
+  const rows=[['Activity ID','WBS','Activity','Duration (wd)','Expected delay (wd)','Start','Finish','Total float (wd)','Critical','Resource','Predecessors']];A.forEach(a=>rows.push([a.id,a.wbs,a.name,a.d,exp[a.id]||0,fmtD(tlWorkDate(a.es)),fmtD(tlWorkDate(Math.max(a.es,a.ef-1))),a.tf,a.tf<=0&&a.d>0?'Yes':'',a.res,a.pred.map(p=>p.filter(x=>x!==undefined).join(' ')).join(', ')]));
+  const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:11},{wch:14},{wch:42},{wch:12},{wch:16},{wch:13},{wch:13},{wch:14},{wch:9},{wch:16},{wch:28}];XLSX.utils.book_append_sheet(wb,ws,'Schedule');
+  const rk=[['Risk','Description','Affects','Probability','Impact (days)','Expected (days)']];TL_RISKS.forEach((r,i)=>rk.push([r.id,r.name,r.on.join(', '),r.p,r.days,{f:`ROUND(D${i+2}*E${i+2},0)`}]));const ws2=XLSX.utils.aoa_to_sheet(rk);ws2['!cols']=[{wch:6},{wch:48},{wch:22},{wch:11},{wch:13},{wch:15}];XLSX.utils.book_append_sheet(wb,ws2,'Delay risks');
+  const sim=tlSim();const sm=[['Start',fmtD(tlWorkDate(0))],['Baseline finish',fmtD(tlWorkDate(sim.base))],['P50 finish',fmtD(tlWorkDate(sim.p50))],['P80 finish',fmtD(tlWorkDate(sim.p80))],['Worst case',fmtD(tlWorkDate(sim.worst))],['Calendar','6-day week, Friday off'],['Note','Durations are typical for a G+4 RC residential building; adjust to the contractor programme.']];
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sm),'Summary');XLSX.writeFile(wb,'R151_Timeline.xlsx')}
 function exitBuild(){if(typeof setRebar==='function'&&REB_ON)setRebar(false);stopPlay();if(consBuilt||STAGE<4){cons.visible=false;BUILDING.forEach(o=>o.visible=true);STAGE=4}}
 
 /* =====================================================================
@@ -8473,7 +8542,7 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
   window.__mep={show,off:()=>{if(cur)show(cur)},plates,openDB,setStage};
 })();
 
-window.__app={build:()=>goBuild(),tour:()=>tourStart(),tourState:()=>({on:TOUR.on,i:TOUR.i,ph:TOUR.ph,room:roomSel&&roomSel.k}),peek:(e,l,h,lh)=>{const E=L2W(e,h||1.5),T=L2W(l,lh||1.2);walkTo(E,T.clone().sub(E).normalize(),.05)},M,floorMat,scene,ext,intr,skyExt,goEntrance,startPhoto,setSimple,JOY,stopPlay,goBuild,goQTO,setStage,applyDesign,applyOpt,toggleDims:()=>document.getElementById('tDims').click(),goFloor,enterApt,goRoom,goDollhouse,goBuilding,hoverFloor,hoverApt,cam:camera,controls};
+window.__app={timeline:()=>openTimeline(),build:()=>goBuild(),tour:()=>tourStart(),tourState:()=>({on:TOUR.on,i:TOUR.i,ph:TOUR.ph,room:roomSel&&roomSel.k}),peek:(e,l,h,lh)=>{const E=L2W(e,h||1.5),T=L2W(l,lh||1.2);walkTo(E,T.clone().sub(E).normalize(),.05)},M,floorMat,scene,ext,intr,skyExt,goEntrance,startPhoto,setSimple,JOY,stopPlay,goBuild,goQTO,setStage,applyDesign,applyOpt,toggleDims:()=>document.getElementById('tDims').click(),goFloor,enterApt,goRoom,goDollhouse,goBuilding,hoverFloor,hoverApt,cam:camera,controls};
 })();
 </script>
 

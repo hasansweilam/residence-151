@@ -290,7 +290,7 @@ body.walking .panel{max-height:calc(100% - 360px)}
 body.mep-open .mini,body.drawer-open .mini{display:none!important}body.exploded .hero{opacity:0;pointer-events:none;transition:opacity .4s}.mini .mx{position:absolute;right:4px;top:2px;background:none;border:0;color:#EDE7DC;font-size:16px;cursor:pointer;padding:2px 6px}
 @media (max-width:640px){.mini{left:auto;right:max(10px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 104px);bottom:auto;width:150px;padding:6px}.mini b{font-size:11px}}
 .tl-modal{position:fixed;inset:0;z-index:40;background:rgba(6,10,18,.94);color:#E8E4DC;display:flex;flex-direction:column;font-size:12px;padding:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 14px max(14px,env(safe-area-inset-left,0px))}
-.tl-modal[hidden]{display:none!important}.tl-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.tl-head h2{font-size:18px;margin:0 12px 0 0}.tl-head label{display:flex;gap:6px;align-items:center}
+.tl-modal[hidden]{display:none!important}.xp-modal{position:fixed;inset:0;z-index:45;background:rgba(6,10,18,.82);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'Times New Roman',Times,serif}.xp-modal[hidden]{display:none!important}.xp-box{position:relative;background:#0E1626;color:#EDE7DC;border:1px solid rgba(201,164,106,.45);border-radius:14px;max-width:560px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:22px 22px 16px}.xp-box h3{margin:2px 0 12px;font-size:22px}.xp-box h4{margin:14px 0 8px;font-size:15px;color:#F3D9AE}.xp-box section{border-top:1px solid rgba(255,255,255,.1);padding-top:4px}.xp-row{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0;align-items:center}.xp-row label{display:flex;gap:6px;align-items:center;font-size:14px}.xp-row select{background:#18233A;color:#EDE7DC;border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:4px 6px;font:inherit}.xp-x{position:absolute;right:10px;top:8px;background:none;border:0;color:#EDE7DC;font-size:24px;cursor:pointer}.xp-note{font-size:12px;opacity:.7;margin:14px 0 0}.tl-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.tl-head h2{font-size:18px;margin:0 12px 0 0}.tl-head label{display:flex;gap:6px;align-items:center}
 .tl-head input[type=date]{background:#121a28;color:#E8E4DC;border:1px solid #33405a;padding:4px 6px}.tl-head button{background:#1a2436;color:#E8E4DC;border:1px solid #33405a;padding:6px 10px;cursor:pointer}.tl-head button.on{border-color:#E9B47E;background:rgba(233,180,126,.18)}
 .tl-kpi{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 10px}.tl-kpi div{background:#111a29;border:1px solid #26324a;padding:6px 10px}.tl-kpi b{display:block;font-size:15px}
 .tl-body{flex:1;overflow:auto;border:1px solid #26324a;background:#0b111c}.tl-body table{border-collapse:collapse;font-variant-numeric:tabular-nums}.tl-body th,.tl-body td{border-bottom:1px solid #1b2538;padding:0 6px;height:22px;white-space:nowrap;text-align:left}
@@ -326,7 +326,7 @@ body.mep-open .mini,body.drawer-open .mini{display:none!important}body.exploded 
   <button id="tFin" aria-expanded="false">Finishes &amp; lighting</button>
   <button id="tExplode" aria-pressed="false">Explode floors</button>
   <div class="seg" id="fstyle" role="group" aria-label="Facade style"><button data-s="0" class="on">Facade: detailed</button><button data-s="1">Simple paint</button></div>
-  <button id="tDims" aria-pressed="false">Dimensions</button>
+  <button id="tExport" style="border-color:#C9A46A;color:#F3D9AE">⇩ Export data</button><button id="tDims" aria-pressed="false">Dimensions</button>
   <button id="tElec" aria-pressed="false" hidden>Electrical</button>
   <button id="tPlumb" aria-pressed="false" hidden>Plumbing</button>
   <button id="tQto" aria-pressed="false" hidden>Quantities · الحصر</button>
@@ -1561,7 +1561,7 @@ function setStage(p){STAGE=p;buildConstruction();const fin=p>=3.95;cons.visible=
 function playStages(){clearInterval(playT);let p=STAGE>=3.95?0:STAGE;const b=document.getElementById('stgPlay');if(b)b.textContent='Pause';playT=setInterval(()=>{p+=.012;if(p>=4){p=4;clearInterval(playT);playT=null;if(b)b.textContent='Play again'}setStage(p)},50)}
 function stopPlay(){clearInterval(playT);playT=null}
 function goBuild(){stopPlay();mode='build';floorSel=null;setView('ext');hero.classList.add('hide');hoverFloor(null);orbit(10,110);const [hp,ht]=heroCam();fly(hp.clone().multiplyScalar(1.15),ht,1.4);
-  panel.classList.remove('wide');panel.innerHTML=`<div class="eyebrow">Construction sequence</div><h2>Building stages</h2><p class="sub">Show the client how the building goes up, from footings to finishes.</p><div class="list" id="stg"></div><input class="rng" id="stgR" type="range" min="0" max="400" value="0" aria-label="Construction progress" style="margin-top:14px"><div class="row"><button class="cta" id="stgPlay">Play</button><button class="cta ghost" id="stgBk">← Building</button></div><div class="row"><button class="cta ghost" id="rebT">Show reinforcement</button><button class="cta ghost" id="rebX">Bar schedule (Excel)</button><button class="cta ghost" id="rebP">RC drawings (PDF)</button><button class="cta ghost" id="tlB">Timeline</button></div><p class="note">Reinforcement is <b>preliminary</b>: typical ECP 203 values (C1 30×50 8Ø16 · B1 25×60 3Ø16+2Ø12 · S1 16 cm Ø10@150/200 · F1 2×2×0.5 Ø16@150), generated from the architectural grid. Not for construction — replace with the structural engineer's design.</p>`;
+  panel.classList.remove('wide');panel.innerHTML=`<div class="eyebrow">Construction sequence</div><h2>Building stages</h2><p class="sub">Show the client how the building goes up, from footings to finishes.</p><div class="list" id="stg"></div><input class="rng" id="stgR" type="range" min="0" max="400" value="0" aria-label="Construction progress" style="margin-top:14px"><div class="row"><button class="cta" id="stgPlay">Play</button><button class="cta ghost" id="stgBk">← Building</button></div><div class="row"><button class="cta ghost" id="rebT">Show reinforcement</button><button class="cta ghost" id="rebX">Bar schedule (Excel)</button><button class="cta ghost" id="rebP">RC drawings (PDF)</button><button class="cta ghost" id="tlB">Timeline</button></div><p class="note">Reinforcement per ECP 203-2020: C1 30×50 8Ø16 · B1 25×60 3Ø16 + 2Ø12 + 2Ø16 extra top · S1 16 cm Ø10@150/200 · F1 2×2×0.5 Ø16@150, combined footings where footings meet. All exports: <b>⇩ Export data</b> in the toolbar.</p>`;
   STAGES.forEach((s,i)=>{const b=document.createElement('button');b.className='item';b.innerHTML=`<span class="n">${i+1}</span><span>${s[0]}<small>${s[1]}</small></span><span class="v"></span>`;b.onclick=()=>{stopPlay();setStage(i===4?4:i+.999);const pb=document.getElementById('stgPlay');if(pb)pb.textContent='Play'};$('stg').appendChild(b)});
   const r=$('stgR');r.oninput=()=>{stopPlay();setStage(r.value/100)};$('stgPlay').onclick=()=>{if(playT){stopPlay();$('stgPlay').textContent='Play'}else playStages()};$('stgBk').onclick=goBuilding;$('rebT').onclick=()=>setRebar(!REB_ON);$('rebX').onclick=()=>exportBBS();$('rebP').onclick=()=>exportRCpdf();$('tlB').onclick=openTimeline;
   setStage(0);setTimeout(playStages,900);renderCrumbs();renderBar();clearHots();setHint(null)}
@@ -1669,23 +1669,138 @@ function setRebar(on){REB_ON=on;buildRebar();if(on){stopPlay();setStage(1.999);c
 function loadLib(src,test){return new Promise((ok,no)=>{if(test())return ok();const sc=document.createElement('script');sc.src=src;sc.onload=()=>ok();sc.onerror=no;document.head.appendChild(sc)})}
 const XLSX_URL='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',JSPDF_URL='https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
 const PROJ={name:'Residence 151',office:'Sweilam Engineering',date:new Date().toISOString().slice(0,10)};
-async function exportBBS(){setHint('Preparing the bar schedule…');try{await loadLib(XLSX_URL,()=>window.XLSX)}catch(e){setHint('Could not load the Excel library');return}
-  const R=computeBBS(),wb=XLSX.utils.book_new();
-  const readme=[[PROJ.name+' — Bar bending schedule'],[PROJ.office+' · '+PROJ.date],[],['Code','ECP 203-2020'],['Materials',RC.grade],['Cover','Beams/columns '+RC.cover*1000+' mm · slabs '+RC.coverS*1000+' mm · footings '+RC.coverF*1000+' mm'],['Laps','Tension '+RC.lapT+'Ø · compression (columns) '+RC.lapD+'Ø · end anchorage '+RC.anchor*1000+' mm bent 90°'],['Bend lengths','a, b, c = segment lengths in mm along the bar, as in the PDF shape column'],['Weight','kg/m = Ø²/162'],[],['Member','Section','Main steel','Links / mesh'],
+/* ===================== EXPORT · Excel (Times New Roman, via ExcelJS) + PDF on the Sweilam template ===================== */
+const EXCELJS_URL='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+const XL={utils:{book_new:()=>({sheets:[]}),aoa_to_sheet:aoa=>({aoa}),book_append_sheet:(wb,ws,name)=>wb.sheets.push({...ws,name})},
+  async writeFile(wb,fn){await loadLib(EXCELJS_URL,()=>window.ExcelJS);const W=new ExcelJS.Workbook();W.creator='Sweilam Engineering';W.company='Sweilam Engineering';
+    const FONT={name:'Times New Roman',size:11},thin={style:'thin',color:{argb:'FF9AA3AE'}},BOX={top:thin,left:thin,bottom:thin,right:thin};
+    wb.sheets.forEach(s=>{const ws=W.addWorksheet(s.name.slice(0,31),{views:[{state:'frozen',ySplit:s.headRow||(s.noHead?0:1)}],pageSetup:{orientation:'landscape',paperSize:8,fitToPage:true,fitToWidth:1,fitToHeight:0}});
+      const hr=s.headRow||1,ncol=Math.max(...s.aoa.map(r=>r.length));
+      s.aoa.forEach((r,i)=>{const row=ws.getRow(i+1);r.forEach((c,j)=>{const cell=row.getCell(j+1);if(c&&typeof c==='object'){cell.value={formula:c.f,result:c.v};cell.numFmt=c.fmt||'#,##0.00'}else{cell.value=c===undefined?null:c;if(typeof c==='number'&&!Number.isInteger(c))cell.numFmt='#,##0.00'}cell.font=FONT});
+        const isHead=!s.noHead&&i+1===hr,isSec=r.length===1&&i+1>hr,isTot=/^TOTAL|^الإجمالي/.test(String(r[0]||'')),inTable=i+1>=hr&&r.length>0&&!s.noHead;
+        for(let j=1;j<=ncol;j++){const cell=row.getCell(j);if(inTable)cell.border=BOX;if(isHead){cell.font={...FONT,bold:true,color:{argb:'FFFFFFFF'}};cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF081A33'}};cell.alignment={vertical:'middle',wrapText:true}}
+          else if(isSec){cell.font={...FONT,bold:true,color:{argb:'FF081A33'}};cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE4EAF2'}}}else if(isTot)cell.font={...FONT,bold:true}}
+        if(s.titleRows&&i<s.titleRows)row.getCell(1).font={...FONT,bold:i===0,size:i===0?14:11,color:{argb:i===0?'FF081A33':'FF333333'}}});
+      if(s['!cols'])s['!cols'].forEach((c,j)=>ws.getColumn(j+1).width=c.wch+2);
+      if(s['!autofilter'])ws.autoFilter=s['!autofilter'].ref;if(s.rtl)ws.views=[{rightToLeft:true,state:'frozen',ySplit:hr}]});
+    const buf=await W.xlsx.writeBuffer();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}};
+
+/* finishes & floors takeoff for an apartment, selected floors, or the whole building */
+function finData(sc){const _ql=QLANG;QLANG=sc.lang==='ar'?'ar':'en';try{return finData0(sc)}finally{QLANG=_ql}}
+function finData0(sc){const Q=computeQTO(),ar=sc.lang==='ar',T=x=>ar?qt(x):x,U=u=>ar?(QU[u]||u):u.replace(' (height)',''),F=sc.type==='bld'?[...Array(NF).keys()]:sc.floors,col=i=>String.fromCharCode(65+i);
+  const secOf=(rows,names)=>{const out=[];let on=false;rows.forEach(r=>{if(r.length===1)on=names.includes(r[0]);if(on)out.push(r)});return out};
+  const title=sc.type==='apt'?(ar?'شقة ':'Apartment ')+aptName(sc.floor,sc.unit)+' · '+P.floors[sc.floor]:sc.type==='bld'?(ar?'العمارة كلها':'Whole building')+' · '+NF+(ar?' أدوار':' floors'):(ar?'الأدوار: ':'Floors: ')+F.map(f=>P.floors[f]).join(', ');
+  const sheets=[];
+  if(sc.type==='apt'){
+    sheets.push({name:ar?'الغرف':'Rooms',head:[T('Item')==='Item'&&ar?'البند':'Item',ar?'الوحدة':'Unit',ar?'الكمية':'Quantity'].map((h,i)=>ar?['البند','الوحدة','الكمية'][i]:h),rows:Q.rooms.map(r=>r.length===1?[T(r[0])]:[T(r[0]),U(r[1]),+(+r[2]).toFixed(2)]),cols:[46,12,14]});
+    sheets.push({name:ar?'ملخص الشقة':'Apartment summary',head:ar?['البند','الوحدة','الكمية']:['Item','Unit','Quantity'],rows:Q.apt.map(r=>r.length===1?[T(r[0])]:[T(r[0]),U(r[1]),+(+r[2]).toFixed(2)]),cols:[50,12,14]})}
+  else{const n=F.length,last=3+n;const head=ar?['البند','الوحدة','للشقة الواحدة',...F.map(f=>P.floors[f]+' (A+B)'),'الإجمالي']:['Item','Unit','Per apartment',...F.map(f=>P.floors[f]+' (A+B)'),'Total'];
+    const rows=[],R=()=>rows.length+2;
+    Q.apt.forEach(r=>{if(r.length===1){rows.push([T(r[0])]);return}const q=+(+r[2]).toFixed(2),rr=R();rows.push([T(r[0]),U(r[1]),q,...F.map(()=>({f:`C${rr}*2`,v:q*2})),{f:`SUM(D${rr}:${col(last-1)}${rr})`,v:q*2*n}])});
+    rows.push([ar?'السلم واللوبي (لكل دور)':'Common stair & lobby (per floor)']);secOf(Q.stair,['Stair (per floor)','Lobby (per floor)']).filter(r=>r.length>1).forEach(r=>{const q=+(+r[2]).toFixed(2),rr=R();rows.push([T(r[0]),U(r[1]),'',...F.map(()=>q),{f:`SUM(D${rr}:${col(last-1)}${rr})`,v:q*n}])});
+    if(F.includes(0)){rows.push([T('Entrance (ground floor, once)')]);secOf(Q.stair,['Entrance (ground floor, once)']).filter(r=>r.length>1).forEach(r=>{const q=+(+r[2]).toFixed(2),rr=R();rows.push([T(r[0]),U(r[1]),'',...F.map(f=>f===0?q:''),{f:`SUM(D${rr}:${col(last-1)}${rr})`,v:q}])})}
+    sheets.push({name:ar?'التشطيبات':'Finishes & floors',head,rows,cols:[46,10,14,...F.map(()=>16),14]});
+    const rr2=[];const RR=()=>rr2.length+2;Q.rooms.forEach(r=>{if(r.length===1){rr2.push([T(r[0])]);return}const q=+(+r[2]).toFixed(2),k=RR();rr2.push([T(r[0]),U(r[1]),q,2*n,{f:`C${k}*D${k}`,v:q*2*n}])});
+    sheets.push({name:ar?'الغرف':'Rooms',head:ar?['البند','الوحدة','للشقة الواحدة','عدد الشقق','الإجمالي']:['Item','Unit','Per apartment','Apartments','Total'],rows:rr2,cols:[46,10,14,12,14]});
+    if(sc.type==='bld')sheets.push({name:ar?'الهيكل والعمارة':'Structure & building',head:ar?['البند','الوحدة','الكمية']:['Item','Unit','Quantity'],rows:Q.bld.map(r=>r.length===1?[T(r[0])]:[T(r[0]),U(r[1]),+(+r[2]).toFixed(2)]),cols:[52,12,14]})}
+  return{title,sheets,ar}}
+function finFile(sc,ext){const t=sc.type==='apt'?'Apt-'+aptName(sc.floor,sc.unit):sc.type==='bld'?'Building':'Floors-'+sc.floors.map(f=>P.floorCodes[f]).join('');return 'R151_Finishes_'+t+(sc.lang==='ar'?'_AR':'')+'.'+ext}
+async function exportFinXLSX(sc){setHint('Preparing Excel…');const D=finData(sc);const wb=XL.utils.book_new();
+  D.sheets.forEach(s=>{const top=[[PROJ.office.toUpperCase()+' · '+PROJ.name],[(D.ar?'حصر التشطيبات والأرضيات · ':'Finishes & floors takeoff · ')+D.title],[(D.ar?'التاريخ: ':'Date: ')+PROJ.date+(D.ar?'  ·  التشطيبات حسب التصميم المختار':'  ·  finishes follow the selected design')],[]];
+    const sh0=top.length+1,fix=c=>c&&typeof c==='object'?{...c,f:c.f.replace(/([A-Z])(\d+)/g,(m,a,b)=>a+(+b+top.length))}:c;
+    const ws={aoa:[...top,s.head,...s.rows.map(r=>r.map(fix))],headRow:sh0,titleRows:3,'!cols':s.cols.map(w=>({wch:w})),rtl:D.ar};XL.utils.book_append_sheet(wb,ws,s.name)});
+  await XL.writeFile(wb,finFile(sc,'xlsx'));setHint('Excel downloaded')}
+async function exportFinPDF(sc){setHint('Preparing PDF…');try{await loadLib(JSPDF_URL,()=>window.jspdf)}catch(e){setHint('Could not load the PDF library');return}
+  const D=finData({...sc,lang:'en'});const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a3'});const A=SE_AREA,RH=6.2;
+  const pages=[];D.sheets.forEach(s=>{const per=Math.floor((A.y1-A.y0-24)/RH)-1;for(let i=0;i<Math.max(1,s.rows.length);i+=per)pages.push({s,rows:s.rows.slice(i,i+per),cont:i>0})});
+  pages.forEach((p,pi)=>{if(pi)doc.addPage();seFrame(doc,{project:PROJ.name,client:PROJ.client||'',location:'Site at 30.169908 N, 31.690665 E',projNo:'R151',date:PROJ.date,drawn:'Eng. H. Sweilam',revs:[['0',PROJ.date,'First issue','H.S.']],title:'Finishes & floors takeoff — '+(sc.type==='floor'?'Floors '+sc.floors.map(f=>P.floorCodes[f]).join(', '):D.title),no:'Q-'+String(pi+1).padStart(2,'0'),scale:'N.T.S.',idx:pi+1,total:pages.length});
+    const x0=A.x0+6,y0=A.y0+6;doc.setFont('times','bold');doc.setFontSize(13);doc.text(p.s.name+(p.cont?' (continued)':''),x0,y0+5);doc.setFont('times','normal');doc.setFontSize(9);doc.text(D.title+'  ·  quantities in metric units, finishes as selected in the 3D model',x0,y0+10.5);
+    const tw=A.x1-A.x0-12,wsum=p.s.cols.reduce((a,b)=>a+b,0),cw=p.s.cols.map(w=>w/wsum*tw);let y=y0+15;
+    const rowDraw=(cells,kind)=>{let x=x0;doc.setLineWidth(.15);if(kind==='head'){doc.setFillColor(8,26,51);doc.rect(x0,y,tw,RH,'F');doc.setTextColor(255,255,255);doc.setFont('times','bold')}else if(kind==='sec'){doc.setFillColor(228,234,242);doc.rect(x0,y,tw,RH,'F');doc.setTextColor(8,26,51);doc.setFont('times','bold')}else{doc.setTextColor(0,0,0);doc.setFont('times','normal')}
+      doc.setFontSize(9);if(kind==='sec'){doc.rect(x0,y,tw,RH,'S');doc.text(String(cells[0]),x0+1.5,y+4.3)}else cw.forEach((w,j)=>{doc.rect(x,y,w,RH,'S');let c=cells[j];if(c&&typeof c==='object')c=c.v;const num=typeof c==='number';const t=c===undefined||c===''?'':num?(Number.isInteger(c)?String(c):fmt(c,2)):String(c);let L=doc.splitTextToSize(t,w-3)[0]||'';const sup=L.match(/[²³]$/);if(sup)L=L.slice(0,-1);doc.text(L,num&&kind!=='head'?x+w-1.5:x+1.5,y+4.3,{align:num&&kind!=='head'?'right':'left'});if(sup){const tw2=doc.getTextWidth(L);doc.setFontSize(6);doc.text(sup[0]==='²'?'2':'3',x+1.5+tw2+.2,y+2.9);doc.setFontSize(9)}x+=w});y+=RH;doc.setTextColor(0,0,0)};
+    rowDraw(p.s.head,'head');p.rows.forEach(r=>rowDraw(r,r.length===1?'sec':'row'))});
+  doc.save(finFile({...sc,lang:'en'},'pdf'));setHint('PDF downloaded')}
+function openExport(){let m=document.querySelector('.xp-modal');if(!m){m=document.createElement('div');m.className='xp-modal';document.body.appendChild(m)}m.hidden=false;
+  const fl=P.floors.slice(0,NF);const st={type:'apt',floor:floorSel??1,unit:typeof curUnit!=='undefined'&&curUnit?curUnit:'A',floors:[...fl.keys()],lang:'en'};
+  const draw=()=>{m.innerHTML=`<div class="xp-box"><button class="xp-x" aria-label="Close">×</button><div class="eyebrow">Sweilam Engineering · ${PROJ.name}</div><h3>Export data</h3>
+    <section><h4>Finishes &amp; floors takeoff</h4><div class="sw txt" id="xpS">${[['apt','Apartment'],['floor','Floor(s)'],['bld','Whole building']].map(([k,t])=>`<button data-s="${k}" class="${st.type===k?'on':''}">${t}</button>`).join('')}</div>
+      ${st.type==='apt'?`<div class="xp-row"><label>Floor <select id="xpF">${fl.map((f,i)=>`<option value="${i}" ${i===st.floor?'selected':''}>${f}</option>`).join('')}</select></label><label>Apartment <select id="xpU">${['A','B'].map(u=>`<option ${u===st.unit?'selected':''}>${u}</option>`).join('')}</select></label></div>`:''}
+      ${st.type==='floor'?`<div class="xp-row xp-fl">${fl.map((f,i)=>`<label><input type="checkbox" data-f="${i}" ${st.floors.includes(i)?'checked':''}> ${f}</label>`).join('')}</div>`:''}
+      <div class="xp-row"><label>Language <select id="xpL"><option value="en" ${st.lang==='en'?'selected':''}>English</option><option value="ar" ${st.lang==='ar'?'selected':''}>عربي (Excel only)</option></select></label></div>
+      <div class="xp-row"><button class="cta" id="xpX">Excel (.xlsx)</button><button class="cta ghost" id="xpP">PDF · Sweilam sheet</button></div></section>
+    <section><h4>Structure · whole building</h4><div class="xp-row"><button class="cta ghost" id="xpRP">RC drawings (PDF)</button><button class="cta ghost" id="xpRX">Bar bending schedule (Excel)</button></div></section>
+    <section><h4>Construction timeline</h4><div class="xp-row"><button class="cta ghost" id="xpT">Timeline (Excel)</button><button class="cta ghost" id="xpTO">Open timeline</button></div></section>
+    <p class="xp-note">All files use Times New Roman and the Sweilam Engineering title block. © Sweilam Engineering.</p></div>`;
+    m.querySelector('.xp-x').onclick=()=>m.hidden=true;m.onclick=e=>{if(e.target===m)m.hidden=true};
+    m.querySelectorAll('#xpS button').forEach(b=>b.onclick=()=>{st.type=b.dataset.s;draw()});
+    const f=m.querySelector('#xpF'),u=m.querySelector('#xpU'),l=m.querySelector('#xpL');if(f)f.onchange=()=>st.floor=+f.value;if(u)u.onchange=()=>st.unit=u.value;l.onchange=()=>st.lang=l.value;
+    m.querySelectorAll('.xp-fl input').forEach(c=>c.onchange=()=>{st.floors=[...m.querySelectorAll('.xp-fl input:checked')].map(x=>+x.dataset.f)});
+    const sc=()=>({...st,floors:st.floors.slice().sort((a,b)=>a-b)}),ok=()=>st.type!=='floor'||st.floors.length?true:(setHint('Pick at least one floor'),false);
+    m.querySelector('#xpX').onclick=()=>ok()&&exportFinXLSX(sc());m.querySelector('#xpP').onclick=()=>ok()&&exportFinPDF(sc());
+    m.querySelector('#xpRP').onclick=()=>exportRCpdf();m.querySelector('#xpRX').onclick=()=>exportBBS();m.querySelector('#xpT').onclick=()=>exportTimeline();m.querySelector('#xpTO').onclick=()=>{m.hidden=true;openTimeline()}};
+  draw()}
+
+async function exportBBS(){setHint('Preparing the bar schedule…');
+  const R=computeBBS(),wb=XL.utils.book_new();
+  const readme=[[PROJ.office.toUpperCase()+' · '+PROJ.name+' — Bar bending schedule'],[PROJ.office+' · '+PROJ.date],[],['Code','ECP 203-2020'],['Materials',RC.grade],['Cover','Beams/columns '+RC.cover*1000+' mm · slabs '+RC.coverS*1000+' mm · footings '+RC.coverF*1000+' mm'],['Laps','Tension '+RC.lapT+'Ø · compression (columns) '+RC.lapD+'Ø · end anchorage '+RC.anchor*1000+' mm bent 90°'],['Bend lengths','a, b, c = segment lengths in mm along the bar, as in the PDF shape column'],['Weight','kg/m = Ø²/162'],[],['Member','Section','Main steel','Links / mesh'],
     [RC.foot.name+' isolated footing',RC.foot.B+' × '+RC.foot.L+' × '+RC.foot.t+' m (PC '+RC.foot.pc*100+' cm)','Bottom mesh Ø'+RC.foot.bot.d+' @ '+RC.foot.bot.s*1000+' both ways','—'],
     [RC.col.name+' column',RC.col.b*100+' × '+RC.col.h*100+' cm',RC.col.main.n+' Ø'+RC.col.main.d,'Ø'+RC.col.stir.d+' @ '+RC.col.stir.s*1000+' mm'],
     [RC.tie.name+' tie beam',RC.tie.b*100+' × '+RC.tie.h*100+' cm',RC.tie.bot.n+' Ø'+RC.tie.bot.d+' bottom · '+RC.tie.top.n+' Ø'+RC.tie.top.d+' top','Ø'+RC.tie.stir.d+' @ '+RC.tie.stir.s*1000+' mm'],
     [RC.beam.name+' floor beam',RC.beam.b*100+' × '+RC.beam.h*100+' cm',RC.beam.bot.n+' Ø'+RC.beam.bot.d+' bottom · '+RC.beam.top.n+' Ø'+RC.beam.top.d+' top','Ø'+RC.beam.stir.d+' @ '+RC.beam.stir.s*1000+' mm'],
     [RC.slab.name+' solid slab',RC.slab.t*100+' cm','Bottom Ø'+RC.slab.bot.d+' @ '+RC.slab.bot.s*1000+' both ways','Top Ø'+RC.slab.top.d+' @ '+RC.slab.top.s*1000+' both ways']];
-  const ws0=XLSX.utils.aoa_to_sheet(readme);ws0['!cols']=[{wch:26},{wch:40},{wch:46},{wch:30}];XLSX.utils.book_append_sheet(wb,ws0,'Read me');
+  const ws0=XL.utils.aoa_to_sheet(readme);ws0.noHead=true;ws0.titleRows=2;ws0['!cols']=[{wch:26},{wch:40},{wch:46},{wch:30}];XL.utils.book_append_sheet(wb,ws0,'Read me');
   const head=['Mark','Member','Location','Ø (mm)','Shape','a (mm)','b (mm)','c (mm)','No. of bars','Length each (m)','Total length (m)','Weight (kg)','Note'];const rows=[head];
   R.forEach((r,i)=>{const n=i+2,g=r.seg.map(v=>Math.round(v*1000));rows.push([r.mark,r.member,r.loc,r.d,r.shape+(/Closed/.test(r.shape)?' (a × b, 135° hooks)':''),g[0]??'',g[1]??'',g[2]??'',r.no,r.len,{f:`I${n}*J${n}`},{f:`ROUND(K${n}*D${n}^2/162,1)`},r.note])});
   const last=R.length+1;rows.push([]);rows.push(['TOTAL','','','','','','','','','',{f:`SUM(K2:K${last})`},{f:`SUM(L2:L${last})`}]);
-  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:9},{wch:36},{wch:32},{wch:7},{wch:30},{wch:8},{wch:8},{wch:8},{wch:11},{wch:14},{wch:15},{wch:12},{wch:16}];ws['!autofilter']={ref:`A1:M${last}`};XLSX.utils.book_append_sheet(wb,ws,'BBS');
+  const ws=XL.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:9},{wch:36},{wch:32},{wch:7},{wch:30},{wch:8},{wch:8},{wch:8},{wch:11},{wch:14},{wch:15},{wch:12},{wch:16}];ws['!autofilter']={ref:`A1:M${last}`};XL.utils.book_append_sheet(wb,ws,'BBS');
   const ds=[...new Set(R.map(r=>r.d))].sort((a,b)=>a-b);const sm=[['Ø (mm)','kg/m','Total length (m)','Weight (kg)','Weight (t)','+5% waste & laps (t)','12 m bars (no.)']];
   ds.forEach((d,i)=>{const n=i+2;sm.push([d,{f:`ROUND(A${n}^2/162,3)`},{f:`SUMIF(BBS!D:D,A${n},BBS!K:K)`},{f:`SUMIF(BBS!D:D,A${n},BBS!L:L)`},{f:`ROUND(D${n}/1000,2)`},{f:`ROUND(E${n}*1.05,2)`},{f:`ROUNDUP(C${n}*1.05/12,0)`}])});const L2=ds.length+1;sm.push(['TOTAL','',{f:`SUM(C2:C${L2})`},{f:`SUM(D2:D${L2})`},{f:`SUM(E2:E${L2})`},{f:`SUM(F2:F${L2})`},{f:`SUM(G2:G${L2})`}]);
-  const ws2=XLSX.utils.aoa_to_sheet(sm);ws2['!cols']=[{wch:10},{wch:8},{wch:16},{wch:13},{wch:11},{wch:20},{wch:16}];XLSX.utils.book_append_sheet(wb,ws2,'Summary by diameter');
-  XLSX.writeFile(wb,'R151_Bar_Bending_Schedule.xlsx');setHint('Bar schedule downloaded')}
+  const ws2=XL.utils.aoa_to_sheet(sm);ws2['!cols']=[{wch:10},{wch:8},{wch:16},{wch:13},{wch:11},{wch:20},{wch:16}];XL.utils.book_append_sheet(wb,ws2,'Summary by diameter');
+  await XL.writeFile(wb,'R151_Bar_Bending_Schedule.xlsx');setHint('Bar schedule downloaded')}
+/* Sweilam Engineering sheet template — from SE-BORDER-A1.dxf, plotted at half scale on A3 */
+function seFrame(doc,o){const T=(x,y)=>[x/2,(594-y)/2],NAVY=[8,26,51],BLUE=[47,95,158];
+  const F=(pt,b)=>{doc.setFont('times',b?'bold':'normal');doc.setFontSize(pt)},L=(x1,y1,x2,y2,w)=>{const a=T(x1,y1),b=T(x2,y2);doc.setLineWidth(w||.18);doc.line(a[0],a[1],b[0],b[1])};
+  const tx=(t,x,y,pt,b,al,col)=>{F(pt,b);doc.setTextColor(...(col||[0,0,0]));const p=T(x,y);doc.text(String(t),p[0],p[1],{align:al||'left'});doc.setTextColor(0,0,0)};
+  const fit=(t,x,y,pt,b,maxW)=>{F(pt,b);let s=pt;while(s>4&&doc.getTextWidth(String(t))>maxW/2){s-=.25;F(s,b)}const p=T(x,y);doc.text(String(t),p[0],p[1])};
+  const fillPoly=(pts,col)=>{doc.setFillColor(...col);const q=pts.map(p=>T(p[0],p[1]));const d=[];for(let i=1;i<q.length;i++)d.push([q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]]);doc.lines(d,q[0][0],q[0][1],[1,1],'F',true)};
+  const arc=(p,q,bl,n)=>{const th=4*Math.atan(bl),dx=q[0]-p[0],dy=q[1]-p[1],c=Math.hypot(dx,dy),r=c/(2*Math.sin(th/2)),h=r*Math.cos(th/2),cx=(p[0]+q[0])/2-dy/c*h,cy=(p[1]+q[1])/2+dx/c*h,a0=Math.atan2(p[1]-cy,p[0]-cx),R=Math.abs(r),out=[];for(let i=1;i<=n;i++){const a=a0+th*i/n;out.push([cx+R*Math.cos(a),cy+R*Math.sin(a)])}return out};
+  const bulgePoly=v=>{const pts=[[v[0][0],v[0][1]]];for(let i=0;i<v.length;i++){const p=v[i],q=v[(i+1)%v.length];if(p[2])pts.push(...arc(p,q,p[2],14));else if(i+1<v.length)pts.push([q[0],q[1]])}return pts};
+  doc.setDrawColor(0);doc.setLineDashPattern([],0);
+  // sheet edge, border, title strip
+  doc.setDrawColor(150);doc.setLineWidth(.1);doc.rect(0,0,420.5,297);doc.setDrawColor(0);
+  const b0=T(20,584),b1=T(831,10);doc.setLineWidth(.5);doc.rect(b0[0],b0[1],b1[0]-b0[0],b1[1]-b0[1]);
+  L(20,62,831,62,.35);fillPoly([[20,62],[831,62],[831,63.6],[20,63.6]],NAVY);
+  [174.09,376.84,547.15,636.36].forEach(x=>L(x,10,x,62,.35));
+  // logo
+  fillPoly(bulgePoly([[26,54],[26,37.6875],[38,37.6875,1],[38,41.0625,-1],[38,48.1875],[50,48.1875],[50,54]]),NAVY);
+  fillPoly(bulgePoly([[26,30],[50,30],[50,46.3125],[38,46.3125,1],[38,42.9375,-1],[38,35.8125],[26,35.8125]]),BLUE);
+  tx('SWEILAM',55,46.8,15.4,1,'left',NAVY);F(5.4,1);doc.setCharSpace(1.2);tx('ENGINEERING',55,42.4,5.4,1,'left',BLUE);doc.setCharSpace(0);
+  L(55,40.4,170.09,40.4,.12);tx('Civil · Infrastructure · Surveying · Quantity Surveying',55,36.6,5);tx('+20 101 005 5662   |   Hasansweilam@gmail.com',55,33.2,5);tx('Ismailia, Egypt',55,29.8,5);
+  tx('Eng. Hasan Mohamed Sweilam, Civil Engineer',26,14,5.2,0,'left',[90,90,90]);
+  // project / client / location
+  tx('PROJECT',176.09,58.2,4.6,1,'left',[100,100,100]);fit(o.project||'',178,46.5,11,1,195);L(174.09,40,376.84,40,.12);
+  tx('CLIENT',176.09,36.2,4.6,1,'left',[100,100,100]);fit(o.client||'',178,29.5,8,0,195);L(174.09,25,376.84,25,.12);
+  tx('LOCATION',176.09,21.2,4.6,1,'left',[100,100,100]);fit(o.location||'',178,14.5,7,0,195);
+  // revisions
+  tx('REVISIONS',378.84,58.2,4.6,1,'left',[100,100,100]);L(376.84,55.5,547.15,55.5,.12);L(376.84,50,547.15,50,.12);
+  [['NO.',386.2],['DATE',414.31],['DESCRIPTION',477.32],['BY',534.38]].forEach(([t,x])=>tx(t,x,51.9,4.4,1,'center',[100,100,100]));
+  [395.57,433.04,521.60].forEach(x=>L(x,10,x,55.5,.12));[42,34,26,18].forEach(y=>L(376.84,y,547.15,y,.12));
+  (o.revs||[]).slice(0,5).forEach((r,i)=>{const y=44.6-i*8;tx(r[0],386.2,y,6,0,'center');tx(r[1],414.31,y,6,0,'center');fit(r[2],436,y,6,0,84);tx(r[3],534.38,y,6,0,'center')});
+  // seal
+  tx("ENGINEER'S SEAL",591.76,58.2,4.6,1,'center',[100,100,100]);doc.setLineDashPattern([1.2,.8],0);const sc=T(591.76,33);doc.setLineWidth(.2);doc.circle(sc[0],sc[1],8.5);doc.setLineDashPattern([],0);
+  // sheet title block
+  tx('SHEET TITLE',638.36,58.2,4.6,1,'left',[100,100,100]);let tsz=8.5;F(tsz,1);let tl=doc.splitTextToSize(o.title||'',93);if(tl.length>1){tsz=6.8;F(tsz,1);tl=doc.splitTextToSize(o.title||'',93);while(tl.length>2&&tsz>5){tsz-=.4;F(tsz,1);tl=doc.splitTextToSize(o.title||'',93)}}tl.slice(0,2).forEach((l,i)=>{const p=T(640,tl.length>1?52.4-i*5:50);doc.text(l,p[0],p[1])});
+  L(636.36,45,831,45,.12);L(760.93,10,760.93,45,.12);L(698.64,10,698.64,45,.12);L(636.36,33.33,760.93,33.33,.12);L(636.36,21.67,760.93,21.67,.12);
+  const cell=(l,v,x,y)=>{tx(l,x,y,4.4,1,'left',[100,100,100]);fit(v||'',x+1,y-7.2,6.6,0,58)};
+  cell('PROJECT NO.',o.projNo,638.36,41.5);cell('DATE',o.date,700.64,41.5);cell('SCALE',o.scale,638.36,29.83);cell('DRAWN',o.drawn,700.64,29.83);cell('CHECKED',o.checked,638.36,18.17);cell('APPROVED',o.approved,700.64,18.17);
+  fillPoly([[760.93,39],[831,39],[831,45],[760.93,45]],NAVY);tx('SHEET NO.',795.96,40.8,4.8,1,'center',[255,255,255]);
+  tx(o.no||'',795.96,23,19,1,'center',NAVY);if(o.total)tx('Sheet '+o.idx+' of '+o.total,795.96,13,6,0,'center');
+  // footer
+  tx('© SWEILAM ENGINEERING. THIS DRAWING IS THE PROPERTY OF SWEILAM ENGINEERING AND MAY NOT BE COPIED OR USED WITHOUT WRITTEN PERMISSION. DO NOT SCALE DRAWING.',831,4.5,4.6,0,'right',[90,90,90]);
+  tx('A3  420 × 297 mm  |  plot 1:1 (half-size of A1)',20,4.5,4.6,0,'left',[90,90,90]);
+  doc.setDrawColor(0);doc.setFillColor(0);doc.setTextColor(0)}
+/* content area above the title strip, in mm on A3 */
+const SE_AREA={x0:11,y0:6,x1:414.5,y1:263.5};
 async function exportRCpdf(){setHint('Drawing the structural sheets…');try{await loadLib(JSPDF_URL,()=>window.jspdf)}catch(e){setHint('Could not load the PDF library');return}
   const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a3'});
   const R=computeBBS(),T=bbsTotals(R),c=RC.cover,cs=RC.coverS,cF=RC.coverF,cl=RC.col,bm=RC.beam,tb=RC.tie,sl=RC.slab,ft=RC.foot,stp=RC.stair;
@@ -1696,32 +1811,33 @@ async function exportRCpdf(){setHint('Drawing the structural sheets…');try{awa
   for(let i=0;i<NB;i++)SH.push(['S-'+String(6+i).padStart(2,'0'),'Bar bending schedule'+(NB>1?' ('+(i+1)+' of '+NB+')':''),'—']);
   const NS=SH.length,X0=20,Y0=10,X1=410,Y1=287,SX=316;let cur=-1;
   // ---------- the template (border + right-hand title strip) ----------
-  function frame(notes){cur++;if(cur)doc.addPage();const [no,title,scale]=SH[cur];DASH();doc.setDrawColor(0);doc.setTextColor(0);
-    LW(.25);doc.rect(7,5,406,287);LW(.8);doc.rect(X0,Y0,X1-X0,Y1-Y0);LW(.5);ln(SX,Y0,SX,Y1);const W=X1-SX,xi=SX+3,wi=W-6;
-    const hline=(y,w)=>{LW(w||.3);ln(SX,y,X1,y)};
-    F(10,1);TX('NOTES',xi,Y0+5.5);hline(Y0+8);
-    let sz=9,lines;for(;sz>=6.5;sz-=.5){F(sz);lines=[];(notes||[]).forEach((n,i)=>{const L=doc.splitTextToSize((notes.length>1?(i+1)+'. ':'')+n,wi);lines.push(...L,'')});if(lines.length*sz*.42<150-Y0-12)break}
-    F(sz);let y=Y0+13;lines.forEach(l=>{TX(l,xi,y);y+=sz*.42});
-    // revisions
-    let ry=158;hline(ry,.5);F(8,1);TX('REVISIONS',xi,ry+4.5);hline(ry+6,.2);const rc=[[SX,'Rev'],[SX+10,'Date'],[SX+31,'Description'],[SX+74,'By']];F(7.5,1);rc.forEach(([x,t])=>TX(t,x+1.5,ry+10.2));hline(ry+12,.2);F(8);[['0',PROJ.date,'First issue','H.S.']].forEach((r,j)=>r.forEach((t,i)=>TX(t,rc[i][0]+1.5,ry+16.5+j*6)));hline(ry+18,.2);hline(ry+24,.2);rc.slice(1).forEach(([x])=>{LW(.2);ln(x,ry+6,x,ry+24)});
-    // office
-    let oy=ry+24;hline(oy,.5);LW(.6);doc.rect(xi,oy+3,17,17);F(15,1);TX('SE',xi+8.5,oy+14.2,{align:'center'});F(13,1);TX('SWEILAM',xi+21,oy+10);TX('ENGINEERING',xi+21,oy+17);
-    // project
-    let py=oy+23;hline(py,.5);F(7);TX('PROJECT',xi,py+3.8);F(12,1);TX(PROJ.name,xi,py+9.5);F(9);TX('Residential building — Ground + '+(NF-1)+' typical floors',xi,py+14.5);
-    // drawing title
-    let dy=py+17;hline(dy,.5);F(7);TX('DRAWING TITLE',xi,dy+3.8);F(11,1);const tl=doc.splitTextToSize(title,wi);tl.slice(0,2).forEach((l,i)=>TX(l,xi,dy+9.5+i*4.8));
-    // info grid
-    let gy=dy+19;hline(gy,.5);const cell=(x,y,l,v)=>{F(6.5);TX(l,x+1.5,y+3);F(9);TX(v,x+1.5,y+7.2)};
-    [['SCALE',scale,'DATE',PROJ.date],['DESIGNED','Eng. H. Sweilam','DRAWN','Eng. H. Sweilam'],['CHECKED','','APPROVED','']].forEach((r,i)=>{const yy=gy+i*8.5;cell(SX,yy,r[0],r[1]);cell(SX+W/2,yy,r[2],r[3]);hline(yy+8.5,.2)});LW(.2);ln(SX+W/2,gy,SX+W/2,gy+25.5);
-    let sy=gy+25.5;hline(sy,.5);F(6.5);TX('DRAWING No.',xi,sy+3.2);F(17,1);TX(no,xi,Y1-2.5);F(9);TX('Sheet '+(cur+1)+' of '+NS,X1-3,Y1-2.5,{align:'right'})}
+  const INFO={project:PROJ.name,client:PROJ.client||'',location:PROJ.location||'Site at 30.169908 N, 31.690665 E',projNo:PROJ.no||'R151',date:PROJ.date,drawn:'Eng. H. Sweilam',revs:[['0',PROJ.date,'First issue','H.S.']]};let inT=false;
+  function frame(notes){cur++;if(inT){doc.restoreGraphicsState();inT=false}if(cur)doc.addPage();const [no,title,scale]=SH[cur];
+    seFrame(doc,{...INFO,title,no,scale,idx:cur+1,total:NS});
+    const k=72/25.4,H=297*k,A=SE_AREA,s=Math.min((A.x1-A.x0)/390,(A.y1-A.y0)/277),ox=A.x0+((A.x1-A.x0)-390*s)/2,oy=A.y0;
+    doc.saveGraphicsState();inT=true;doc.setCurrentTransformationMatrix(new doc.Matrix(s,0,0,s,k*(ox-20*s),H*(1-s)-k*(oy-10*s)));
+    const W=X1-SX,xi=SX+3,wi=W-6;LW(.35);doc.rect(SX,Y0,W,Y1-Y0);F(10,1);TX('NOTES',xi,Y0+5.5);LW(.3);ln(SX,Y0+8,X1,Y0+8);
+    let sz=9.5,lines;for(;sz>=6.5;sz-=.5){F(sz);lines=[];(notes||[]).forEach((n,i)=>{const L=doc.splitTextToSize((notes.length>1?(i+1)+'. ':'')+n,wi);lines.push(...L,'')});if(lines.length*sz*.42<Y1-Y0-16)break}
+    F(sz);let y=Y0+13;lines.forEach(l=>{TX(l,xi,y);y+=sz*.42})}
   const vtitle=(x,y,t,s)=>{F(11,1);TX(t,x,y);const w=doc.getTextWidth(t);LW(.4);ln(x,y+1.3,x+w,y+1.3);LW(.15);ln(x,y+2.3,x+w,y+2.3);if(s){F(8.5);TX('Scale '+s,x,y+6.5)}};
   const bubble=(x,y,t)=>{LW(.25);doc.circle(x,y,3.4);F(9,1);TX(t,x,y+1.3,{align:'center'})};
   const tick=(x,y)=>{LW(.35);ln(x-.9,y+.9,x+.9,y-.9)};
   const dimH=(x1,x2,y,t,up)=>{LW(.12);ln(x1,y,x2,y);tick(x1,y);tick(x2,y);ln(x1,y-1.5,x1,y+1.5);ln(x2,y-1.5,x2,y+1.5);F(7.5);TX(t,(x1+x2)/2,up===false?y+3.3:y-1,{align:'center'})};
   const dimV=(x,y1,y2,t)=>{LW(.12);ln(x,y1,x,y2);tick(x,y1);tick(x,y2);ln(x-1.5,y1,x+1.5,y1);ln(x-1.5,y2,x+1.5,y2);F(7.5);TX(t,x-1,(y1+y2)/2,{align:'center',angle:90})};
-  const leader=(x,y,tx,ty,t,al)=>{LW(.15);ln(x,y,tx,ty);doc.circle(x,y,.45,'F');F(8.5);TX(t,al==='right'?tx-1:tx+1,ty+1,{align:al||'left'})};
-  const dot=(x,y,d,k)=>doc.circle(x,y,Math.max(.35,d/2000*k),'F');
-  const bar=(pts,w)=>{LW(w||.45);for(let i=0;i+1<pts.length;i++)ln(pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1])};
+  const leader=(x,y,tx,ty,t,al)=>{if(!t)return;const R=al==='right',dir=R?-1:1,land=4;
+    // MLeader: closed arrowhead on the object, leader line to a horizontal landing, boxed bar mark + text on the landing
+    const ex=tx,ey=ty,ang=Math.atan2(y-ey,x-ex),ah=1.6,aw=.55;LW(.18);ln(ex,ey,x-Math.cos(ang)*ah*.8,y-Math.sin(ang)*ah*.8);
+    doc.setFillColor(0);doc.triangle(x,y,x-Math.cos(ang)*ah+Math.sin(ang)*aw,y-Math.sin(ang)*ah-Math.cos(ang)*aw,x-Math.cos(ang)*ah-Math.sin(ang)*aw,y-Math.sin(ang)*ah+Math.cos(ang)*aw,'F');
+    ln(ex,ey,ex+dir*land,ey);let cx=ex+dir*(land+1);const m=String(t).match(/^([A-Z]{1,3}\d?-[\w]+|[A-Z]{1,3}\d?n?-\d+)\s+(.*)$/);F(8.5);
+    if(m){F(8,1);const mw=doc.getTextWidth(m[1])+3;const bx=R?cx-mw:cx;LW(.25);doc.roundedRect(bx,ey-2.4,mw,4.8,1,1,'S');TX(m[1],bx+mw/2,ey+1,{align:'center'});F(8.5);cx=R?bx-1.5:bx+mw+1.5;TX(m[2],cx,ey+1,{align:R?'right':'left'})}
+    else TX(t,cx,ey+1,{align:R?'right':'left'})};
+  const dot=(x,y,d,k)=>doc.circle(x,y,Math.max(.6,d/2000*k),'F');
+  const bar=(pts,w,r)=>{LW(w||.5);doc.setLineCap('round');r=r===undefined?1.1:r;let cur=pts[0];
+    for(let i=1;i<pts.length-1;i++){const a=pts[i-1],b=pts[i],c=pts[i+1],l1=Math.hypot(a[0]-b[0],a[1]-b[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1]);if(!l1||!l2||!r){ln(cur[0],cur[1],b[0],b[1]);cur=b;continue}
+      const u=[(a[0]-b[0])/l1,(a[1]-b[1])/l1],v=[(c[0]-b[0])/l2,(c[1]-b[1])/l2],ang=Math.acos(Math.max(-1,Math.min(1,u[0]*v[0]+u[1]*v[1]))),t=Math.min(r/Math.tan(ang/2),l1*.45,l2*.45),p1=[b[0]+u[0]*t,b[1]+u[1]*t],p2=[b[0]+v[0]*t,b[1]+v[1]*t];
+      ln(cur[0],cur[1],p1[0],p1[1]);let q=p1;for(let k=1;k<=8;k++){const z=k/8,x=(1-z)*(1-z)*p1[0]+2*z*(1-z)*b[0]+z*z*p2[0],y=(1-z)*(1-z)*p1[1]+2*z*(1-z)*b[1]+z*z*p2[1];ln(q[0],q[1],x,y);q=[x,y]}cur=p2}
+    const e=pts[pts.length-1];ln(cur[0],cur[1],e[0],e[1]);doc.setLineCap('butt')};
+  const link=(x,y,w,h,lw)=>{LW(lw||.3);doc.roundedRect(x,y,w,h,Math.min(1.2,w/5),Math.min(1.2,w/5),'S');bar([[x+1.6,y],[x+4.2,y+2.6]],lw||.3,0);bar([[x,y+1.6],[x+2.6,y+4.2]],lw||.3,0)};
   const brk=(x,y1,y2)=>{LW(.15);const m=(y1+y2)/2;bar([[x,y1],[x,m-2],[x+1.5,m-1],[x-1.5,m+1],[x,m+2],[x,y2]],.15)};
   const table=(x,y,cw,rows,rh,hd)=>{rows.forEach((r,j)=>{let xx=x;const yy=y+j*rh;F(8.5,hd&&j===0);r.forEach((t,i)=>{LW(j===0&&hd?.3:.15);doc.rect(xx,yy,cw[i],rh);const L=doc.splitTextToSize(String(t),cw[i]-2.5);L.slice(0,2).forEach((l,k)=>TX(l,xx+1.3,yy+(L.length>1?rh/2-1+k*3.4:rh/2+1.3)));xx+=cw[i]})})};
   // plan helpers
@@ -1764,9 +1880,12 @@ async function exportRCpdf(){setHint('Drawing the structural sheets…');try{awa
     vtitle(52,44+H+14,'FOUNDATION PLAN','1:125');F(8.5);TX('Footings F1 (full lines), tie beams TB1 (dashed), columns C1 (solid).',52,44+H+25);
     // F1 plan 1:40
     const k=25,X=226,Y=44,B=ft.B*k,Lf=ft.L*k,nb=Math.floor((ft.B-2*cF)/ft.bot.s)+1;LW(.4);doc.rect(X,Y,B,Lf);doc.setFillColor(200);doc.rect(X+(ft.B-cl.b)/2*k,Y+(ft.L-cl.h)/2*k,cl.b*k,cl.h*k,'FD');
-    LW(.18);for(let i=0;i<nb;i++){const o=(cF+i*ft.bot.s)*k;ln(X+o,Y+cF*k,X+o,Y+Lf-cF*k);ln(X+cF*k,Y+o,X+B-cF*k,Y+o)}
+    LW(.12);DASH([.8,.8]);for(let i=0;i<nb;i++){const o=(cF+i*ft.bot.s)*k;ln(X+o,Y+cF*k,X+o,Y+Lf-cF*k);ln(X+cF*k,Y+o,X+B-cF*k,Y+o)}DASH();
+    bar([[X+cF*k,Y+Lf*.32],[X+B-cF*k,Y+Lf*.32]],.6,0);bar([[X+B*.68,Y+cF*k],[X+B*.68,Y+Lf-cF*k]],.6,0);
+    LW(.2);ln(X+B*.2,Y+cF*k,X+B*.2,Y+Lf-cF*k);[Y+cF*k,Y+Lf-cF*k].forEach(y=>{ln(X+B*.2-1.2,y-1.2,X+B*.2+1.2,y+1.2)});doc.circle(X+B*.2,Y+Lf*.32,.9,'S');
+    ln(X+cF*k,Y+Lf*.85,X+B-cF*k,Y+Lf*.85);[X+cF*k,X+B-cF*k].forEach(x=>{ln(x-1.2,Y+Lf*.85-1.2,x+1.2,Y+Lf*.85+1.2)});doc.circle(X+B*.68,Y+Lf*.85,.9,'S');
     dimH(X,X+B,Y+Lf+5,String(mm(ft.B)),false);dimV(X+B+5,Y,Y+Lf,String(mm(ft.L)));
-    leader(X+B*.62,Y+cF*k,X+B+9,Y-3,'F1-01');leader(X+cF*k,Y+Lf*.7,X-3,Y+Lf+11,'F1-02','right');
+    leader(X+B*.45,Y+Lf*.32,X+B+9,Y-3,'F1-01');leader(X+B*.68,Y+Lf*.6,X-3,Y+Lf+11,'F1-02','right');
     vtitle(X,Y+Lf+18,'F1 — PLAN','1:40');F(8.5);TX(['F1-01  '+nb+' Ø'+ft.bot.d+' @ '+mm(ft.bot.s)+'  bottom, short direction','F1-02  '+nb+' Ø'+ft.bot.d+' @ '+mm(ft.bot.s)+'  bottom, long direction','U-bars: ends bent up to top cover'],X,Y+Lf+31);
     // F1 section 1:40
     const sx=X,sy=172,t=ft.t*k,pc=ft.pc*k,nh=1.0*k,ch=cl.h*k,cx=sx+B/2;LW(.35);doc.setFillColor(225);doc.rect(sx-.1*k,sy+t,B+.2*k,pc,'FD');LW(.5);doc.rect(sx,sy,B,t);doc.rect(cx-ch/2,sy-nh,ch,nh);
@@ -1783,9 +1902,9 @@ async function exportRCpdf(){setHint('Drawing the structural sheets…');try{awa
   {F(11,1);TX('COLUMN SCHEDULE',X0+10,Y0+12);const lv=[['Neck','T.O.F. to ±0.00']].concat(P.floors.slice(0,NF).map((f,i)=>[f,'+'+(i*FH).toFixed(2)+' to +'+((i+1)*FH).toFixed(2)]));
     table(X0+10,Y0+16,[26,40,16,26,30,32,32,30],[['Level','From - to (m)','No.','Size (mm)','Main bars','Ties, end zones','Ties, middle','Splice'],...lv.map(([a,b],j)=>[a,b,COLS.length,mm(cl.b)+' × '+mm(cl.h),cl.main.n+' Ø'+cl.main.d,'Ø'+cl.stir.d+' @ '+mm(cl.stir.sE),'Ø'+cl.stir.d+' @ '+mm(cl.stir.s),j?'lap '+RC.lapD+'Ø':'L-bars in F1'])],7.5,true);
     // section 1:10
-    const k=100,X=X0+28,Y=110,b=cl.b*k,h=cl.h*k;LW(.6);doc.rect(X,Y,b,h);LW(.4);doc.rect(X+c*k,Y+c*k,b-2*c*k,h-2*c*k);
+    const k=100,X=X0+28,Y=110,b=cl.b*k,h=cl.h*k;LW(.6);doc.rect(X,Y,b,h);link(X+c*k,Y+c*k,b-2*c*k,h-2*c*k,.4);
     const ex=cl.b/2-c-.012,ez=cl.h/2-c-.012,bp=[[-ex,-ez],[ex,-ez],[ex,ez],[-ex,ez],[-ex,0],[ex,0],[0,-ez],[0,ez]];bp.slice(0,cl.main.n).forEach(([x,z])=>dot(X+(cl.b/2+x)*k,Y+(cl.h/2+z)*k,cl.main.d,k));
-    bar([[X+c*k+2,Y+c*k],[X+c*k+2+5,Y+c*k+5]],.4);bar([[X+c*k,Y+c*k+2],[X+c*k+5,Y+c*k+7]],.4);bar([[X+c*k,Y+h/2],[X+b-c*k,Y+h/2]],.3);
+    bar([[X+c*k+3,Y+h/2+2.5],[X+c*k,Y+h/2],[X+b-c*k,Y+h/2],[X+b-c*k,Y+h/2+3]],.35,.8);
     dimH(X,X+b,Y+h+6,String(mm(cl.b)),false);dimV(X-6,Y,Y+h,String(mm(cl.h)));
     leader(X+(cl.b/2+ex)*k,Y+(cl.h/2-ez)*k,X+b+10,Y+4,cl.main.n+' Ø'+cl.main.d+' (Cn-01)');leader(X+b-c*k,Y+h*.3,X+b+10,Y+14,'Tie Ø'+cl.stir.d+', 135° hooks');leader(X+b*.5,Y+h/2,X+b+10,Y+h/2+4,'Cross-tie Ø'+cl.stir.d);leader(X+b-c*k*.5,Y+h-c*k*.5,X+b+10,Y+h-2,'Cover '+mm(c));
     vtitle(X,Y+h+20,'C1 — SECTION','1:10');
@@ -1800,17 +1919,17 @@ async function exportRCpdf(){setHint('Drawing the structural sheets…');try{awa
     slabAt(2.1,.5);slabAt(5.3,.6);slabAt(8.1,.6);brk(ex0-cw/2,yS(6.5),yS(6.5)-BRK);brk(ex0+cw/2,yS(6.5),yS(6.5)-BRK);
     // bars
     const xb=[ex0-cw/2+c*e,ex0+cw/2-c*e],lp=RC.lapD*cl.main.d/1000,yb=Y_(.6-.5+cF);
-    xb.forEach((x,i)=>{const s=i?1:-1;bar([[x-s*.3*e,yb-.6],[x,yb-.6],[x,Y_(2.1+lp)]],.45);bar([[x+s*.5,Y_(2.1)],[x+s*.5,Y_(5.3+lp)]],.45);bar([[x,Y_(5.3)],[x,yS(6.5)]],.45);bar([[x,yS(6.5)-BRK],[x,yS(8.1-cs)],[x-s*12*cl.main.d/1000*e,yS(8.1-cs)]],.45)});
+    xb.forEach((x,i)=>{const s=i?1:-1,xi=x-s*1.0;bar([[x-s*.3*e,yb-.6],[x,yb-.6],[x,Y_(2.1-.25)],[xi,Y_(2.1)],[xi,Y_(2.1+lp)]],.5,.6);bar([[x,Y_(2.1)],[x,Y_(5.3-.25)],[xi,Y_(5.3)],[xi,Y_(5.3+lp)]],.5,.6);bar([[x,Y_(5.3)],[x,yS(6.5)]],.5);bar([[x,yS(6.5)-BRK],[x,yS(8.1-cs)],[x-s*12*cl.main.d/1000*e,yS(8.1-cs)]],.45)});
     LW(.15);const ties=(m0,m1,inS)=>{const lo=.5;for(let m=m0+.05;m<m1;m+=(m-m0<lo||m1-m<lo?cl.stir.sE:cl.stir.s))ln(xb[0],yS(m),xb[1],yS(m))};
     [.25,.45].forEach(m=>ln(xb[0],Y_(m),xb[1],Y_(m)));ties(.6,2.1);ties(2.1,5.3);ties(5.3,6.5);ties(6.5,8.1);
     // labels
-    const lx=ex0+cw/2+30;leader(xb[1],Y_(1.2),lx,Y_(1.2),'C1-00 starter bars, L-shaped, 300 foot on mesh');leader(xb[1]+.5,Y_(2.1+lp*.5),lx,Y_(2.6)-2,'Lap '+RC.lapD+'Ø = '+mm(lp)+' above slab');leader(xb[1],Y_(3.7),lx,Y_(3.7),'Ties Ø'+cl.stir.d+' @ '+mm(cl.stir.s)+' (middle zone)');leader(xb[1],Y_(4.95),lx,Y_(4.75),'Ties Ø'+cl.stir.d+' @ '+mm(cl.stir.sE)+' (end zone 500, and in joint)');
+    const lx=ex0+cw/2+30;leader(xb[1],Y_(1.2),lx,Y_(1.2),'C1-00 starter bars, L-shaped, 300 foot on mesh');leader(xb[1]-1,Y_(2.1+lp*.5),lx,Y_(2.6)-2,'Lap '+RC.lapD+'Ø = '+mm(lp)+'; lower bars cranked 1:6 inside');leader(xb[1],Y_(3.7),lx,Y_(3.7),'Ties Ø'+cl.stir.d+' @ '+mm(cl.stir.s)+' (middle zone)');leader(xb[1],Y_(4.95),lx,Y_(4.75),'Ties Ø'+cl.stir.d+' @ '+mm(cl.stir.sE)+' (end zone 500, and in joint)');
     leader(xb[1],yS(7.4),lx,yS(7.4),'C'+NF+'-01 '+cl.main.n+' Ø'+cl.main.d);leader(xb[0]-6,yS(8.1-cs),lx,yS(8.1)-6,'Bend 90° into roof slab, 12Ø = '+mm(12*cl.main.d/1000));leader(ex0+ft.B/2*e-4,Y_(.35),lx,Y_(.35)+2,'F1 (see S-01)');
     const lvl=(m,t)=>{const y=yS(m),x=ex0-cw/2-28;LW(.2);ln(x,y,x+5,y);doc.triangle(x+1,y-2,x+3,y,x+5,y-2,'S');F(8);TX(t,x-1,y-.5,{align:'right'})};
     lvl(2.1,'±0.00 G.F.L.');lvl(5.3,'+'+FH.toFixed(2));lvl(.6,'-1.50 T.O.F.');lvl(8.1,'+'+(NF*FH).toFixed(2)+' roof');
     vtitle(ex0-70,Y0+86,'C1 — TYPICAL ELEVATION','1:50 (storeys shortened)');
     // tie shapes
-    const tx=X0+28,ty2=225;vtitle(tx,ty2-12,'TIE AND CROSS-TIE SHAPES','N.T.S.');LW(.45);doc.rect(tx,ty2,18,30);bar([[tx+2,ty2],[tx+6,ty2+4]],.45);bar([[tx,ty2+2],[tx+4,ty2+6]],.45);F(8);TX(mm(cl.b-2*c),tx+9,ty2-1.5,{align:'center'});TX(mm(cl.h-2*c),tx+20,ty2+15);
+    const tx=X0+28,ty2=225;vtitle(tx,ty2-12,'TIE AND CROSS-TIE SHAPES','N.T.S.');link(tx,ty2,18,30,.45);F(8);TX(mm(cl.b-2*c),tx+9,ty2-1.5,{align:'center'});TX(mm(cl.h-2*c),tx+20,ty2+15);
     bar([[tx+36,ty2+15],[tx+56,ty2+15]],.45);bar([[tx+36,ty2+15],[tx+39,ty2+18.5]],.45);bar([[tx+56,ty2+15],[tx+56,ty2+19]],.45);TX('135° hook',tx+33,ty2+23);TX('90° hook',tx+51,ty2+23);TX('Closed tie, 135° hooks, 10Ø ext.',tx,ty2+36);TX('Cross-tie',tx+36,ty2+10)}
   /* ================= S-03 BEAMS ================= */
   frame(['Typical continuous beam B1 '+mm(bm.b)+' × '+mm(bm.h)+' on the column grid; spans as per the plan (L = clear span).','Bottom bars bend up 90° into end columns ('+mm(RC.anchor)+' mm) and lap over interior supports.','Top hanger bars run continuous and bend down 90° into end columns.','Extra top bars: L/3 each side of interior supports, L/4 at end supports with a 90° bend into the column.','Stirrups Ø'+bm.stir.d+' @ '+mm(bm.stir.sE)+' over 2h from the support face, @ '+mm(bm.stir.s)+' elsewhere.','Tie beams TB1 follow the same bending rules.']);
@@ -1837,7 +1956,7 @@ async function exportRCpdf(){setHint('Drawing the structural sheets…');try{awa
     const lab=(px,py,row,t)=>{F(8.5);const w=doc.getTextWidth(t)+2;let tx=Math.min(px+4,SX-4-w);leader(px,py,tx,row,t)};
     lab(u(1.25),v(c+.02),Yt-18,'B-04  '+bm.xtop.n+' Ø'+bm.xtop.d+' extra top, L/4, bent down 90° into the column');
     lab(u(cwd+L+.25),v(c+.02),Yt-26,'B-03  '+bm.xtop.n+' Ø'+bm.xtop.d+' extra top over interior support, L/3 each side');
-    lab(u(2.6),v(c),Yt-34,'B-02  '+bm.top.n+' Ø'+bm.top.d+' top hanger, continuous, bent down '+mm(an)+' at end columns');
+    lab(u(3.6),v(c),Yt-34,'B-02  '+bm.top.n+' Ø'+bm.top.d+' top hanger, continuous, bent down '+mm(an)+' at end columns');
     lab(u(2.3),v(bm.h-c),v(bm.h+dn)+7,'B-01  '+bm.bot.n+' Ø'+bm.bot.d+' bottom, bent up '+mm(an)+' at end columns, lapped '+RC.lapT+'Ø past interior supports');
     F(8);TX('End column',u(cwd/2),v(bm.h+dn)+4,{align:'center'});TX('Interior column',u(cwd*1.5+L),v(bm.h+dn)+4,{align:'center'});
     const by=v(bm.h+dn)+16;dimH(u(cwd),u(cwd+2*bm.h),by,'Ø'+bm.stir.d+' @ '+mm(bm.stir.sE),false);dimH(u(cwd+2*bm.h),u(cwd+L-2*bm.h),by,'Ø'+bm.stir.d+' @ '+mm(bm.stir.s)+'  (B-S)',false);dimH(u(cwd+L-2*bm.h),u(cwd+L),by,'Ø'+bm.stir.d+' @ '+mm(bm.stir.sE),false);dimH(u(2*cwd+L),u(2*cwd+L+2*bm.h),by,'2h = '+mm(2*bm.h),false);
@@ -1846,7 +1965,7 @@ async function exportRCpdf(){setHint('Drawing the structural sheets…');try{awa
     vtitle(X,by+22,'B1 — TYPICAL BEAM ELEVATION (END SPAN AND INTERIOR SUPPORT)','1:25');
     // sections 1:20
     const sec=(sx,sy,topN,title,isTB)=>{const K=50,b=(isTB?tb.b:bm.b)*K,hh=(isTB?tb.h:bm.h)*K,fl=.35*K,ts=(isTB?.15:sl.t)*K;LW(.5);ln(sx-fl,sy,sx+b+fl,sy);ln(sx-fl,sy+ts,sx,sy+ts);ln(sx+b,sy+ts,sx+b+fl,sy+ts);ln(sx,sy+ts,sx,sy+hh);ln(sx+b,sy+ts,sx+b,sy+hh);ln(sx,sy+hh,sx+b,sy+hh);brk(sx-fl,sy,sy+ts);brk(sx+b+fl,sy,sy+ts);
-      const cc=(isTB?.05:c)*K;LW(.4);doc.rect(sx+cc,sy+cc,b-2*cc,hh-2*cc);bar([[sx+cc+2,sy+cc],[sx+cc+5.5,sy+cc+3.5]],.4);
+      const cc=(isTB?.05:c)*K;link(sx+cc,sy+cc,b-2*cc,hh-2*cc,.4);
       const row=(n,d,y)=>{for(let i=0;i<n;i++)dot(sx+cc+1+(b-2*cc-2)*i/Math.max(1,n-1),y,d,K)};
       const B_=isTB?tb.bot:bm.bot;row(B_.n,B_.d,sy+hh-cc-1);topN.forEach(([n,d],j)=>row(n,d,sy+cc+1+j*0));
       for(let i=0;i<5;i++){dot(sx-fl+3+i*((fl-4)/4),sy+ts-cs*K-.6,sl.bot.d,K);dot(sx+b+1+i*((fl-4)/4)+.5,sy+ts-cs*K-.6,sl.bot.d,K)}
@@ -1881,7 +2000,7 @@ async function exportRCpdf(){setHint('Drawing the structural sheets…');try{awa
     // 1 hooks
     {const [x,y]=cell(0,0);const s=2.2;bar([[x+5,y+30],[x+40,y+30],[x+40,y+30-12*s]],.7);F(8.5);TX('12Ø',x+42,y+20);TX('90° hook',x+12,y+36);
       bar([[x+50,y+30],[x+80,y+30]],.7);doc.circle(x+80,y+26,4,'S');bar([[x+80,y+22],[x+72,y+22]],.7);TX('4Ø (65 min)',x+64,y+19);TX('180° hook',x+58,y+36);
-      LW(.7);doc.rect(x+12,y+50,22,30);bar([[x+14,y+50],[x+20,y+56]],.7);bar([[x+12,y+52],[x+18,y+58]],.7);TX('135° hooks, 10Ø (75 min)',x+38,y+62);TX('Closed stirrup / tie',x+38,y+57);
+      link(x+12,y+50,22,30,.7);TX('135° hooks, 10Ø (75 min)',x+38,y+62);TX('Closed stirrup / tie',x+38,y+57);
       table(x+4,y+84,[18,30,30],[['Ø (mm)','Bend dia.','90° ext. 12Ø'],...[8,10,12,16,18].map(d=>[d,(d<=16?(d<=10?5:4)*d:7*d)+' mm',12*d+' mm'])],6,true);
       vtitle(x+4,y+ch-6,'1. STANDARD HOOKS AND BENDS')}
     // 2 lap
@@ -1915,7 +2034,7 @@ async function exportRCpdf(){setHint('Drawing the structural sheets…');try{awa
   /* ================= BBS ================= */
   const cols=[['Mark',17],['Member',56],['Location',46],['Ø',8],['Shape and bend lengths (mm)',70],['No.',14],['L (m)',15],['Total (m)',19],['Weight (kg)',21]];
   const shape=(r,x,y,w)=>{const s=r.shape,g=r.seg.map(v=>String(mm(v))),m=y,l=x+8,rr=x+w-12,lab=(t,X,Y,a)=>{F(7);TX(t,X,Y,{align:a||'center'})};LW(.5);
-    if(/Closed/.test(s)){const a=l+14,b=rr-14;doc.rect(a,m-2.8,b-a,5.6);bar([[a,m-2.8],[a+2.6,m-.4]],.5);bar([[a+1.4,m-2.8],[a+4,m-.4]],.5);lab(g[0],(a+b)/2,m-3.6);lab(g[1],b+1.5,m+1,'left');lab('135°',a-1.5,m+1,'right')}
+    if(/Closed/.test(s)){const a=l+14,b=rr-14;link(a,m-2.8,b-a,5.6,.45);lab(g[0],(a+b)/2,m-3.6);lab(g[1],b+1.5,m+1,'left');lab('135°',a-1.5,m+1,'right')}
     else if(/Cross/.test(s)){bar([[l+6,m],[rr-6,m]]);bar([[l+6,m],[l+9,m+2.6]]);bar([[rr-6,m],[rr-6,m+3]]);lab(g[0],(l+rr)/2,m-1.2);lab('135°',l+4,m+3.8,'right');lab('90°',rr-4,m+3.8,'left')}
     else if(/U-bar|up both/.test(s)){bar([[l,m-3],[l,m+2.2],[rr,m+2.2],[rr,m-3]]);lab(g[0],l-1.2,m,'right');lab(g[1],(l+rr)/2,m+1.2);lab(g[2],rr+1.2,m,'left')}
     else if(/down both/.test(s)){bar([[l,m+3],[l,m-2.2],[rr,m-2.2],[rr,m+3]]);lab(g[0],l-1.2,m+2,'right');lab(g[1],(l+rr)/2,m-3);lab(g[2],rr+1.2,m+2,'left')}
@@ -1929,7 +2048,7 @@ async function exportRCpdf(){setHint('Drawing the structural sheets…');try{awa
     let y=BT-6,x=X0+6;F(8.5,1);cols.forEach(([h,w])=>{LW(.3);doc.rect(x,y,w,ROWH);TX(h,x+1.5,y+6.8);x+=w});y+=ROWH;F(8.5);
     let n=0;while(i<R.length&&n<PER){const r=R[i++];n++;x=X0+6;[r.mark,r.member,r.loc,r.d,'',r.no,r.len.toFixed(2),r.tot.toFixed(1),r.kg.toFixed(1)].forEach((t,j)=>{LW(.15);doc.rect(x,y,cols[j][1],ROWH);if(j===4){shape(r,x,y+ROWH/2,cols[j][1]);F(8.5)}else{const L=doc.splitTextToSize(String(t),cols[j][1]-2.5);if(L.length>1&&j<3){TX(L[0],x+1.5,y+4.6);TX(L[1],x+1.5,y+8.6)}else TX(L[0],j>=5?x+cols[j][1]-1.5:x+1.5,y+6.8,{align:j>=5?'right':'left'})}x+=cols[j][1]});y+=ROWH}
     if(last){x=X0+6;const wsum=cols.slice(0,8).reduce((a,c)=>a+c[1],0);F(9,1);LW(.3);doc.rect(x,y,wsum,ROWH);doc.rect(x+wsum,y,cols[8][1],ROWH);TX('TOTAL',x+1.5,y+5.3);TX((T.tot).toFixed(0),x+wsum+cols[8][1]-1.5,y+5.3,{align:'right'})}}
-  doc.save('R151_Structural_Drawings.pdf');setHint('Structural drawings downloaded')}
+  if(inT)doc.restoreGraphicsState();doc.save('R151_Structural_Drawings.pdf');setHint('Structural drawings downloaded')}
 
 /* =====================================================================
    TIMELINE · Primavera-style schedule (CPM, 6-day week, critical path, delay risks)
@@ -1986,12 +2105,12 @@ function renderTimeline(){const el=document.getElementById('tlModal');const A=tl
   <div class="tl-body"><table><thead><tr><th>ID</th><th>Activity</th><th>Dur</th><th>Start</th><th>Finish</th><th>Float</th><th>Resource</th><th>Predecessors</th><th class="g"><svg width="${W}" height="20"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#3a2a18"/><line x1="0" y1="0" x2="0" y2="6" stroke="#E9B47E" stroke-width="3"/></pattern></defs>${months}</svg></th></tr></thead><tbody>${rows}</tbody></table></div>
   <div class="tl-risk"><table><thead><tr><th>Risk</th><th>Affects</th><th>Probability</th><th>Impact (days)</th><th>Expected (days)</th></tr></thead><tbody>${TL_RISKS.map(r=>`<tr><td>${r.id} ${r.name}</td><td>${r.on.join(', ')}</td><td>${Math.round(r.p*100)}%</td><td>${r.days}</td><td>${Math.round(r.p*r.days)}</td></tr>`).join('')}</tbody></table></div>`;
   $('tlClose').onclick=()=>el.hidden=true;$('tlRisk').onclick=()=>{PTL.showRisk=!PTL.showRisk;renderTimeline()};$('tlStart').onchange=e=>{PTL.start=e.target.value||PTL.start;renderTimeline()};$('tlX').onclick=exportTimeline}
-async function exportTimeline(){try{await loadLib(XLSX_URL,()=>window.XLSX)}catch(e){return}const A=tlActivities();const exp={};TL_RISKS.forEach(r=>r.on.forEach(id=>{exp[id]=(exp[id]||0)+Math.round(r.days*r.p)}));cpm(A,PTL.showRisk?exp:null);
+async function exportTimeline(){const A=tlActivities();const exp={};TL_RISKS.forEach(r=>r.on.forEach(id=>{exp[id]=(exp[id]||0)+Math.round(r.days*r.p)}));cpm(A,PTL.showRisk?exp:null);
   const rows=[['Activity ID','WBS','Activity','Duration (wd)','Expected delay (wd)','Start','Finish','Total float (wd)','Critical','Resource','Predecessors']];A.forEach(a=>rows.push([a.id,a.wbs,a.name,a.d,exp[a.id]||0,fmtD(tlWorkDate(a.es)),fmtD(tlWorkDate(Math.max(a.es,a.ef-1))),a.tf,a.tf<=0&&a.d>0?'Yes':'',a.res,a.pred.map(p=>p.filter(x=>x!==undefined).join(' ')).join(', ')]));
-  const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:11},{wch:14},{wch:42},{wch:12},{wch:16},{wch:13},{wch:13},{wch:14},{wch:9},{wch:16},{wch:28}];XLSX.utils.book_append_sheet(wb,ws,'Schedule');
-  const rk=[['Risk','Description','Affects','Probability','Impact (days)','Expected (days)']];TL_RISKS.forEach((r,i)=>rk.push([r.id,r.name,r.on.join(', '),r.p,r.days,{f:`ROUND(D${i+2}*E${i+2},0)`}]));const ws2=XLSX.utils.aoa_to_sheet(rk);ws2['!cols']=[{wch:6},{wch:48},{wch:22},{wch:11},{wch:13},{wch:15}];XLSX.utils.book_append_sheet(wb,ws2,'Delay risks');
+  const wb=XL.utils.book_new();const ws=XL.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:11},{wch:14},{wch:42},{wch:12},{wch:16},{wch:13},{wch:13},{wch:14},{wch:9},{wch:16},{wch:28}];XL.utils.book_append_sheet(wb,ws,'Schedule');
+  const rk=[['Risk','Description','Affects','Probability','Impact (days)','Expected (days)']];TL_RISKS.forEach((r,i)=>rk.push([r.id,r.name,r.on.join(', '),r.p,r.days,{f:`ROUND(D${i+2}*E${i+2},0)`}]));const ws2=XL.utils.aoa_to_sheet(rk);ws2['!cols']=[{wch:6},{wch:48},{wch:22},{wch:11},{wch:13},{wch:15}];XL.utils.book_append_sheet(wb,ws2,'Delay risks');
   const sim=tlSim();const sm=[['Start',fmtD(tlWorkDate(0))],['Baseline finish',fmtD(tlWorkDate(sim.base))],['P50 finish',fmtD(tlWorkDate(sim.p50))],['P80 finish',fmtD(tlWorkDate(sim.p80))],['Worst case',fmtD(tlWorkDate(sim.worst))],['Calendar','6-day week, Friday off'],['Note','Durations are typical for a G+4 RC residential building; adjust to the contractor programme.']];
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sm),'Summary');XLSX.writeFile(wb,'R151_Timeline.xlsx')}
+  {const w3=XL.utils.aoa_to_sheet(sm);w3.noHead=true;w3['!cols']=[{wch:18},{wch:60}];XL.utils.book_append_sheet(wb,w3,'Summary')};await XL.writeFile(wb,'R151_Timeline.xlsx')}
 function exitBuild(){if(typeof setRebar==='function'&&REB_ON)setRebar(false);stopPlay();if(consBuilt||STAGE<4){cons.visible=false;BUILDING.forEach(o=>o.visible=true);STAGE=4}}
 
 /* =====================================================================
@@ -2073,7 +2192,7 @@ function goQTO(tab){stopPlay();exitBuild();if(tab)QTAB=tab;const fromInt=mode===
   fromInt?fadeSwap(run):run()}
 function renderQTO(){const Q=computeQTO();const ar=QLANG==='ar';const tabs=ar?[['rooms','الغرف'],['apt','الشقة'],['floor','الدور'],['stair','السلم والمدخل'],['bld','العمارة']]:[['rooms','Rooms'],['apt','Apartment'],['floor','Floor'],['stair','Stair & entrance'],['bld','Building']];
   const ttl=(ar?{rooms:'كل غرفة لوحدها: الأرضية والوزرة والدهان أو السيراميك والمحارة والسقف (للشقة الواحدة)',apt:'للشقة الواحدة (A أو B، متطابقين)',floor:'للدور المتكرر (شقتين + الهيكل)',stair:'السلم واللوبي والمدخل',bld:'العمارة كلها · '+NF+' أدوار'}:{rooms:'Room by room: floor, skirting, paint or tiles, plaster and ceiling (one apartment)',apt:'Per apartment (A or B, identical)',floor:'Per typical floor (2 apartments + structure)',stair:'Common stair, lobby & entrance',bld:'Whole building · '+NF+' floors'})[QTAB];
-  panel.classList.add('wide');panel.innerHTML=`<div class="eyebrow">${ar?'حصر الكميات · مبدئي':'Bill of quantities · preliminary'}</div><h2>${ar?'الحصر':'Quantities'}</h2><div class="sw txt" id="qlang" style="margin:8px 0 0"><button data-l="en" class="${ar?'':'on'}">English</button><button data-l="ar" class="${ar?'on':''}">عربي</button></div><div class="sw txt" id="qtabs" style="margin:10px 0 12px">${tabs.map(([k,t])=>`<button data-t="${k}" class="${QTAB===k?'on':''}">${t}</button>`).join('')}</div><p class="sub"${ar?' dir="rtl"':''}>${ttl}${ar?'. تشطيب الأرضيات حسب التصميم المختار.':'. Floor finishes follow the selected design.'}</p>${qtoTable(Q[QTAB])}<div class="row">${window.self===window.top?`<button class="cta" id="qcsv">${ar?'تحميل CSV':'Download CSV'}</button>`:''}<a class="cta ghost" href="mep/${ar?'R151_MEP_Takeoff_AR.xlsx':'R151_MEP_Takeoff.xlsx'}" download>${ar?'حصر الكهرباء والسباكة (Excel)':'MEP take-off (Excel)'}</a><button class="cta ghost" id="qbk">← Back</button></div><p class="note">Generated from the 3D model. Net areas from the architectural plan; structure assumes the illustrative grid (slab 16 cm, beams 25 × 60, columns 30 × 50, footings 2.0 × 2.0 × 0.5) and 110 kg/m³ steel. Verify against the final structural and architectural drawings before pricing.</p>`;
+  panel.classList.add('wide');panel.innerHTML=`<div class="eyebrow">${ar?'حصر الكميات':'Bill of quantities'}</div><h2>${ar?'الحصر':'Quantities'}</h2><div class="sw txt" id="qlang" style="margin:8px 0 0"><button data-l="en" class="${ar?'':'on'}">English</button><button data-l="ar" class="${ar?'on':''}">عربي</button></div><div class="sw txt" id="qtabs" style="margin:10px 0 12px">${tabs.map(([k,t])=>`<button data-t="${k}" class="${QTAB===k?'on':''}">${t}</button>`).join('')}</div><p class="sub"${ar?' dir="rtl"':''}>${ttl}${ar?'. تشطيب الأرضيات حسب التصميم المختار.':'. Floor finishes follow the selected design.'}</p>${qtoTable(Q[QTAB])}<div class="row">${window.self===window.top?`<button class="cta" id="qcsv">${ar?'تحميل CSV':'Download CSV'}</button>`:''}<a class="cta ghost" href="mep/${ar?'R151_MEP_Takeoff_AR.xlsx':'R151_MEP_Takeoff.xlsx'}" download>${ar?'حصر الكهرباء والسباكة (Excel)':'MEP take-off (Excel)'}</a><button class="cta ghost" id="qbk">← Back</button></div><p class="note">Generated from the 3D model. Net areas from the architectural plan; structure assumes the illustrative grid (slab 16 cm, beams 25 × 60, columns 30 × 50, footings 2.0 × 2.0 × 0.5) and 110 kg/m³ steel. Verify against the final structural and architectural drawings before pricing.</p>`;
   panel.querySelectorAll('#qtabs button').forEach(b=>b.onclick=()=>{QTAB=b.dataset.t;renderQTO();hlFloor.forEach(h=>h.visible=false)});
   panel.querySelectorAll('#qlang button').forEach(b=>b.onclick=()=>{QLANG=b.dataset.l;renderQTO()});
   $('qbk').onclick=()=>{panel.classList.remove('wide');floorSel!==null?goFloor(floorSel):goBuilding()};
@@ -8778,7 +8897,8 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
   window.__mep={show,off:()=>{if(cur)show(cur)},plates,openDB,setStage};
 })();
 
-window.__app={timeline:()=>openTimeline(),build:()=>goBuild(),tour:()=>tourStart(),tourState:()=>({on:TOUR.on,i:TOUR.i,ph:TOUR.ph,room:roomSel&&roomSel.k}),peek:(e,l,h,lh)=>{const E=L2W(e,h||1.5),T=L2W(l,lh||1.2);walkTo(E,T.clone().sub(E).normalize(),.05)},M,floorMat,scene,ext,intr,skyExt,goEntrance,startPhoto,setSimple,JOY,stopPlay,goBuild,goQTO,setStage,applyDesign,applyOpt,toggleDims:()=>document.getElementById('tDims').click(),goFloor,enterApt,goRoom,goDollhouse,goBuilding,hoverFloor,hoverApt,cam:camera,controls};
+$('tExport').onclick=()=>openExport();
+window.__app={exportOpen:()=>openExport(),timeline:()=>openTimeline(),build:()=>goBuild(),tour:()=>tourStart(),tourState:()=>({on:TOUR.on,i:TOUR.i,ph:TOUR.ph,room:roomSel&&roomSel.k}),peek:(e,l,h,lh)=>{const E=L2W(e,h||1.5),T=L2W(l,lh||1.2);walkTo(E,T.clone().sub(E).normalize(),.05)},M,floorMat,scene,ext,intr,skyExt,goEntrance,startPhoto,setSimple,JOY,stopPlay,goBuild,goQTO,setStage,applyDesign,applyOpt,toggleDims:()=>document.getElementById('tDims').click(),goFloor,enterApt,goRoom,goDollhouse,goBuilding,hoverFloor,hoverApt,cam:camera,controls};
 })();
 </script>
 

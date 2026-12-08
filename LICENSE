@@ -1,19 +1,13 @@
-Copyright © 2026 Sweilam Engineering. All rights reserved.
+Copyright (c) 2026 Sweilam Engineering — Eng. Hasan Mohamed Sweilam. All rights reserved.
 
-This repository and the website published from it, including the building design, 3D model,
-page code and structure, renders, images, text and data, are proprietary works of Sweilam Engineering.
+This website, its 3D model, drawings, drawing templates, quantity take-offs, schedules,
+source code and all other original content are the property of Sweilam Engineering.
+No part may be copied, modified, redistributed, sold or used for any project, commercial
+or otherwise, without prior written permission from Sweilam Engineering
+(Hasansweilam@gmail.com).
 
-No permission is granted to copy, modify, redistribute, sell, sublicense, mirror, or create
-derivative works from any part of this work, in whole or in part, without prior written permission.
+Viewing the published site for personal evaluation is permitted.
 
-AI / machine-learning restriction: you may not use any part of this work, or its outputs, to train,
-fine-tune, evaluate, prompt or ground any artificial-intelligence or machine-learning system, and you
-may not scrape, crawl, collect or reproduce it by automated means for such purposes.
-
-Viewing the published website in a browser is permitted for personal evaluation only.
-
-Third-party components keep their own licenses and are not covered by this notice:
-- three.js (MIT), three-gpu-pathtracer and three-mesh-bvh (MIT), bundled under lib/.
-- Textures, sky HDRIs and some furniture/plant models from Poly Haven (CC0).
-
-Licensing enquiries: contact Sweilam Engineering.
+Third-party material keeps its own licence and is credited in README.md
+(Amazon Berkeley Objects models, CC BY 4.0; ambientCG textures, CC0; Esri World Imagery;
+three.js, SheetJS, ExcelJS and jsPDF libraries under their respective licences).

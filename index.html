@@ -88,6 +88,9 @@ button{font:inherit;color:inherit}
 .plan text{font-family:'IBM Plex Mono',monospace;fill:#DCE7F5;font-size:64px;pointer-events:none;text-anchor:middle;dominant-baseline:central;letter-spacing:2px}
 .plan text.big{font-family:'Sora',sans-serif;font-size:150px;font-weight:600;fill:#fff}
 .plan .you{fill:#E9B47E;stroke:#fff;stroke-width:8}
+.plan .tour{fill:none;stroke:#E9B47E;stroke-width:26;stroke-dasharray:34 22;stroke-linecap:round;stroke-linejoin:round;opacity:.85;pointer-events:none}
+.plan .tstop{fill:#0B1424;stroke:#E9B47E;stroke-width:8;pointer-events:none}
+#tTour.on{background:#C9A46A;color:#0B1424}
 .plan .street{font-size:50px;fill:#7D90AA}
 
 .bar{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;gap:4px;max-width:calc(100% - 40px);overflow-x:auto;scroll-snap-type:x mandatory;padding:5px;background:var(--glass2);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);scrollbar-width:none}
@@ -315,6 +318,7 @@ body.walking .panel{max-height:calc(100% - 360px)}
   <button id="tElec" aria-pressed="false" hidden>Electrical</button>
   <button id="tPlumb" aria-pressed="false" hidden>Plumbing</button>
   <button id="tQto" aria-pressed="false" hidden>Quantities · الحصر</button>
+  <button id="tTour" aria-pressed="false" hidden>▶ Walk through</button>
   <button id="tDoors" aria-pressed="true" hidden>Doors: open</button>
   <button id="tPhoto" hidden title="Path-traced still image (beta)">Photo render</button>
 </div>
@@ -1126,7 +1130,7 @@ function planSVG(kind){
     body+=`<text class="street" x="10" y="-885" transform="rotate(-90 10 -885)">STREET</text>`;
   }else{const u=curUnit;vb=u==='A'?'0 -920 2600 820':'0 -1660 2600 820';
     P.rooms.forEach(r=>{const p=mirror(u)(r.p);body+=`<polygon class="rm${r.terrace?' ter':''}${roomSel&&roomSel.k===r.k?' on':''}" data-k="${r.k}" points="${pts(p)}"><title>${r.n}</title></polygon>`;if(r.s){const [cx,cy]=R(centroid(p));body+=`<text x="${cx}" y="${cy}">${r.s}</text>`}});
-    if(kind==='walk'){const d=camera.position.clone();const lp=intr.worldToLocal(d.clone());const px=[lp.x*S+P.originX,lp.z*S+P.originY];const pp=u==='B'?mirrorPx(px):px;const [cx,cy]=R(pp);body+=`<circle class="you" cx="${cx}" cy="${cy}" r="34" id="you"/>`}
+    if(kind==='walk'){const tm=a=>u==='B'?a.map(mirrorPx):a;body+=`<polyline class="tour" points="${pts(tm(TOUR_ALL))}"/>`;tm(TOUR_LEGS.map(l=>l.stop)).forEach(p=>{const [x,y]=R(p);body+=`<circle class="tstop" cx="${x}" cy="${y}" r="34"/>`});const d=camera.position.clone();const lp=intr.worldToLocal(d.clone());const px=[lp.x*S+P.originX,lp.z*S+P.originY];const pp=u==='B'?mirrorPx(px):px;const [cx,cy]=R(pp);body+=`<circle class="you" cx="${cx}" cy="${cy}" r="34" id="you"/>`}
   }
   return`<div class="plan"><svg viewBox="${vb}" role="img" aria-label="Floor plan">${body}</svg></div>`;
 }
@@ -1183,7 +1187,7 @@ function setView(v){ // 'ext' | 'doll' | 'walk'
   camera.near=isExt?.3:.05;camera.far=isExt?900:80;baseFov=v==='walk'?70:40;applyFov();
   if(ssao)ssao.enabled=!isExt;if(renderPass)renderPass.enabled=isExt||!ssao;
   if(bloom){bloom.strength=isExt?.35:.22;bloom.threshold=isExt?1.4:1.35}
-  if(aces)aces.uniforms.exposure.value=isExt?EXT_EXPO:(v==='walk'?.78:.62);document.getElementById('tDims').hidden=isExt;document.getElementById('tElec').hidden=isExt;document.getElementById('tExit').hidden=isExt;document.getElementById('tPlumb').hidden=isExt;document.getElementById('tQto').hidden=isExt;if(isExt&&window.__qpop)__qpop.close();if(isExt&&window.__mep)__mep.off();document.getElementById('tDoors').hidden=isExt;document.getElementById('fstyle').hidden=!isExt;if(typeof stopPhoto==='function')stopPhoto();
+  if(aces)aces.uniforms.exposure.value=isExt?EXT_EXPO:(v==='walk'?.78:.62);document.getElementById('tDims').hidden=isExt;document.getElementById('tElec').hidden=isExt;document.getElementById('tExit').hidden=isExt;document.getElementById('tPlumb').hidden=isExt;document.getElementById('tQto').hidden=isExt;document.getElementById('tTour').hidden=isExt;if(isExt&&typeof tourStop==='function')tourStop();if(isExt&&window.__qpop)__qpop.close();if(isExt&&window.__mep)__mep.off();document.getElementById('tDoors').hidden=isExt;document.getElementById('fstyle').hidden=!isExt;if(typeof stopPhoto==='function')stopPhoto();
   sunX.shadow.needsUpdate=true;
 }
 function applyFov(){const a=camera.aspect,min=1.45;camera.fov=a<min?2*Math.atan(Math.tan(baseFov*D2R/2)*Math.min(2.2,min/a))/D2R:baseFov;camera.updateProjectionMatrix()}
@@ -1225,6 +1229,44 @@ function goRoom(k,keepCam){PRK=k;if(window.__prAuto)__prAuto(k);
     panelWalk();renderCrumbs();renderBar();buildDoorHots();if(window.__qpop)__qpop.refresh();setHint('Sticks or W A S D to move · drag to look · click the floor to jump')};
   wasWalk?run():fadeSwap(run);
 }
+
+
+/* ---------- guided walk-through (camera follows a path drawn on the plan) ---------- */
+// plan px (unit A; unit B is mirrored by the interior group). Each leg ends at a stop: room, where to look.
+const TOUR_LEGS=[
+ {pts:[[735,662]],stop:[735,662],look:[450,420],k:'hall'},
+ {pts:[[690,640],[634,612],[600,520]],stop:[680,470],look:[300,300],k:'liv'},
+ {pts:[[640,560],[634,612],[610,690]],stop:[590,700],look:[300,722],k:'wc'},
+ {pts:[[660,720],[722,780],[730,880],[700,906]],stop:[580,905],look:[330,960],k:'kit'},
+ {pts:[[700,906],[740,915],[830,1000],[830,1150],[800,1190]],stop:[650,1250],look:[360,1190],k:'b1'},
+ {pts:[[770,1190],[830,1220],[830,1470],[800,1505]],stop:[620,1610],look:[400,1520],k:'b2'},
+ {pts:[[770,1505],[830,1540],[835,1850],[760,1900]],stop:[610,1925],look:[450,1880],k:'bath'},
+ {pts:[[698,1900],[745,1930],[750,1990],[745,2030]],stop:[690,2180],look:[500,2360],k:'b3'},
+ {pts:[[690,2300],[675,2400],[670,2440]],stop:[690,2478],look:[540,2500],k:'rt'}];
+const TOUR_ALL=[];TOUR_LEGS.forEach(l=>{l.pts.forEach(p=>TOUR_ALL.push(p));TOUR_ALL.push(l.stop)});
+const TOUR={on:false,i:0,ph:'move',t:0,curve:null,len:0,dir:new THREE.Vector3(0,0,-1),look0:new THREE.Vector3(),look1:new THREE.Vector3()};
+const EYE=1.6;
+function tourLeg(i){const l=TOUR_LEGS[i];const P0=camera.position.clone();const pts=[P0,...l.pts.map(p=>L2W(p,EYE)),L2W(l.stop,EYE)];
+  const clean=[pts[0]];pts.slice(1).forEach(p=>{if(p.distanceTo(clean[clean.length-1])>.15)clean.push(p)});if(clean.length<2)clean.push(L2W(l.stop,EYE).add(V(0,0,.001)));
+  TOUR.curve=new THREE.CatmullRomCurve3(clean,false,'centripetal');TOUR.len=TOUR.curve.getLength();TOUR.t=0;TOUR.ph='move';TOUR.i=i;
+  if(mode==='walk'&&roomSel&&roomSel.k!==l.k){}}
+function tourStart(){if(mode!=='walk'){goRoom('hall');setTimeout(tourStart,1300);return}
+  TOUR.on=true;tween.on=false;KEYS&&Object.keys(KEYS).forEach(k=>KEYS[k]=false);const b=document.getElementById('tTour');b.textContent='■ Stop';b.classList.add('on');b.setAttribute('aria-pressed','true');
+  TOUR.dir.copy(controls.target).sub(camera.position).setY(0).normalize();tourLeg(0);setHint('Walk-through · tap anywhere or press any key to take over')}
+function tourStop(){if(!TOUR.on)return;TOUR.on=false;const b=document.getElementById('tTour');b.textContent='▶ Walk through';b.classList.remove('on');b.setAttribute('aria-pressed','false');controls.target.copy(camera.position).add(TOUR.dir.clone().multiplyScalar(.5));setHint(null)}
+function tourAim(dir){camera.position.y=camera.position.y;controls.target.copy(camera.position).add(dir.clone().multiplyScalar(.5)).add(V(0,-.06,0))}
+function tourStep(dt){
+  if(TOUR.ph==='move'){const sp=1.05;const T=Math.max(.6,TOUR.len/sp);TOUR.t+=dt/T;const k=TOUR.t<1?(TOUR.t<.5?2*TOUR.t*TOUR.t:1-Math.pow(-2*TOUR.t+2,2)/2):1;
+    const p=TOUR.curve.getPointAt(Math.min(1,k));camera.position.copy(p);
+    const ah=TOUR.curve.getPointAt(Math.min(1,k+.06)).sub(p);ah.y=0;if(ah.lengthSq()>1e-5){ah.normalize();TOUR.dir.lerp(ah,Math.min(1,dt*3)).normalize()}
+    tourAim(TOUR.dir);
+    if(TOUR.t>=1){const l=TOUR_LEGS[TOUR.i];if(!roomSel||roomSel.k!==l.k){goRoom(l.k,true);setHint('Walk-through · '+(roomSel?roomSel.n:'')+' · tap or press any key to take over')}TOUR.ph='look';TOUR.t=0;TOUR.look0.copy(TOUR.dir);TOUR.look1.copy(L2W(l.look,EYE).sub(camera.position).setY(0).normalize())}}
+  else{TOUR.t+=dt;const k=Math.min(1,TOUR.t/1.2);const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;TOUR.dir.copy(TOUR.look0).lerp(TOUR.look1,e).normalize();tourAim(TOUR.dir);
+    if(TOUR.t>3.2){if(TOUR.i+1<TOUR_LEGS.length)tourLeg(TOUR.i+1);else{tourStop();setHint('End of the walk-through · use the room bar to jump anywhere')}}}
+  if(typeof updateYou==='function')updateYou()}
+document.getElementById('tTour').onclick=()=>TOUR.on?tourStop():tourStart();
+['pointerdown','wheel'].forEach(ev=>renderer.domElement.addEventListener(ev,()=>{if(TOUR.on)tourStop()},{passive:true}));
+addEventListener('keydown',e=>{if(TOUR.on&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))tourStop()});
 
 /* ---------- hotspots ---------- */
 let hotEls=[];
@@ -1600,7 +1642,7 @@ const tmp=new THREE.Vector3();let last=performance.now(),userActive=false,idleT;
 controls.addEventListener('start',()=>{userActive=true;clearTimeout(idleT)});controls.addEventListener('end',()=>{idleT=setTimeout(()=>userActive=false,7000)});
 function loop(now){
   const raw=(now-last)/1000;last=now;
-  walkStep(Math.min(.05,raw));
+  walkStep(Math.min(.05,raw));if(TOUR.on)tourStep(Math.min(.05,raw));
   if(tween.on){tween.t+=Math.min(.3,raw)/tween.d;const k=ease(Math.min(1,tween.t));camera.position.lerpVectors(tween.p0,tween.p1,k);controls.target.lerpVectors(tween.t0,tween.t1,k);if(tween.t>=1){tween.on=false;const d=tween.done;tween.done=null;d&&d()}}
   controls.autoRotate=!tween.on&&mode==='building'&&!userActive;controls.autoRotateSpeed=.3;
   controls.update();
@@ -8199,7 +8241,7 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
   window.__mep={show,off:()=>{if(cur)show(cur)},plates,openDB,setStage};
 })();
 
-window.__app={peek:(e,l,h,lh)=>{const E=L2W(e,h||1.5),T=L2W(l,lh||1.2);walkTo(E,T.clone().sub(E).normalize(),.05)},M,floorMat,scene,ext,intr,skyExt,goEntrance,startPhoto,setSimple,JOY,stopPlay,goBuild,goQTO,setStage,applyDesign,applyOpt,toggleDims:()=>document.getElementById('tDims').click(),goFloor,enterApt,goRoom,goDollhouse,goBuilding,hoverFloor,hoverApt,cam:camera,controls};
+window.__app={tour:()=>tourStart(),tourState:()=>({on:TOUR.on,i:TOUR.i,ph:TOUR.ph,room:roomSel&&roomSel.k}),peek:(e,l,h,lh)=>{const E=L2W(e,h||1.5),T=L2W(l,lh||1.2);walkTo(E,T.clone().sub(E).normalize(),.05)},M,floorMat,scene,ext,intr,skyExt,goEntrance,startPhoto,setSimple,JOY,stopPlay,goBuild,goQTO,setStage,applyDesign,applyOpt,toggleDims:()=>document.getElementById('tDims').click(),goFloor,enterApt,goRoom,goDollhouse,goBuilding,hoverFloor,hoverApt,cam:camera,controls};
 })();
 </script>
 

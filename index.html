@@ -285,6 +285,10 @@ body.walking .panel{max-height:calc(100% - 360px)}
 .qpop tr.sec td{text-align:left!important}.qpop[dir=rtl] tr.sec td{text-align:right!important}
 @media (max-width:640px){.qpop{top:auto;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));width:auto;height:55vh;bottom:calc(env(safe-area-inset-bottom,0px) + 86px)}}
 [hidden] { display: none !important; }
+.mini{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:7;width:230px;background:rgba(10,16,28,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);padding:8px 8px 6px;color:#EDE7DC;pointer-events:auto}
+.mini[hidden]{display:none!important}.mini b{display:block;font-size:12px;letter-spacing:.06em;margin:0 0 4px 2px}.mini .plan{margin:0}.mini svg{width:100%;height:auto;display:block}.mini polygon{cursor:pointer}
+body.mep-open .mini{display:none}
+@media (max-width:640px){.mini{left:auto;right:max(10px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 104px);bottom:auto;width:150px;padding:6px}.mini b{font-size:11px}}
 </style>
 </head>
 <body>
@@ -1157,7 +1161,7 @@ function planSVG(kind){
 }
 function wirePlan(){panel.querySelectorAll('.plan .unit').forEach(gg=>{const u=gg.dataset.u;gg.onmouseenter=()=>hoverApt(u);gg.onmouseleave=()=>hoverApt(null);gg.onclick=()=>enterApt(u)});
   panel.querySelectorAll('.plan .rm[data-k]').forEach(p=>p.onclick=()=>goRoom(p.dataset.k))}
-function updateYou(){const y=document.getElementById('you');if(!y)return;const lp=intr.worldToLocal(camera.position.clone());let px=[lp.x*S+P.originX,lp.z*S+P.originY];if(curUnit==='B')px=mirrorPx(px);y.setAttribute('cx',px[1]);y.setAttribute('cy',-px[0])}
+function updateYou(){document.querySelectorAll('.you').forEach(y=>{const lp=intr.worldToLocal(camera.position.clone());let px=[lp.x*S+P.originX,lp.z*S+P.originY];if(curUnit==='B')px=mirrorPx(px);y.setAttribute('cx',px[1]);y.setAttribute('cy',-px[0])})}
 
 function renderCrumbs(){
   const items=[['Building',()=>goBuilding()]];
@@ -1185,7 +1189,7 @@ function panelApt(){
 function furnChips(){let h='<div class="fq"><div class="hd">Furniture style</div><div class="sw txt">';OPT.style.items.forEach((it,i)=>h+=`<button data-c="style" data-i="${i}" class="${SEL.style===i?'on':''}">${it[0]}</button>`);h+='</div><div class="hd">Layout</div><div class="sw txt">';OPT.layout.items.forEach((it,i)=>h+=`<button data-c="layout" data-i="${i}" class="${SEL.layout===i?'on':''}">${it[0]}</button>`);return h+'</div></div>'}
 function wireChips(){panel.querySelectorAll('.fq button[data-c]').forEach(b=>b.onclick=()=>{applyOpt(b.dataset.c,+b.dataset.i);panel.querySelectorAll('.fq button[data-c="'+b.dataset.c+'"]').forEach(x=>x.classList.toggle('on',x===b))})}
 function panelWalk(){
-  const i=curUnit==='A'?0:1,r=roomSel;
+  const i=curUnit==='A'?0:1,r=roomSel;renderMini();
   panel.innerHTML=`<div class="eyebrow">Apartment ${aptName(floorSel,curUnit)}</div><h2>${r.n}</h2><p class="sub">${r.d[i]!=='—'?r.d[i]+' m':'Connects the reception to the bedrooms'}</p>${planSVG('walk')}<div class="row"><button class="cta ghost" id="pv">← Previous</button><button class="cta" id="nx">Next room →</button></div>${furnChips()}<p class="note">Left stick or W A S D to walk · right stick or drag to look · + / − to zoom · door markers change rooms.</p>`;
   const idx=P.rooms.findIndex(x=>x.k===r.k);$('pv').onclick=()=>goRoom(P.rooms[(idx-1+P.rooms.length)%P.rooms.length].k);$('nx').onclick=()=>goRoom(P.rooms[(idx+1)%P.rooms.length].k);wirePlan();wireChips();
 }
@@ -1208,7 +1212,7 @@ function setView(v){ // 'ext' | 'doll' | 'walk'
   camera.near=isExt?.3:.05;camera.far=isExt?900:80;baseFov=v==='walk'?70:40;applyFov();
   if(ssao)ssao.enabled=!isExt;if(renderPass)renderPass.enabled=isExt||!ssao;
   if(bloom){bloom.strength=isExt?.35:.22;bloom.threshold=isExt?1.4:1.35}
-  if(aces)aces.uniforms.exposure.value=isExt?EXT_EXPO:(v==='walk'?.78:.62);document.getElementById('tDims').hidden=isExt;document.getElementById('tElec').hidden=isExt;document.getElementById('tExit').hidden=isExt;document.getElementById('tPlumb').hidden=isExt;document.getElementById('tQto').hidden=isExt;document.getElementById('tTour').hidden=isExt;if(isExt&&typeof tourStop==='function')tourStop();if(isExt&&window.__qpop)__qpop.close();if(isExt&&window.__mep)__mep.off();document.getElementById('tDoors').hidden=isExt;document.getElementById('fstyle').hidden=!isExt;if(typeof stopPhoto==='function')stopPhoto();
+  if(aces)aces.uniforms.exposure.value=isExt?EXT_EXPO:(v==='walk'?.78:.62);document.getElementById('tDims').hidden=isExt;document.getElementById('tElec').hidden=isExt;document.getElementById('tExit').hidden=isExt;document.getElementById('tPlumb').hidden=isExt;document.getElementById('tQto').hidden=isExt;if(v!=='walk'&&typeof miniEl!=='undefined')miniEl.hidden=true;document.getElementById('tTour').hidden=isExt;if(isExt&&typeof tourStop==='function')tourStop();if(isExt&&window.__qpop)__qpop.close();if(isExt&&window.__mep)__mep.off();document.getElementById('tDoors').hidden=isExt;document.getElementById('fstyle').hidden=!isExt;if(typeof stopPhoto==='function')stopPhoto();
   sunX.shadow.needsUpdate=true;
 }
 function applyFov(){const a=camera.aspect,min=1.45;camera.fov=a<min?2*Math.atan(Math.tan(baseFov*D2R/2)*Math.min(2.2,min/a))/D2R:baseFov;camera.updateProjectionMatrix()}
@@ -1289,6 +1293,10 @@ document.getElementById('tTour').onclick=()=>TOUR.on?tourStop():tourStart();
 ['pointerdown','wheel'].forEach(ev=>renderer.domElement.addEventListener(ev,()=>{if(TOUR.on)tourStop()},{passive:true}));
 addEventListener('keydown',e=>{if(TOUR.on&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))tourStop()});
 
+
+/* ---------- corner minimap while walking ---------- */
+const miniEl=document.createElement('div');miniEl.className='mini ui';miniEl.hidden=true;document.body.appendChild(miniEl);
+function renderMini(){if(mode!=='walk'||!roomSel){miniEl.hidden=true;return}miniEl.hidden=false;miniEl.innerHTML=`<b>${roomSel.n}</b>`+planSVG('walk').replace('id="you"','');miniEl.querySelectorAll('polygon[data-k]').forEach(pg=>pg.onclick=()=>{if(typeof tourStop==='function')tourStop();goRoom(pg.dataset.k)})}
 /* ---------- hotspots ---------- */
 let hotEls=[];
 function clearHots(){hots.innerHTML='';hotEls=[]}

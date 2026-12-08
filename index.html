@@ -317,6 +317,7 @@ body.mep-open .mini{display:none}
   <button id="tExit" hidden style="color:#1a1208;background:#C9A46A;border-color:#C9A46A;font-weight:600">&larr; Exit to building</button>
   <div class="seg" id="designs" role="group" aria-label="Design option"></div>
   <button id="tFin" aria-expanded="false">Finishes &amp; lighting</button>
+  <button id="tExplode" aria-pressed="false">Explode floors</button>
   <div class="seg" id="fstyle" role="group" aria-label="Facade style"><button data-s="0" class="on">Facade: detailed</button><button data-s="1">Simple paint</button></div>
   <button id="tDims" aria-pressed="false">Dimensions</button>
   <button id="tElec" aria-pressed="false" hidden>Electrical</button>
@@ -1221,7 +1222,7 @@ function setView(v){ // 'ext' | 'doll' | 'walk'
   camera.near=isExt?.3:.05;camera.far=isExt?900:80;baseFov=v==='walk'?70:40;applyFov();
   if(ssao)ssao.enabled=!isExt;if(renderPass)renderPass.enabled=isExt||!ssao;
   if(bloom){bloom.strength=isExt?.35:.22;bloom.threshold=isExt?1.4:1.35}
-  if(aces)aces.uniforms.exposure.value=isExt?EXT_EXPO:(v==='walk'?.78:.62);document.getElementById('tDims').hidden=isExt;document.getElementById('tElec').hidden=isExt;document.getElementById('tExit').hidden=isExt;document.getElementById('tPlumb').hidden=isExt;document.getElementById('tQto').hidden=isExt;if(v!=='walk'&&typeof miniEl!=='undefined')miniEl.hidden=true;document.getElementById('tTour').hidden=isExt;if(isExt&&typeof tourStop==='function')tourStop();if(isExt&&window.__qpop)__qpop.close();if(isExt&&window.__mep)__mep.off();document.getElementById('tDoors').hidden=isExt;document.getElementById('fstyle').hidden=!isExt;if(typeof stopPhoto==='function')stopPhoto();
+  if(aces)aces.uniforms.exposure.value=isExt?EXT_EXPO:(v==='walk'?.78:.62);document.getElementById('tDims').hidden=isExt;document.getElementById('tElec').hidden=isExt;document.getElementById('tExit').hidden=isExt;document.getElementById('tPlumb').hidden=isExt;document.getElementById('tQto').hidden=isExt;if(v!=='walk'&&typeof miniEl!=='undefined')miniEl.hidden=true;document.getElementById('tTour').hidden=isExt;if(isExt&&typeof tourStop==='function')tourStop();if(isExt&&window.__qpop)__qpop.close();if(isExt&&window.__mep)__mep.off();document.getElementById('tDoors').hidden=isExt;document.getElementById('fstyle').hidden=!isExt;document.getElementById('tExplode').hidden=!isExt;if(!isExt&&typeof explodeTo==='function')explodeTo(0,true);if(typeof stopPhoto==='function')stopPhoto();
   sunX.shadow.needsUpdate=true;
 }
 function applyFov(){const a=camera.aspect,min=1.45;camera.fov=a<min?2*Math.atan(Math.tan(baseFov*D2R/2)*Math.min(2.2,min/a))/D2R:baseFov;camera.updateProjectionMatrix()}
@@ -1234,7 +1235,7 @@ function goBuilding(){PRK='hero';
   swap?fadeSwap(run):run();
 }
 function goEntrance(){PRK='ent';if(mode!=='building'&&mode!=='intro'){goBuilding();setTimeout(goEntrance,1700);return}hero.classList.add('hide');if(MOBILE){document.body.classList.add('pmin');syncTog()}orbit(3,95);fly(PORTRAIT()?V(-1.4,2.0,-8.6):V(-2.4,1.9,-7.6),V(0,1.55,0),1.6)}
-function goFloor(f){
+function goFloor(f){if(EXPL.v>0)explodeTo(0,true);
   const swap=mode==='dollhouse'||mode==='walk';
   const run=()=>{exitBuild();panel.classList.remove('wide');mode='floor';floorSel=f;setView('ext');hoverFloor(null);hero.classList.add('hide');orbit(10,70);
     const y=BASE+f*FH+FH/2;fly(PORTRAIT()?V(-24,y+9,-28):V(-19,y+8,-20),PORTRAIT()?V(0,y-4,9):V(1.5,y,9),swap?.01:1.4);hoverApt(null);panelFloor(f);renderCrumbs();renderBar();clearHots();setHint('Click apartment A or B');tip.hidden=true};
@@ -1306,6 +1307,21 @@ addEventListener('keydown',e=>{if(TOUR.on&&!/INPUT|TEXTAREA/.test((e.target||{})
 /* ---------- corner minimap while walking ---------- */
 const miniEl=document.createElement('div');miniEl.className='mini ui';miniEl.hidden=true;document.body.appendChild(miniEl);
 function renderMini(){if(mode!=='walk'||!roomSel){miniEl.hidden=true;return}miniEl.hidden=false;miniEl.innerHTML=`<b>${roomSel.n}</b>`+planSVG('walk').replace('id="you"','');miniEl.querySelectorAll('polygon[data-k]').forEach(pg=>pg.onclick=()=>{if(typeof tourStop==='function')tourStop();goRoom(pg.dataset.k)})}
+
+/* ---------- exploded floors: each storey lifts apart, rendered as clipped slices ---------- */
+const EXPL={v:0,t:0,from:0,to:0,on:false,dur:1.8};
+const _pl=[new THREE.Plane(new THREE.Vector3(0,1,0),0),new THREE.Plane(new THREE.Vector3(0,-1,0),0)];
+function explodeTo(k,instant){EXPL.from=EXPL.v;EXPL.to=k;EXPL.t=0;EXPL.on=true;if(instant){EXPL.v=k;EXPL.on=false}
+  const b=document.getElementById('tExplode');if(b){b.classList.toggle('on',k>0);b.setAttribute('aria-pressed',k>0);b.textContent=k>0?'Join floors':'Explode floors'}
+  const site=ext.userData.siteN||0;ext.children.forEach((c,i)=>{if(i<site&&c!==skyExt){if(k>0){if(c.userData._vis===undefined)c.userData._vis=c.visible;c.visible=false}else if(c.userData._vis!==undefined){c.visible=c.userData._vis;delete c.userData._vis}}});
+  if(k>0&&!instant&&mode==='building'){const [hp,ht]=heroCam();const t2=ht.clone().add(V(0,7,0));fly(t2.clone().add(hp.clone().sub(ht).multiplyScalar(1.55)).add(V(0,6,0)),t2,1.6)}
+  if(k>0){controls.autoRotate=true;setHint('Exploded view · each floor lifted apart · pick a floor from the list to go inside')}else setHint(null)}
+function stepExplode(dt){if(!EXPL.on)return;EXPL.t+=dt/EXPL.dur;const e=EXPL.t>=1?1:(EXPL.t<.5?4*EXPL.t**3:1-Math.pow(-2*EXPL.t+2,3)/2);EXPL.v=EXPL.from+(EXPL.to-EXPL.from)*e;if(EXPL.t>=1)EXPL.on=false}
+function renderExploded(){const gap=3.2*EXPL.v,cam=camera,y0=cam.position.y;renderer.autoClear=false;renderer.clear();
+  for(let f=0;f<=NF;f++){const lo=f===0?-1e4:BASE+f*FH-.001,hi=f===NF?1e4:BASE+(f+1)*FH+.001;_pl[0].constant=-lo;_pl[1].constant=hi;renderer.clippingPlanes=_pl;
+    cam.position.y=y0-f*gap;cam.updateMatrixWorld();if(f>0)scene.background=null;renderer.render(scene,cam)}
+  cam.position.y=y0;cam.updateMatrixWorld();renderer.clippingPlanes=[];renderer.autoClear=true;if(CUR_SKY&&ext.visible)scene.background=CUR_SKY.bg}
+document.getElementById('tExplode').onclick=()=>{if(mode!=='building')goBuilding();explodeTo(EXPL.to>0?0:1)};
 /* ---------- hotspots ---------- */
 let hotEls=[];
 function clearHots(){hots.innerHTML='';hotEls=[]}
@@ -1686,7 +1702,7 @@ const tmp=new THREE.Vector3();let last=performance.now(),userActive=false,idleT;
 controls.addEventListener('start',()=>{userActive=true;clearTimeout(idleT)});controls.addEventListener('end',()=>{idleT=setTimeout(()=>userActive=false,7000)});
 function loop(now){
   const raw=(now-last)/1000;last=now;
-  walkStep(Math.min(.05,raw));if(TOUR.on)tourStep(Math.min(.05,raw));
+  walkStep(Math.min(.05,raw));stepExplode(Math.min(.05,raw));if(TOUR.on)tourStep(Math.min(.05,raw));
   if(tween.on){tween.t+=Math.min(.3,raw)/tween.d;const k=ease(Math.min(1,tween.t));camera.position.lerpVectors(tween.p0,tween.p1,k);controls.target.lerpVectors(tween.t0,tween.t1,k);if(tween.t>=1){tween.on=false;const d=tween.done;tween.done=null;d&&d()}}
   controls.autoRotate=!tween.on&&mode==='building'&&!userActive;controls.autoRotateSpeed=.3;
   controls.update();
@@ -1695,7 +1711,7 @@ function loop(now){
   hotEls.forEach(h=>{tmp.copy(h.v).project(camera);const dist=camera.position.distanceTo(h.v);const vis=tmp.z<1&&Math.abs(tmp.x)<1.05&&Math.abs(tmp.y)<1.05&&(h.cls==='door'?dist<9:h.cls==='dim'?dist<(mode==='walk'?7:40):true);h.el.style.display=vis?'':'none';if(vis){h.el.style.left=(r.left+(tmp.x+1)/2*r.width)+'px';h.el.style.top=(r.top+(1-tmp.y)/2*r.height)+'px'}});
   if(mode==='walk')updateYou();
   if(DOORLEAVES.length)doorAnim(Math.min(.05,raw));
-  if(!photoFrame()){if(composer)composer.render();else renderer.render(scene,camera)}
+  if(!photoFrame()){if(EXPL.v>.002&&ext.visible)renderExploded();else if(composer)composer.render();else renderer.render(scene,camera)}
   requestAnimationFrame(loop);
 }
 document.getElementById('tDoors').onclick=()=>setDoors(!DOORS_OPEN);

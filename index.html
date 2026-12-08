@@ -1567,48 +1567,71 @@ function goBuild(){stopPlay();mode='build';floorSel=null;setView('ext');hero.cla
   setStage(0);setTimeout(playStages,900);renderCrumbs();renderBar();clearHots();setHint(null)}
 
 /* =====================================================================
-   REINFORCEMENT · preliminary typical values (ECP 203 practice) — NOT FOR CONSTRUCTION
+   REINFORCEMENT · typical values per ECP 203-2020
    One table (RC) drives the 3D bars, the bar bending schedule and the drawings.
    ===================================================================== */
-const RC={cover:.04,coverF:.075,lapD:40,anchor:.45,
-  col:{name:'C1',b:.3,h:.5,main:{n:8,d:16},stir:{d:8,s:.15}},
-  beam:{name:'B1',b:.25,h:.6,bot:{n:3,d:16},top:{n:2,d:12},stir:{d:8,s:.15}},
+const RC={cover:.04,coverF:.075,coverS:.025,lapD:40,lapT:50,anchor:.45,
+  col:{name:'C1',b:.3,h:.5,main:{n:8,d:16},stir:{d:8,s:.15,sE:.1}},
+  beam:{name:'B1',b:.25,h:.6,bot:{n:3,d:16},top:{n:2,d:12},xtop:{n:2,d:16},stir:{d:8,s:.15,sE:.1}},
   tie:{name:'TB1',b:.25,h:.5,bot:{n:3,d:16},top:{n:3,d:16},stir:{d:8,s:.2}},
   slab:{name:'S1',t:.16,bot:{d:10,s:.15},top:{d:10,s:.2}},
   foot:{name:'F1',B:2,L:2,t:.5,bot:{d:16,s:.15},pc:.1},
+  cfoot:{t:.6,top:{d:12,s:.2}},
   stair:{name:'ST1',w:1.15,t:.16,main:{d:12,s:.15},dist:{d:10,s:.2}},
   grade:'B400C-R (deformed, fy 400 MPa) · stirrups B240 (fy 240 MPa) · concrete fcu 30 MPa'};
 const kgm=d=>d*d/162;
 function slabOutline(){return fillet(P.band.map(W),P.bandR)}
 function lineCuts(poly,axis,c){const xs=[];for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length];const a=axis==='x'?1:0;const pa=p[a],qa=q[a];if((pa<=c&&qa>c)||(qa<=c&&pa>c)){const t=(c-pa)/(qa-pa);xs.push(axis==='x'?p[0]+t*(q[0]-p[0]):p[1]+t*(q[1]-p[1]))}}xs.sort((a,b)=>a-b);const seg=[];for(let i=0;i+1<xs.length;i+=2)seg.push([xs[i],xs[i+1]]);return seg}
 // Bar bending schedule for the whole building (rows are grouped by mark)
-function computeBBS(){const R=[],add=(mark,member,loc,d,shape,no,len,note)=>R.push({mark,member,loc,d,shape,no,len:+len.toFixed(2),tot:+(no*len).toFixed(1),kg:+(no*len*kgm(d)).toFixed(1),note:note||''});
-  const nC=COLS.length,c=RC.cover,f=RC.foot,cl=RC.col,bm=RC.beam,tb=RC.tie,sl=RC.slab;
+function footGroups(){if(footGroups._c)return footGroups._c;const f=RC.foot,gap=.15,R=COLS.map((o,i)=>({i,x0:o.X-f.B/2,x1:o.X+f.B/2,z0:o.Z-f.L/2,z1:o.Z+f.L/2}));const par=R.map((_,i)=>i),fd=i=>par[i]===i?i:(par[i]=fd(par[i]));
+  for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(a.x0<b.x1+gap&&b.x0<a.x1+gap&&a.z0<b.z1+gap&&b.z0<a.z1+gap)par[fd(i)]=fd(j)}
+  const G={};R.forEach(r=>{const k=fd(r.i);const g=G[k]=G[k]||{cols:[],x0:1e9,x1:-1e9,z0:1e9,z1:-1e9};g.cols.push(COLS[r.i]);g.x0=Math.min(g.x0,r.x0);g.x1=Math.max(g.x1,r.x1);g.z0=Math.min(g.z0,r.z0);g.z1=Math.max(g.z1,r.z1)});
+  const out=Object.values(G).map(g=>({...g,B:+(g.x1-g.x0).toFixed(2),L:+(g.z1-g.z0).toFixed(2)}));const keys={};let n=0;out.forEach(g=>{if(g.cols.length===1){g.mark='F1';return}const k=g.B+'x'+g.L;if(!keys[k])keys[k]='CF'+(++n);g.mark=keys[k]});return footGroups._c=out}
+function computeBBS(){const R=[],add=(mark,member,loc,d,shape,no,seg,note)=>{const len=seg.reduce((a,b)=>a+b,0)+(/Closed/.test(shape)?seg.reduce((a,b)=>a+b,0)+20*d/1000:0);no=Math.round(no);R.push({mark,member,loc,d,shape,seg:seg.map(v=>+v.toFixed(3)),no,len:+len.toFixed(2),tot:+(no*len).toFixed(1),kg:+(no*len*kgm(d)).toFixed(1),note:note||''})};
+  const nC=COLS.length,c=RC.cover,cs=RC.coverS,cF=RC.coverF,f=RC.foot,cl=RC.col,bm=RC.beam,tb=RC.tie,sl=RC.slab,an=RC.anchor;
   // foundations
-  const nf=Math.floor((f.B-2*RC.coverF)/f.bot.s)+1,lf=f.B-2*RC.coverF+2*(f.t-2*RC.coverF);
-  add('F1-01','Footing F1 2.0×2.0×0.5','Bottom mesh, short way',f.bot.d,'U-bar',nf*nC,lf);
-  add('F1-02','Footing F1 2.0×2.0×0.5','Bottom mesh, long way',f.bot.d,'U-bar',nf*nC,lf);
-  const neckH=BASE-.13;add('C1-00','Neck column C1','Starter bars into footing',cl.main.d,'L-bar',cl.main.n*nC,neckH+.3+RC.lapD*cl.main.d/1000+.35);
-  const sp=2*((cl.b-2*c)+(cl.h-2*c))+20*cl.stir.d/1000;add('C1-S0','Neck column C1','Stirrups',cl.stir.d,'Closed link',Math.ceil(neckH/cl.stir.s+1)*nC,sp);
+  const nf=Math.floor((f.B-2*cF)/f.bot.s)+1;
+  const FG=footGroups(),nS=FG.filter(g=>g.cols.length===1).length;
+  add('F1-01','Footing F1 '+f.B+'×'+f.L+'×'+f.t,'Bottom mesh, short way',f.bot.d,'U-bar',nf*nS,[f.t-2*cF,f.B-2*cF,f.t-2*cF]);
+  add('F1-02','Footing F1 '+f.B+'×'+f.L+'×'+f.t,'Bottom mesh, long way',f.bot.d,'U-bar',nf*nS,[f.t-2*cF,f.L-2*cF,f.t-2*cF]);
+  const ty={};FG.filter(g=>g.cols.length>1).forEach(g=>{(ty[g.mark]=ty[g.mark]||{g,n:0}).n++});const cf=RC.cfoot;Object.values(ty).forEach(({g,n})=>{const m=g.mark+' '+g.B.toFixed(2)+'×'+g.L.toFixed(2)+'×'+cf.t,nx=Math.floor((g.L-2*cF)/f.bot.s)+1,nz=Math.floor((g.B-2*cF)/f.bot.s)+1,tx=Math.floor((g.L-2*cF)/cf.top.s)+1,tz=Math.floor((g.B-2*cF)/cf.top.s)+1,lg=cf.t-2*cF;
+    add(g.mark+'-01','Combined footing '+m,'Bottom mesh, X',f.bot.d,'U-bar',nx*n,[lg,g.B-2*cF,lg]);add(g.mark+'-02','Combined footing '+m,'Bottom mesh, Z',f.bot.d,'U-bar',nz*n,[lg,g.L-2*cF,lg]);
+    add(g.mark+'-03','Combined footing '+m,'Top mesh, X',cf.top.d,'Bent down both ends',tx*n,[lg,g.B-2*cF,lg]);add(g.mark+'-04','Combined footing '+m,'Top mesh, Z',cf.top.d,'Bent down both ends',tz*n,[lg,g.L-2*cF,lg])});
+  const neckH=BASE+1.0,lapC=RC.lapD*cl.main.d/1000;
+  add('C1-00','Neck columns C1','Starter bars, foot on mesh',cl.main.d,'L-bar',cl.main.n*nC,[.3,f.t-cF+neckH+lapC]);
+  const ln=(H)=>{let n=0;for(let m=.05;m<H;m+=(m<.5||H-m<.5?cl.stir.sE:cl.stir.s))n++;return n};
+  add('C1-S0','Neck columns C1','Ties (+2 in footing)',cl.stir.d,'Closed link',(ln(neckH)+2)*nC,[cl.b-2*.05,cl.h-2*.05]);
+  // beam geometry: average span, supports
+  const spans=BEAMS.map(([a,b])=>Math.hypot(b.X-a.X,b.Z-a.Z)),avg=spans.reduce((a,b)=>a+b,0)/spans.length;
+  let endSup=0,intSup=0;BEAMS.forEach(([a,b])=>[[a,b],[b,a]].forEach(([p,q])=>{const d=[q.X-p.X,q.Z-p.Z],l=Math.hypot(...d);const cont=BEAMS.some(([x,y])=>{if(x===a&&y===b)return false;let o=x===p?y:y===p?x:null;if(!o)return false;const e=[o.X-p.X,o.Z-p.Z];return (d[0]*e[0]+d[1]*e[1])/(l*Math.hypot(...e))<-.9});cont?intSup+=.5:endSup++}));
+  const stCount=L=>{let n=0;for(let m=.05;m<L;m+=(m<2*bm.h||L-m<2*bm.h?bm.stir.sE:bm.stir.s))n++;return n};
   // tie beams
-  let tbL=0,tbS=0;BEAMS.forEach(([a,b])=>{const L=Math.hypot(b.X-a.X,b.Z-a.Z);tbL+=L+2*RC.anchor;tbS+=Math.ceil(L/tb.stir.s)+1});
-  add('TB1-01','Ground tie beams TB1 25×50','Bottom bars',tb.bot.d,'Straight + anchorage',tb.bot.n,tbL,'total length all beams');R[R.length-1].no=tb.bot.n*BEAMS.length;R[R.length-1].len=+(tbL/BEAMS.length).toFixed(2);R[R.length-1].tot=+(tb.bot.n*tbL).toFixed(1);R[R.length-1].kg=+(tb.bot.n*tbL*kgm(tb.bot.d)).toFixed(1);
-  add('TB1-02','Ground tie beams TB1 25×50','Top bars',tb.top.d,'Straight + anchorage',tb.top.n*BEAMS.length,tbL/BEAMS.length);
-  add('TB1-S','Ground tie beams TB1 25×50','Stirrups',tb.stir.d,'Closed link',tbS,2*((tb.b-2*c)+(tb.h-2*c))+20*tb.stir.d/1000);
-  // per typical floor ×NF
+  let tbS=0;spans.forEach(L=>tbS+=Math.ceil(L/tb.stir.s)+1);
+  add('TB1-01','Ground tie beams TB1 '+tb.b*100+'×'+tb.h*100,'Bottom bars, bent up at ends',tb.bot.d,'Bent up both ends',tb.bot.n*BEAMS.length,[an,avg,an]);
+  add('TB1-02','Ground tie beams TB1 '+tb.b*100+'×'+tb.h*100,'Top bars, bent down at ends',tb.top.d,'Bent down both ends',tb.top.n*BEAMS.length,[an,avg,an]);
+  add('TB1-S','Ground tie beams TB1 '+tb.b*100+'×'+tb.h*100,'Stirrups',tb.stir.d,'Closed link',tbS,[tb.b-.1,tb.h-.1]);
+  // slabs
   const poly=slabOutline();const xs=poly.map(p=>p[0]),zs=poly.map(p=>p[1]);const box=[Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs)];
-  const meshLen=(s)=>{let n=0,L=0;for(let z=box[2]+c;z<=box[3]-c;z+=s)lineCuts(poly,'x',z).forEach(([a,b])=>{n++;L+=b-a-2*c+.2});let n2=0,L2=0;for(let x=box[0]+c;x<=box[1]-c;x+=s)lineCuts(poly,'z',x).forEach(([a,b])=>{n2++;L2+=b-a-2*c+.2});return{n,L,n2,L2}};
-  const mb=meshLen(sl.bot.s),mt=meshLen(sl.top.s);
-  for(let fl=0;fl<=NF;fl++){const lvl=fl===0?'Ground slab':(P.floors[fl]||'Roof')+' slab';const tag=fl===0?'S0':'S'+fl;
-    add(tag+'-01',lvl+' S1 16 cm','Bottom mesh, X',sl.bot.d,'Straight',mb.n,mb.L/mb.n);add(tag+'-02',lvl+' S1 16 cm','Bottom mesh, Z',sl.bot.d,'Straight',mb.n2,mb.L2/mb.n2);
-    add(tag+'-03',lvl+' S1 16 cm','Top mesh, X',sl.top.d,'Cranked ends',mt.n,mt.L/mt.n+.2);add(tag+'-04',lvl+' S1 16 cm','Top mesh, Z',sl.top.d,'Cranked ends',mt.n2,mt.L2/mt.n2+.2);
-    if(fl>0){let L=0,S=0;BEAMS.forEach(([a,b])=>{const l=Math.hypot(b.X-a.X,b.Z-a.Z);L+=l+2*RC.anchor;S+=Math.ceil(l/bm.stir.s)+1});const nB=BEAMS.length;
-      add('B'+fl+'-01',(P.floors[fl-1])+' ceiling beams B1 25×60','Bottom bars',bm.bot.d,'Straight + anchorage',bm.bot.n*nB,L/nB);
-      add('B'+fl+'-02',(P.floors[fl-1])+' ceiling beams B1 25×60','Top bars',bm.top.d,'Straight + anchorage',bm.top.n*nB,L/nB);
-      add('B'+fl+'-S',(P.floors[fl-1])+' ceiling beams B1 25×60','Stirrups',bm.stir.d,'Closed link',S,2*((bm.b-2*c)+(bm.h-2*c))+20*bm.stir.d/1000);
-      const ch=FH-.16;add('C'+fl+'-01',P.floors[fl-1]+' columns C1 30×50','Main bars (lap '+RC.lapD+'Ø)',cl.main.d,'Straight',cl.main.n*nC,FH+RC.lapD*cl.main.d/1000);
-      add('C'+fl+'-S',P.floors[fl-1]+' columns C1 30×50','Stirrups',cl.stir.d,'Closed link',(Math.ceil(ch/cl.stir.s)+1)*nC,sp);
-      const st=RC.stair,len=Math.hypot(((470-200)/S),FH/2)+.8;add('ST'+fl+'-01',P.floors[fl-1]+' stair flights','Main bars',st.main.d,'Cranked',2*(Math.floor(st.w/st.main.s)+1),len);add('ST'+fl+'-02',P.floors[fl-1]+' stair flights','Distribution',st.dist.d,'Straight',2*(Math.ceil(len/st.dist.s)+1),st.w-2*c)}}
+  const meshLen=(s)=>{let n=0,L=0;for(let z=box[2]+cs;z<=box[3]-cs;z+=s)lineCuts(poly,'x',z).forEach(([a,b])=>{n++;L+=b-a-2*cs});let n2=0,L2=0;for(let x=box[0]+cs;x<=box[1]-cs;x+=s)lineCuts(poly,'z',x).forEach(([a,b])=>{n2++;L2+=b-a-2*cs});return{n,L,n2,L2}};
+  const mb=meshLen(sl.bot.s),mt=meshLen(sl.top.s),up=12*sl.bot.d/1000,dn=sl.t-2*cs;
+  const sp=[[cl.b-2*c,cl.h-2*c]];
+  for(let fl=0;fl<=NF;fl++){const lvl=fl===0?'Ground slab':(P.floors[fl]||'Roof')+' slab';const tag=fl===0?'S0':'S'+fl;const mem=lvl+' S1 '+sl.t*100+' cm';
+    add(tag+'-01',mem,'Bottom mesh, X',sl.bot.d,'Bent up both ends',mb.n,[up,mb.L/mb.n,up]);add(tag+'-02',mem,'Bottom mesh, Z',sl.bot.d,'Bent up both ends',mb.n2,[up,mb.L2/mb.n2,up]);
+    add(tag+'-03',mem,'Top mesh, X',sl.top.d,'Bent down both ends',mt.n,[dn,mt.L/mt.n,dn]);add(tag+'-04',mem,'Top mesh, Z',sl.top.d,'Bent down both ends',mt.n2,[dn,mt.L2/mt.n2,dn]);
+    if(fl>0){const nB=BEAMS.length,mem2=P.floors[fl-1]+' ceiling beams B1 '+bm.b*100+'×'+bm.h*100,top=fl===NF;let S=0;spans.forEach(L=>S+=stCount(L));
+      add('B'+fl+'-01',mem2,'Bottom, bent up at end columns',bm.bot.d,'Bent up both ends',bm.bot.n*nB,[an,avg+.5,an]);
+      add('B'+fl+'-02',mem2,'Top hanger, bent down at ends',bm.top.d,'Bent down both ends',bm.top.n*nB,[an,avg+.5,an]);
+      add('B'+fl+'-03',mem2,'Extra top over interior supports',bm.xtop.d,'Straight',bm.xtop.n*intSup,[2*avg/3+.5]);
+      add('B'+fl+'-04',mem2,'Extra top at end supports',bm.xtop.d,'Bent down one end',bm.xtop.n*endSup,[an,avg/4+.5-c]);
+      add('B'+fl+'-S',mem2,'Stirrups @ '+bm.stir.sE*1000+' / '+bm.stir.s*1000,bm.stir.d,'Closed link',S,[bm.b-2*c,bm.h-2*c]);
+      const memc=P.floors[fl-1]+' columns C1 '+cl.b*100+'×'+cl.h*100;
+      if(top)add('C'+fl+'-01',memc,'Main bars, bent into roof slab',cl.main.d,'L-bar',cl.main.n*nC,[12*cl.main.d/1000,FH-cs]);
+      else add('C'+fl+'-01',memc,'Main bars, lap '+RC.lapD+'Ø above slab',cl.main.d,'Straight',cl.main.n*nC,[FH+lapC]);
+      add('C'+fl+'-S',memc,'Ties @ '+cl.stir.sE*1000+' / '+cl.stir.s*1000+' (+ in joint)',cl.stir.d,'Closed link',(ln(FH)+3)*nC,sp[0]);
+      add('C'+fl+'-X',memc,'Cross-ties, 135°/90° hooks',cl.stir.d,'Cross-tie',(ln(FH)+3)*nC,[cl.b-2*c+.1+.08]);
+      const st=RC.stair,hyp=Math.hypot(3.0,FH/2);
+      add('ST'+fl+'-01',P.floors[fl-1]+' stair flights','Main bars (cross at knee)',st.main.d,'Cranked',2*(Math.floor(st.w/st.main.s)+1),[RC.lapT*st.main.d/1000,hyp,RC.lapT*st.main.d/1000]);
+      add('ST'+fl+'-02',P.floors[fl-1]+' stair flights','Distribution',st.dist.d,'Straight',2*(Math.ceil(hyp/st.dist.s)+1),[st.w-2*cs])}}
   return R}
 function bbsTotals(R){const byD={};R.forEach(r=>{byD[r.d]=(byD[r.d]||0)+r.kg});const tot=Object.values(byD).reduce((a,b)=>a+b,0);return{byD,tot}}
 // 3D bars (instanced) — follows the construction stages
@@ -1648,73 +1671,265 @@ const XLSX_URL='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
 const PROJ={name:'Residence 151',office:'Sweilam Engineering',date:new Date().toISOString().slice(0,10)};
 async function exportBBS(){setHint('Preparing the bar schedule…');try{await loadLib(XLSX_URL,()=>window.XLSX)}catch(e){setHint('Could not load the Excel library');return}
   const R=computeBBS(),wb=XLSX.utils.book_new();
-  const readme=[[PROJ.name+' — Bar bending schedule (preliminary)'],[PROJ.office+' · '+PROJ.date],[],['STATUS','PRELIMINARY — typical values, NOT FOR CONSTRUCTION. Replace with the structural design before ordering steel.'],['Materials',RC.grade],['Cover','Slabs/beams/columns '+RC.cover*1000+' mm · footings '+RC.coverF*1000+' mm'],['Laps','Column laps '+RC.lapD+'Ø · beam anchorage '+RC.anchor+' m each end'],['Weight','kg/m = Ø²/162'],[],['Member','Section','Main steel','Links / mesh'],
+  const readme=[[PROJ.name+' — Bar bending schedule'],[PROJ.office+' · '+PROJ.date],[],['Code','ECP 203-2020'],['Materials',RC.grade],['Cover','Beams/columns '+RC.cover*1000+' mm · slabs '+RC.coverS*1000+' mm · footings '+RC.coverF*1000+' mm'],['Laps','Tension '+RC.lapT+'Ø · compression (columns) '+RC.lapD+'Ø · end anchorage '+RC.anchor*1000+' mm bent 90°'],['Bend lengths','a, b, c = segment lengths in mm along the bar, as in the PDF shape column'],['Weight','kg/m = Ø²/162'],[],['Member','Section','Main steel','Links / mesh'],
     [RC.foot.name+' isolated footing',RC.foot.B+' × '+RC.foot.L+' × '+RC.foot.t+' m (PC '+RC.foot.pc*100+' cm)','Bottom mesh Ø'+RC.foot.bot.d+' @ '+RC.foot.bot.s*1000+' both ways','—'],
     [RC.col.name+' column',RC.col.b*100+' × '+RC.col.h*100+' cm',RC.col.main.n+' Ø'+RC.col.main.d,'Ø'+RC.col.stir.d+' @ '+RC.col.stir.s*1000+' mm'],
     [RC.tie.name+' tie beam',RC.tie.b*100+' × '+RC.tie.h*100+' cm',RC.tie.bot.n+' Ø'+RC.tie.bot.d+' bottom · '+RC.tie.top.n+' Ø'+RC.tie.top.d+' top','Ø'+RC.tie.stir.d+' @ '+RC.tie.stir.s*1000+' mm'],
     [RC.beam.name+' floor beam',RC.beam.b*100+' × '+RC.beam.h*100+' cm',RC.beam.bot.n+' Ø'+RC.beam.bot.d+' bottom · '+RC.beam.top.n+' Ø'+RC.beam.top.d+' top','Ø'+RC.beam.stir.d+' @ '+RC.beam.stir.s*1000+' mm'],
     [RC.slab.name+' solid slab',RC.slab.t*100+' cm','Bottom Ø'+RC.slab.bot.d+' @ '+RC.slab.bot.s*1000+' both ways','Top Ø'+RC.slab.top.d+' @ '+RC.slab.top.s*1000+' both ways']];
   const ws0=XLSX.utils.aoa_to_sheet(readme);ws0['!cols']=[{wch:26},{wch:40},{wch:46},{wch:30}];XLSX.utils.book_append_sheet(wb,ws0,'Read me');
-  const head=['Mark','Member','Location','Ø (mm)','Shape','No. of bars','Length each (m)','Total length (m)','Weight (kg)','Note'];const rows=[head];
-  R.forEach((r,i)=>{const n=i+2;rows.push([r.mark,r.member,r.loc,r.d,r.shape,r.no,r.len,{f:`F${n}*G${n}`},{f:`ROUND(H${n}*D${n}^2/162,1)`},r.note])});
-  const last=R.length+1;rows.push([]);rows.push(['TOTAL','','','','','','',{f:`SUM(H2:H${last})`},{f:`SUM(I2:I${last})`}]);
-  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:9},{wch:34},{wch:28},{wch:7},{wch:18},{wch:11},{wch:14},{wch:15},{wch:12},{wch:22}];ws['!autofilter']={ref:`A1:J${last}`};XLSX.utils.book_append_sheet(wb,ws,'BBS');
+  const head=['Mark','Member','Location','Ø (mm)','Shape','a (mm)','b (mm)','c (mm)','No. of bars','Length each (m)','Total length (m)','Weight (kg)','Note'];const rows=[head];
+  R.forEach((r,i)=>{const n=i+2,g=r.seg.map(v=>Math.round(v*1000));rows.push([r.mark,r.member,r.loc,r.d,r.shape+(/Closed/.test(r.shape)?' (a × b, 135° hooks)':''),g[0]??'',g[1]??'',g[2]??'',r.no,r.len,{f:`I${n}*J${n}`},{f:`ROUND(K${n}*D${n}^2/162,1)`},r.note])});
+  const last=R.length+1;rows.push([]);rows.push(['TOTAL','','','','','','','','','',{f:`SUM(K2:K${last})`},{f:`SUM(L2:L${last})`}]);
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:9},{wch:36},{wch:32},{wch:7},{wch:30},{wch:8},{wch:8},{wch:8},{wch:11},{wch:14},{wch:15},{wch:12},{wch:16}];ws['!autofilter']={ref:`A1:M${last}`};XLSX.utils.book_append_sheet(wb,ws,'BBS');
   const ds=[...new Set(R.map(r=>r.d))].sort((a,b)=>a-b);const sm=[['Ø (mm)','kg/m','Total length (m)','Weight (kg)','Weight (t)','+5% waste & laps (t)','12 m bars (no.)']];
-  ds.forEach((d,i)=>{const n=i+2;sm.push([d,{f:`ROUND(A${n}^2/162,3)`},{f:`SUMIF(BBS!D:D,A${n},BBS!H:H)`},{f:`SUMIF(BBS!D:D,A${n},BBS!I:I)`},{f:`ROUND(D${n}/1000,2)`},{f:`ROUND(E${n}*1.05,2)`},{f:`ROUNDUP(C${n}*1.05/12,0)`}])});const L2=ds.length+1;sm.push(['TOTAL','',{f:`SUM(C2:C${L2})`},{f:`SUM(D2:D${L2})`},{f:`SUM(E2:E${L2})`},{f:`SUM(F2:F${L2})`},{f:`SUM(G2:G${L2})`}]);
+  ds.forEach((d,i)=>{const n=i+2;sm.push([d,{f:`ROUND(A${n}^2/162,3)`},{f:`SUMIF(BBS!D:D,A${n},BBS!K:K)`},{f:`SUMIF(BBS!D:D,A${n},BBS!L:L)`},{f:`ROUND(D${n}/1000,2)`},{f:`ROUND(E${n}*1.05,2)`},{f:`ROUNDUP(C${n}*1.05/12,0)`}])});const L2=ds.length+1;sm.push(['TOTAL','',{f:`SUM(C2:C${L2})`},{f:`SUM(D2:D${L2})`},{f:`SUM(E2:E${L2})`},{f:`SUM(F2:F${L2})`},{f:`SUM(G2:G${L2})`}]);
   const ws2=XLSX.utils.aoa_to_sheet(sm);ws2['!cols']=[{wch:10},{wch:8},{wch:16},{wch:13},{wch:11},{wch:20},{wch:16}];XLSX.utils.book_append_sheet(wb,ws2,'Summary by diameter');
-  XLSX.writeFile(wb,'R151_Bar_Schedule_PRELIMINARY.xlsx');setHint('Bar schedule downloaded')}
-async function exportRCpdf(){setHint('Drawing the RC sheets…');try{await loadLib(JSPDF_URL,()=>window.jspdf)}catch(e){setHint('Could not load the PDF library');return}
-  const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a3'});const R=computeBBS(),T=bbsTotals(R);let sheet=0;const NS=6;
-  const frame=(title,scale)=>{if(sheet++)doc.addPage();doc.setLineWidth(.7);doc.rect(10,10,400,277);doc.setLineWidth(.25);doc.rect(290,247,120,40);
-    doc.setFontSize(13);doc.setFont('helvetica','bold');doc.text(PROJ.office.toUpperCase(),294,255);doc.setFontSize(9);doc.setFont('helvetica','normal');doc.text('Project: '+PROJ.name,294,262);doc.text('Sheet: '+title,294,268);doc.text('Scale: '+scale+'   Date: '+PROJ.date+'   Sheet '+sheet+' / '+NS,294,274);
-    doc.setTextColor(200,0,0);doc.setFont('helvetica','bold');doc.text('PRELIMINARY — NOT FOR CONSTRUCTION',294,282);doc.setTextColor(0);doc.setFont('helvetica','normal');
-    doc.setFontSize(16);doc.setFont('helvetica','bold');doc.text(title,16,22);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text(RC.grade,16,28)};
-  // plan helper: world (x,z) -> sheet mm
-  const poly=slabOutline();const xs=poly.map(p=>p[0]),zs=poly.map(p=>p[1]);const bx=[Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs)];
-  const plan=(ox,oy,sc)=>([x,z])=>[ox+(x-bx[0])*sc,oy+(z-bx[2])*sc];
-  const drawOutline=(pt)=>{doc.setLineWidth(.35);for(let i=0;i<poly.length;i++){const a=pt(poly[i]),b=pt(poly[(i+1)%poly.length]);doc.line(a[0],a[1],b[0],b[1])}};
-  const dim=(x1,y1,x2,y2,t)=>{doc.setLineWidth(.15);doc.line(x1,y1,x2,y2);doc.setFontSize(7);doc.text(t,(x1+x2)/2,(y1+y2)/2-1,{align:'center'})};
-  // 1 foundation plan
-  frame('S-01 Foundation plan','1:125');{const sc=Math.min(8,240/(bx[3]-bx[2]),250/(bx[1]-bx[0])),pt=plan(30,38,sc);drawOutline(pt);doc.setLineDashPattern([2,1],0);BEAMS.forEach(([a,b])=>{const p=pt([a.X,a.Z]),q=pt([b.X,b.Z]);doc.line(p[0],p[1],q[0],q[1])});doc.setLineDashPattern([],0);
-    COLS.forEach((c,i)=>{const p=pt([c.X,c.Z]);doc.setLineWidth(.3);doc.rect(p[0]-RC.foot.B*sc/2,p[1]-RC.foot.L*sc/2,RC.foot.B*sc,RC.foot.L*sc);doc.setFillColor(40);doc.rect(p[0]-RC.col.b*sc/2,p[1]-RC.col.h*sc/2,RC.col.b*sc,RC.col.h*sc,'F');doc.setFontSize(6);doc.text('F1',p[0]+RC.foot.B*sc/2-4,p[1]-RC.foot.L*sc/2+3)});
-    doc.setFontSize(8);doc.text(COLS.length+' footings F1 '+RC.foot.B+'×'+RC.foot.L+'×'+RC.foot.t+' m on '+RC.foot.pc*100+' cm PC · tie beams TB1 '+RC.tie.b*100+'×'+RC.tie.h*100+' (dashed)',30,36);
-    // footing detail
-    const X=300,Y=60,k=18;doc.setFontSize(10);doc.setFont('helvetica','bold');doc.text('F1 — plan',X,Y-6);doc.setFont('helvetica','normal');doc.rect(X,Y,RC.foot.B*k,RC.foot.L*k);const nb=Math.floor((RC.foot.B-2*RC.coverF)/RC.foot.bot.s)+1;doc.setLineWidth(.15);for(let i=0;i<nb;i++){const o=(RC.coverF+i*RC.foot.bot.s)*k;doc.line(X+o,Y+RC.coverF*k,X+o,Y+(RC.foot.L-RC.coverF)*k);doc.line(X+RC.coverF*k,Y+o,X+(RC.foot.B-RC.coverF)*k,Y+o)}
-    doc.setFontSize(8);doc.text(nb+' Ø'+RC.foot.bot.d+' @ '+RC.foot.bot.s*1000+' (F1-01, F1-02) both ways, bottom',X,Y+RC.foot.L*k+6);
-    const Y2=Y+RC.foot.L*k+22;doc.setFontSize(10);doc.setFont('helvetica','bold');doc.text('F1 — section',X,Y2-4);doc.setFont('helvetica','normal');doc.setLineWidth(.3);doc.rect(X-3,Y2+RC.foot.t*k,RC.foot.B*k+6,RC.foot.pc*k);doc.rect(X,Y2,RC.foot.B*k,RC.foot.t*k);doc.rect(X+(RC.foot.B-RC.col.h)/2*k,Y2-1.2*k,RC.col.h*k,1.2*k);
-    doc.setLineWidth(.5);doc.line(X+RC.coverF*k,Y2+(RC.foot.t-RC.coverF)*k,X+(RC.foot.B-RC.coverF)*k,Y2+(RC.foot.t-RC.coverF)*k);doc.line(X+RC.coverF*k,Y2+(RC.foot.t-RC.coverF)*k,X+RC.coverF*k,Y2+RC.coverF*k*2);doc.line(X+(RC.foot.B-RC.coverF)*k,Y2+(RC.foot.t-RC.coverF)*k,X+(RC.foot.B-RC.coverF)*k,Y2+RC.coverF*k*2);
-    for(let i=0;i<nb;i++)doc.circle(X+(RC.coverF+i*RC.foot.bot.s)*k,Y2+(RC.foot.t-RC.coverF)*k-1,.6,'F');doc.setLineWidth(.15);dim(X,Y2+RC.foot.t*k+RC.foot.pc*k+5,X+RC.foot.B*k,Y2+RC.foot.t*k+RC.foot.pc*k+5,RC.foot.B*1000+'');
-    doc.setFontSize(8);doc.text('Cover '+RC.coverF*1000+' mm · starter bars C1-00 '+RC.col.main.n+' Ø'+RC.col.main.d+' with 300 mm foot',X,Y2+RC.foot.t*k+RC.foot.pc*k+12)}
-  const PSC2=Math.min(6.2,150/(bx[3]-bx[2]));
-  // 2 column schedule
-  frame('S-02 Column schedule','1:20');{const X=40,Y=70,k=180;const cl=RC.col,c=RC.cover;doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text('C1 — typical section',X,Y-10);doc.setFont('helvetica','normal');doc.setLineWidth(.5);doc.rect(X,Y,cl.b*k,cl.h*k);doc.setLineWidth(.35);doc.rect(X+c*k,Y+c*k,(cl.b-2*c)*k,(cl.h-2*c)*k);
-    const bx=cl.b/2-c-.008,bz=cl.h/2-c-.008;[[-bx,-bz],[bx,-bz],[bx,bz],[-bx,bz],[-bx,0],[bx,0],[0,-bz],[0,bz]].slice(0,cl.main.n).forEach(([x,z])=>doc.circle(X+(cl.b/2+x)*k,Y+(cl.h/2+z)*k,cl.main.d/1000/2*k,'F'));
-    dim(X,Y+cl.h*k+8,X+cl.b*k,Y+cl.h*k+8,cl.b*1000+'');dim(X+cl.b*k+8,Y,X+cl.b*k+8,Y+cl.h*k,cl.h*1000+'');doc.setFontSize(9);doc.text([cl.main.n+' Ø'+cl.main.d+' (main)','Stirrups Ø'+cl.stir.d+' @ '+cl.stir.s*1000,'Cover '+c*1000+' mm','Lap '+RC.lapD+'Ø = '+RC.lapD*cl.main.d+' mm above each slab'],X,Y+cl.h*k+20);
-    // schedule table
-    const tx=170,ty=60,cw=[40,30,40,40,40,50],hd=['Level','Columns','Section','Main bars','Stirrups','Notes'];doc.setFontSize(9);let x=tx;hd.forEach((h,i)=>{doc.rect(x,ty,cw[i],8);doc.text(h,x+2,ty+5.5);x+=cw[i]});
-    const lv=['Neck (to ground slab)',...P.floors.slice(0,NF)];lv.forEach((l,j)=>{let x=tx;const y=ty+8+j*8;[l,COLS.length+'',cl.b*100+' × '+cl.h*100,cl.main.n+' Ø'+cl.main.d,'Ø'+cl.stir.d+' @ '+cl.stir.s*1000,j===0?'from footing':'lap '+RC.lapD+'Ø'].forEach((t,i)=>{doc.rect(x,y,cw[i],8);doc.text(String(t),x+2,y+5.5);x+=cw[i]})});
-    // column grid
-    doc.setFontSize(10);doc.setFont('helvetica','bold');doc.text('Column layout',tx,ty+70);doc.setFont('helvetica','normal');const pt=plan(tx,ty+76,PSC2);drawOutline(pt);COLS.forEach(cc=>{const p=pt([cc.X,cc.Z]);doc.setFillColor(30);doc.rect(p[0]-1,p[1]-1.6,2,3.2,'F')})}
-  // 3 beam details
-  frame('S-03 Typical beam details','1:25 / 1:10');{const bm=RC.beam,c=RC.cover,X=30,Y=70,k=40,L=5;doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text('B1 — typical span elevation (L = clear span)',X,Y-10);doc.setFont('helvetica','normal');doc.setLineWidth(.5);doc.rect(X,Y,L*k,bm.h*k);doc.rect(X-.3*k,Y-.4*k,.3*k,bm.h*k+.8*k);doc.rect(X+L*k,Y-.4*k,.3*k,bm.h*k+.8*k);
-    doc.setLineWidth(.6);doc.line(X-.25*k,Y+(bm.h-c)*k,X+L*k+.25*k,Y+(bm.h-c)*k);doc.line(X-.25*k,Y+c*k,X+L*k+.25*k,Y+c*k);doc.setLineWidth(.15);for(let t=.05;t<L;t+=bm.stir.s)doc.line(X+t*k,Y+c*k,X+t*k,Y+(bm.h-c)*k);
-    doc.setFontSize(9);doc.text(bm.bot.n+' Ø'+bm.bot.d+' bottom (Bn-01), anchorage '+RC.anchor*1000+' mm into supports',X,Y+bm.h*k+8);doc.text(bm.top.n+' Ø'+bm.top.d+' top (Bn-02)',X,Y-2);doc.text('Stirrups Ø'+bm.stir.d+' @ '+bm.stir.s*1000+' (Bn-S)',X+L*k*.55,Y+bm.h*k+8);
-    const sx=X+L*k+60,sy=Y-10,kk=160;doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text('Section A-A',sx,sy-4);doc.setFont('helvetica','normal');doc.setLineWidth(.5);doc.rect(sx-.3*kk,sy,(bm.b+.6)*kk,RC.slab.t*kk);doc.rect(sx,sy,bm.b*kk,bm.h*kk);doc.setLineWidth(.35);doc.rect(sx+c*kk,sy+c*kk,(bm.b-2*c)*kk,(bm.h-2*c)*kk);
-    for(let i=0;i<bm.bot.n;i++)doc.circle(sx+(c+.01+(bm.b-2*c-.02)*i/(bm.bot.n-1))*kk,sy+(bm.h-c-.01)*kk,bm.bot.d/2000*kk,'F');for(let i=0;i<bm.top.n;i++)doc.circle(sx+(c+.01+(bm.b-2*c-.02)*i/Math.max(1,bm.top.n-1))*kk,sy+(c+.01)*kk,bm.top.d/2000*kk,'F');
-    dim(sx,sy+bm.h*kk+6,sx+bm.b*kk,sy+bm.h*kk+6,bm.b*1000+'');dim(sx+bm.b*kk+12,sy,sx+bm.b*kk+12,sy+bm.h*kk,bm.h*1000+'');
-    const tb=RC.tie;doc.setFontSize(10);doc.text(['Ground tie beams TB1 '+tb.b*100+'×'+tb.h*100+': '+tb.bot.n+' Ø'+tb.bot.d+' bottom + '+tb.top.n+' Ø'+tb.top.d+' top, Ø'+tb.stir.d+' @ '+tb.stir.s*1000,BEAMS.length+' beams per floor on the column grid (see S-04)'],X,Y+bm.h*k+30)}
-  // 4 slab plan
-  frame('S-04 Typical slab reinforcement plan','1:125');{const sl=RC.slab,sc=Math.min(8,240/(bx[3]-bx[2]),250/(bx[1]-bx[0])),pt=plan(30,38,sc);drawOutline(pt);doc.setLineWidth(.6);BEAMS.forEach(([a,b])=>{const p=pt([a.X,a.Z]),q=pt([b.X,b.Z]);doc.line(p[0],p[1],q[0],q[1])});COLS.forEach(cc=>{const p=pt([cc.X,cc.Z]);doc.setFillColor(30);doc.rect(p[0]-1.5,p[1]-2.5,3,5,'F')});
-    doc.setLineWidth(.15);const cx=(bx[0]+bx[1])/2,cz=(bx[2]+bx[3])/2;const a=pt([bx[0]+1,cz]),b=pt([bx[1]-1,cz]);doc.line(a[0],a[1],b[0],b[1]);const c2=pt([cx,bx[2]+1]),d2=pt([cx,bx[3]-1]);doc.line(c2[0],c2[1],d2[0],d2[1]);
-    doc.setFontSize(9);doc.text('Bottom Ø'+sl.bot.d+' @ '+sl.bot.s*1000+' (Sn-01)',a[0]+4,a[1]-2);doc.text('Bottom Ø'+sl.bot.d+' @ '+sl.bot.s*1000+' (Sn-02)',c2[0]+2,c2[1]+8,{angle:-90});
-    doc.setFontSize(10);doc.text(['Solid slab S1, '+sl.t*100+' cm, all floors and roof','Bottom mesh Ø'+sl.bot.d+' @ '+sl.bot.s*1000+' both ways · top mesh Ø'+sl.top.d+' @ '+sl.top.s*1000+' both ways (Sn-03/04)','Beams B1 '+RC.beam.b*100+'×'+RC.beam.h*100+' on all grid lines (bold)','Cover '+RC.cover*1000+' mm · chairs Ø10 @ 1.0 m'],290,60,{maxWidth:115})}
-  // 5-6 BBS table
-  const cols=[['Mark',18],['Member',70],['Location',52],['Ø',10],['Shape',30],['No.',16],['L (m)',16],['Total (m)',20],['kg',18]];
-  const tableHead=(y)=>{let x=16;doc.setFontSize(8);doc.setFont('helvetica','bold');cols.forEach(([h,w])=>{doc.rect(x,y,w,7);doc.text(h,x+1.5,y+5);x+=w});doc.setFont('helvetica','normal')};
-  let i=0;for(let pg=0;pg<2;pg++){frame('S-0'+(5+pg)+' Bar bending schedule'+(pg?' (cont.)':''),'—');let y=34;tableHead(y);y+=7;const per=pg===0?28:200;
-    while(i<R.length&&y<240){const r=R[i++];let x=16;[r.mark,r.member,r.loc,r.d,r.shape,r.no,r.len,r.tot,r.kg].forEach((t,j)=>{doc.rect(x,y,cols[j][1],6);doc.text(String(t),x+1.5,y+4.3);x+=cols[j][1]});y+=6;if(y>=240&&pg===0)break}
-    if(i>=R.length){y+=6;doc.setFontSize(10);doc.setFont('helvetica','bold');doc.text('Steel by diameter',280,40);doc.setFont('helvetica','normal');let yy=48;Object.entries(T.byD).sort((a,b)=>a[0]-b[0]).forEach(([d,kg])=>{doc.text('Ø'+d+'  '+(kg/1000).toFixed(2)+' t',280,yy);yy+=6});doc.setFont('helvetica','bold');doc.text('Total  '+(T.tot/1000).toFixed(2)+' t (+5% laps & waste = '+(T.tot*1.05/1000).toFixed(2)+' t)',280,yy+2);doc.setFont('helvetica','normal');break}}
-  doc.save('R151_RC_Drawings_PRELIMINARY.pdf');setHint('RC drawings downloaded')}
+  XLSX.writeFile(wb,'R151_Bar_Bending_Schedule.xlsx');setHint('Bar schedule downloaded')}
+async function exportRCpdf(){setHint('Drawing the structural sheets…');try{await loadLib(JSPDF_URL,()=>window.jspdf)}catch(e){setHint('Could not load the PDF library');return}
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a3'});
+  const R=computeBBS(),T=bbsTotals(R),c=RC.cover,cs=RC.coverS,cF=RC.coverF,cl=RC.col,bm=RC.beam,tb=RC.tie,sl=RC.slab,ft=RC.foot,stp=RC.stair;
+  const F=(sz,b)=>{doc.setFont('times',b?'bold':'normal');doc.setFontSize(sz)},LW=w=>doc.setLineWidth(w),TX=(t,x,y,o)=>doc.text(Array.isArray(t)?t:String(t),x,y,o||{});
+  const DASH=p=>doc.setLineDashPattern(p||[],0),ln=(a,b,x2,y2)=>doc.line(a,b,x2,y2);
+  const mm=v=>Math.round(v*1000),ROWH=11,BT=40,BB=270,PER=Math.floor((BB-BT)/ROWH)-1,NB=Math.ceil(R.length/PER);
+  const SH=[['S-00','General notes and drawing index','N.T.S.'],['S-01','Foundation plan and footing details','1:125 , 1:40'],['S-02','Column schedule and details','1:10 , 1:50'],['S-03','Typical beam details','1:25 , 1:20'],['S-04','Typical slab reinforcement','1:150 , 1:25'],['S-05','Typical reinforcement details','N.T.S.']];
+  for(let i=0;i<NB;i++)SH.push(['S-'+String(6+i).padStart(2,'0'),'Bar bending schedule'+(NB>1?' ('+(i+1)+' of '+NB+')':''),'—']);
+  const NS=SH.length,X0=20,Y0=10,X1=410,Y1=287,SX=316;let cur=-1;
+  // ---------- the template (border + right-hand title strip) ----------
+  function frame(notes){cur++;if(cur)doc.addPage();const [no,title,scale]=SH[cur];DASH();doc.setDrawColor(0);doc.setTextColor(0);
+    LW(.25);doc.rect(7,5,406,287);LW(.8);doc.rect(X0,Y0,X1-X0,Y1-Y0);LW(.5);ln(SX,Y0,SX,Y1);const W=X1-SX,xi=SX+3,wi=W-6;
+    const hline=(y,w)=>{LW(w||.3);ln(SX,y,X1,y)};
+    F(10,1);TX('NOTES',xi,Y0+5.5);hline(Y0+8);
+    let sz=9,lines;for(;sz>=6.5;sz-=.5){F(sz);lines=[];(notes||[]).forEach((n,i)=>{const L=doc.splitTextToSize((notes.length>1?(i+1)+'. ':'')+n,wi);lines.push(...L,'')});if(lines.length*sz*.42<150-Y0-12)break}
+    F(sz);let y=Y0+13;lines.forEach(l=>{TX(l,xi,y);y+=sz*.42});
+    // revisions
+    let ry=158;hline(ry,.5);F(8,1);TX('REVISIONS',xi,ry+4.5);hline(ry+6,.2);const rc=[[SX,'Rev'],[SX+10,'Date'],[SX+31,'Description'],[SX+74,'By']];F(7.5,1);rc.forEach(([x,t])=>TX(t,x+1.5,ry+10.2));hline(ry+12,.2);F(8);[['0',PROJ.date,'First issue','H.S.']].forEach((r,j)=>r.forEach((t,i)=>TX(t,rc[i][0]+1.5,ry+16.5+j*6)));hline(ry+18,.2);hline(ry+24,.2);rc.slice(1).forEach(([x])=>{LW(.2);ln(x,ry+6,x,ry+24)});
+    // office
+    let oy=ry+24;hline(oy,.5);LW(.6);doc.rect(xi,oy+3,17,17);F(15,1);TX('SE',xi+8.5,oy+14.2,{align:'center'});F(13,1);TX('SWEILAM',xi+21,oy+10);TX('ENGINEERING',xi+21,oy+17);
+    // project
+    let py=oy+23;hline(py,.5);F(7);TX('PROJECT',xi,py+3.8);F(12,1);TX(PROJ.name,xi,py+9.5);F(9);TX('Residential building — Ground + '+(NF-1)+' typical floors',xi,py+14.5);
+    // drawing title
+    let dy=py+17;hline(dy,.5);F(7);TX('DRAWING TITLE',xi,dy+3.8);F(11,1);const tl=doc.splitTextToSize(title,wi);tl.slice(0,2).forEach((l,i)=>TX(l,xi,dy+9.5+i*4.8));
+    // info grid
+    let gy=dy+19;hline(gy,.5);const cell=(x,y,l,v)=>{F(6.5);TX(l,x+1.5,y+3);F(9);TX(v,x+1.5,y+7.2)};
+    [['SCALE',scale,'DATE',PROJ.date],['DESIGNED','Eng. H. Sweilam','DRAWN','Eng. H. Sweilam'],['CHECKED','','APPROVED','']].forEach((r,i)=>{const yy=gy+i*8.5;cell(SX,yy,r[0],r[1]);cell(SX+W/2,yy,r[2],r[3]);hline(yy+8.5,.2)});LW(.2);ln(SX+W/2,gy,SX+W/2,gy+25.5);
+    let sy=gy+25.5;hline(sy,.5);F(6.5);TX('DRAWING No.',xi,sy+3.2);F(17,1);TX(no,xi,Y1-2.5);F(9);TX('Sheet '+(cur+1)+' of '+NS,X1-3,Y1-2.5,{align:'right'})}
+  const vtitle=(x,y,t,s)=>{F(11,1);TX(t,x,y);const w=doc.getTextWidth(t);LW(.4);ln(x,y+1.3,x+w,y+1.3);LW(.15);ln(x,y+2.3,x+w,y+2.3);if(s){F(8.5);TX('Scale '+s,x,y+6.5)}};
+  const bubble=(x,y,t)=>{LW(.25);doc.circle(x,y,3.4);F(9,1);TX(t,x,y+1.3,{align:'center'})};
+  const tick=(x,y)=>{LW(.35);ln(x-.9,y+.9,x+.9,y-.9)};
+  const dimH=(x1,x2,y,t,up)=>{LW(.12);ln(x1,y,x2,y);tick(x1,y);tick(x2,y);ln(x1,y-1.5,x1,y+1.5);ln(x2,y-1.5,x2,y+1.5);F(7.5);TX(t,(x1+x2)/2,up===false?y+3.3:y-1,{align:'center'})};
+  const dimV=(x,y1,y2,t)=>{LW(.12);ln(x,y1,x,y2);tick(x,y1);tick(x,y2);ln(x-1.5,y1,x+1.5,y1);ln(x-1.5,y2,x+1.5,y2);F(7.5);TX(t,x-1,(y1+y2)/2,{align:'center',angle:90})};
+  const leader=(x,y,tx,ty,t,al)=>{LW(.15);ln(x,y,tx,ty);doc.circle(x,y,.45,'F');F(8.5);TX(t,al==='right'?tx-1:tx+1,ty+1,{align:al||'left'})};
+  const dot=(x,y,d,k)=>doc.circle(x,y,Math.max(.35,d/2000*k),'F');
+  const bar=(pts,w)=>{LW(w||.45);for(let i=0;i+1<pts.length;i++)ln(pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1])};
+  const brk=(x,y1,y2)=>{LW(.15);const m=(y1+y2)/2;bar([[x,y1],[x,m-2],[x+1.5,m-1],[x-1.5,m+1],[x,m+2],[x,y2]],.15)};
+  const table=(x,y,cw,rows,rh,hd)=>{rows.forEach((r,j)=>{let xx=x;const yy=y+j*rh;F(8.5,hd&&j===0);r.forEach((t,i)=>{LW(j===0&&hd?.3:.15);doc.rect(xx,yy,cw[i],rh);const L=doc.splitTextToSize(String(t),cw[i]-2.5);L.slice(0,2).forEach((l,k)=>TX(l,xx+1.3,yy+(L.length>1?rh/2-1+k*3.4:rh/2+1.3)));xx+=cw[i]})})};
+  // plan helpers
+  const poly=slabOutline(),pxs=poly.map(p=>p[0]),pzs=poly.map(p=>p[1]),bx=[Math.min(...pxs),Math.max(...pxs),Math.min(...pzs),Math.max(...pzs)];
+  const clus=(vals,tol)=>{const s=[...vals].sort((a,b)=>a-b),g=[];s.forEach(v=>{const l=g[g.length-1];if(l&&v-l.v[l.v.length-1]<tol)l.v.push(v);else g.push({v:[v]})});return g.map(o=>({c:o.v.reduce((a,b)=>a+b,0)/o.v.length,n:o.v.length}))};
+  const GZ=clus(COLS.map(o=>o.Z),.3).map(o=>o.c),GX=clus(COLS.map(o=>o.X),.25).filter(o=>o.n>=3).map(o=>o.c);
+  function planGrid(ox,oy,sc){const pt=([x,z])=>[ox+(x-bx[0])*sc,oy+(z-bx[2])*sc],W=(bx[1]-bx[0])*sc,H=(bx[3]-bx[2])*sc;
+    DASH([5,1,1,1]);LW(.12);GZ.forEach(z=>{const y=pt([0,z])[1];ln(ox-12,y,ox+W+4,y)});GX.forEach(x=>{const X=pt([x,0])[0];ln(X,oy-12,X,oy+H+4)});DASH();
+    GZ.forEach((z,i)=>bubble(ox-16,pt([0,z])[1],String.fromCharCode(65+i)));GX.forEach((x,i)=>bubble(pt([x,0])[0],oy-16,String(i+1)));
+    for(let i=0;i+1<GZ.length;i++)dimV(ox-7,pt([0,GZ[i]])[1],pt([0,GZ[i+1]])[1],String(mm(GZ[i+1]-GZ[i])));
+    for(let i=0;i+1<GX.length;i++)dimH(pt([GX[i],0])[0],pt([GX[i+1],0])[0],oy-6,String(mm(GX[i+1]-GX[i])));
+    LW(.4);for(let i=0;i<poly.length;i++){const a=pt(poly[i]),b=pt(poly[(i+1)%poly.length]);ln(a[0],a[1],b[0],b[1])}
+    return{pt,W,H}}
+  const P2=[];
+  /* ================= S-00 GENERAL NOTES ================= */
+  frame(['These general notes apply to all structural drawings S-00 to S-'+String(NS-1).padStart(2,'0')+'.','All dimensions are in millimetres and levels in metres unless noted otherwise.','Read with the architectural and MEP drawings. Report any discrepancy to the engineer before work starts.','Do not scale from the drawings; use written dimensions.']);
+  {const col=(x,y,w,blocks)=>{blocks.forEach(([h,items])=>{F(11,1);TX(h,x,y);LW(.3);ln(x,y+1.2,x+doc.getTextWidth(h),y+1.2);y+=6;F(9.5);items.forEach(it=>{const L=doc.splitTextToSize(it,w-5);TX('–',x,y);L.forEach(l=>{TX(l,x+4,y);y+=4.3});y+=.8});y+=4});return y};
+    F(16,1);TX('GENERAL STRUCTURAL NOTES',X0+8,Y0+12);
+    const lap=RC.lapT,lapC=RC.lapD;
+    col(X0+8,Y0+24,140,[
+      ['1. CODES AND STANDARDS',['Egyptian Code for Design and Construction of Concrete Structures, ECP 203-2020.','Egyptian Code for Loads and Forces, ECP 201.','Egyptian Code for Soil Mechanics and Foundations, ECP 202.','Reinforcing steel to ES 262. Cement to ES 4756-1.']],
+      ['2. MATERIALS',['Reinforced concrete: fcu = 30 MPa at 28 days (cube), all RC elements.','Plain concrete (PC) under footings and tie beams: 100 mm, fcu = 15 MPa.','Main bars: high-tensile deformed steel B400C-R (fy = 400 MPa).','Stirrups and ties: mild steel B240C-R (fy = 240 MPa) unless noted.','Maximum aggregate size 20 mm. Slump 100 ± 25 mm.']],
+      ['3. CLEAR CONCRETE COVER',['Footings: '+mm(cF)+' mm (bottom, on PC).','Tie beams and neck columns: 50 mm.','Columns and beams: '+mm(c)+' mm to the stirrups.','Slabs and stairs: '+mm(cs)+' mm.','Use concrete spacer blocks of the same grade; no timber or stone spacers.']],
+      ['4. ANCHORAGE AND LAP SPLICES',['Tension lap (beams, slabs, footings): '+lap+'Ø. Compression lap (columns): '+lapC+'Ø.','Not more than 50% of the bars spliced at one section; stagger splices by at least 1.3 × lap length.','Bottom bars of beams and slabs are spliced over the supports; top bars at mid-span.','At discontinuous ends, bottom bars bend up and top bars bend down into the support with a 90° bend; anchorage '+mm(RC.anchor)+' mm minimum.','Column bars lap above each slab level; at the roof they bend 90° into the slab, 12Ø extension.']]]);
+    col(X0+156,Y0+24,136,[
+      ['5. BENDING OF BARS',['Bend bars cold. Do not re-bend or straighten bent bars on site.','Internal bend diameter: 4Ø for bars up to 16 mm, 7Ø for larger bars, 5Ø for stirrups.','Standard 90° hook: 12Ø straight extension. 180° hook: 4Ø (65 mm min).','Stirrups and ties: closed, with 135° hooks and 10Ø (75 mm min) extension; alternate the hook position.','At re-entrant (inside) corners of a tension face, bars must cross and be anchored; never bend them around the corner (see S-05, stair detail).']],
+      ['6. COLUMNS AND BEAMS',['Column ties at '+mm(cl.stir.sE)+' mm within the end zones (the larger of the column section, clear height / 6, and 500 mm), at '+mm(cl.stir.s)+' mm elsewhere. Continue the ties through the beam–column joint.','Beam stirrups at '+mm(bm.stir.sE)+' mm over 2h from the support face, at '+mm(bm.stir.s)+' mm elsewhere.','Extra top bars extend L/3 each side of interior supports and L/4 at end supports (L = clear span).']],
+      ['7. EXECUTION',['Formwork striking and back-propping per ECP 203; slab and beam props stay until the concrete reaches two-thirds of fcu.','Compact concrete with poker vibrators. Cure for at least 7 days by continuous wetting.','The supervising engineer shall inspect the formwork and reinforcement before every pour.','Founding level and allowable bearing pressure per the soil investigation report. Footings rest on 100 mm PC.','Two coats of bitumen on all concrete surfaces in contact with soil.']]]);
+    // drawing index
+    const ix=X0+156,iy=Y0+196;F(11,1);TX('DRAWING INDEX',ix,iy);LW(.3);ln(ix,iy+1.2,ix+doc.getTextWidth('DRAWING INDEX'),iy+1.2);
+    table(ix,iy+4,[20,82,34],[['No.','Title','Scale'],...SH.map(s=>[s[0],s[1],s[2]])],5.6,true);
+    // abbreviations
+    const ax=X0+8,ay=Y0+212;F(11,1);TX('ABBREVIATIONS',ax,ay);LW(.3);ln(ax,ay+1.2,ax+doc.getTextWidth('ABBREVIATIONS'),ay+1.2);
+    F(9.5);[['Ø','bar diameter (mm)'],['@','spacing (mm)'],['T / B','top / bottom'],['F, C, B, TB, S','footing, column, beam, tie beam, slab'],['PC / RC','plain / reinforced concrete'],['G.F.L.','ground floor finished level (±0.00)'],['T.O.F.','top of footing'],['N.T.S.','not to scale']].forEach(([a,b],i)=>{TX(a,ax,ay+7+i*4.6);TX(b,ax+30,ay+7+i*4.6)})}
+  /* ================= S-01 FOUNDATIONS ================= */
+  frame(['Footings F1 '+ft.B.toFixed(2)+' × '+ft.L.toFixed(2)+' × '+ft.t.toFixed(2)+' m on 100 mm PC (PC projects 100 mm each side).','Tie beams TB1 '+mm(tb.b)+' × '+mm(tb.h)+' on all grid lines, top of tie beam = underside of ground slab.','T.O.F. = -1.50; founding level to be confirmed by the soil report.','Starter bars C1-00 bend 90° (300 mm foot) and sit on the bottom mesh, with 2 locating ties inside the footing.','Bottom mesh F1-01 / F1-02 is bent up at both ends (U-bars).','Where isolated footings would overlap, combined footings CF are used ('+mm(RC.cfoot.t)+' mm thick) with bottom and top meshes; bottom detail as F1.','See S-00 for materials, cover and laps.']);
+  {const sc=8,{pt,W,H}=planGrid(52,44,sc);
+    DASH([2.2,1]);LW(.3);BEAMS.forEach(([a,b])=>{const p=pt([a.X,a.Z]),q=pt([b.X,b.Z]);ln(p[0],p[1],q[0],q[1])});DASH();
+    const FG=footGroups();FG.forEach(g=>{const p=pt([g.x0,g.z0]),q=pt([g.x1,g.z1]);LW(g.cols.length>1?.45:.3);doc.rect(p[0],p[1],q[0]-p[0],q[1]-p[1]);F(6.5,g.cols.length>1);TX(g.mark,p[0]+1,q[1]-1.2)});COLS.forEach(o=>{const p=pt([o.X,o.Z]);doc.setFillColor(30);doc.rect(p[0]-cl.b*sc/2,p[1]-cl.h*sc/2,cl.b*sc,cl.h*sc,'F')});
+    vtitle(52,44+H+14,'FOUNDATION PLAN','1:125');F(8.5);TX('Footings F1 (full lines), tie beams TB1 (dashed), columns C1 (solid).',52,44+H+25);
+    // F1 plan 1:40
+    const k=25,X=226,Y=44,B=ft.B*k,Lf=ft.L*k,nb=Math.floor((ft.B-2*cF)/ft.bot.s)+1;LW(.4);doc.rect(X,Y,B,Lf);doc.setFillColor(200);doc.rect(X+(ft.B-cl.b)/2*k,Y+(ft.L-cl.h)/2*k,cl.b*k,cl.h*k,'FD');
+    LW(.18);for(let i=0;i<nb;i++){const o=(cF+i*ft.bot.s)*k;ln(X+o,Y+cF*k,X+o,Y+Lf-cF*k);ln(X+cF*k,Y+o,X+B-cF*k,Y+o)}
+    dimH(X,X+B,Y+Lf+5,String(mm(ft.B)),false);dimV(X+B+5,Y,Y+Lf,String(mm(ft.L)));
+    leader(X+B*.62,Y+cF*k,X+B+9,Y-3,'F1-01');leader(X+cF*k,Y+Lf*.7,X-3,Y+Lf+11,'F1-02','right');
+    vtitle(X,Y+Lf+18,'F1 — PLAN','1:40');F(8.5);TX(['F1-01  '+nb+' Ø'+ft.bot.d+' @ '+mm(ft.bot.s)+'  bottom, short direction','F1-02  '+nb+' Ø'+ft.bot.d+' @ '+mm(ft.bot.s)+'  bottom, long direction','U-bars: ends bent up to top cover'],X,Y+Lf+31);
+    // F1 section 1:40
+    const sx=X,sy=172,t=ft.t*k,pc=ft.pc*k,nh=1.0*k,ch=cl.h*k,cx=sx+B/2;LW(.35);doc.setFillColor(225);doc.rect(sx-.1*k,sy+t,B+.2*k,pc,'FD');LW(.5);doc.rect(sx,sy,B,t);doc.rect(cx-ch/2,sy-nh,ch,nh);
+    LW(.2);DASH([1.5,1]);doc.rect(cx-ch/2-12,sy-nh,ch+24,tb.h*k);DASH();
+    const yb=sy+t-cF*k;bar([[sx+cF*k,sy+cF*k],[sx+cF*k,yb],[sx+B-cF*k,yb],[sx+B-cF*k,sy+cF*k]],.5);for(let i=0;i<nb;i++)dot(sx+(cF+i*ft.bot.s)*k,yb-.9,ft.bot.d,k);
+    [-1,1].forEach(s=>{const xb=cx+s*(ch/2-c*k);bar([[xb,sy-nh-3],[xb,yb-1.8],[xb+s*.3*k,yb-1.8]],.5)});LW(.2);[sy+t*.35,sy+t*.7].forEach(y=>ln(cx-ch/2+c*k,y,cx+ch/2-c*k,y));for(let y=sy-nh+3;y<sy;y+=cl.stir.s*k)ln(cx-ch/2+c*k,y,cx+ch/2-c*k,y);
+    dimV(sx-6,sy,sy+t,String(mm(ft.t)));dimV(sx-6,sy+t,sy+t+pc,'100');dimH(sx,sx+B,sy+t+pc+5,String(mm(ft.B)),false);
+    leader(cx+ch/2-c*k,sy-nh+8,sx+B+6,sy-nh+4,'C1-00 '+cl.main.n+' Ø'+cl.main.d);leader(cx+ch/2-c*k+.3*k-2,yb-1.8,sx+B+6,sy+3,'foot 300');leader(sx+B-cF*k,sy+t*.5,sx+B+6,sy+t*.5+5,'F1-01/02');leader(cx,sy+t+pc*.5,sx+B+6,sy+t+pc+6,'PC 100');F(8);TX('TB1',cx+ch/2+3,sy-nh+4);TX('T.O.F. -1.50',sx-2,sy-2,{align:'right'});
+    vtitle(sx,sy+t+pc+16,'F1 — SECTION','1:40');
+    // schedules
+    const ty=219;F(10,1);TX('FOUNDATION SCHEDULE',X-2,ty);const fg=footGroups(),types={};fg.forEach(g=>{(types[g.mark]=types[g.mark]||{g,n:0}).n++});table(X-2,ty+3,[12,10,26,38],[['Mark','No.','B × L × t (m)','Reinforcement'],...Object.values(types).filter(t=>t.g.cols.length>1).map(({g,n})=>[g.mark,n,g.B.toFixed(2)+'×'+g.L.toFixed(2)+'×'+RC.cfoot.t.toFixed(2),'B: Ø'+ft.bot.d+'@'+mm(ft.bot.s)+', T: Ø'+RC.cfoot.top.d+'@'+mm(RC.cfoot.top.s)]),['F1',fg.filter(g=>g.cols.length===1).length,ft.B.toFixed(2)+'×'+ft.L.toFixed(2)+'×'+ft.t.toFixed(2),'Ø'+ft.bot.d+' @ '+mm(ft.bot.s)+' both ways, B'],['TB1',BEAMS.length,mm(tb.b)+' × '+mm(tb.h)+' mm',tb.top.n+'Ø'+tb.top.d+' T, '+tb.bot.n+'Ø'+tb.bot.d+' B, Ø'+tb.stir.d+'@'+mm(tb.stir.s)]],8,true)}
+  /* ================= S-02 COLUMNS ================= */
+  frame(['All columns C1 '+mm(cl.b)+' × '+mm(cl.h)+' mm, '+cl.main.n+' Ø'+cl.main.d+', from the footing to the roof.','Column bars lap '+RC.lapD+'Ø above each slab level, with ties at '+mm(cl.stir.sE)+' mm along the lap.','Ties at '+mm(cl.stir.sE)+' mm in the end zones (500 mm), '+mm(cl.stir.s)+' mm elsewhere; ties continue through the beam–column joint.','Cross-tie restrains the middle bars of the long faces in every tie set.','At the roof, column bars bend 90° into the slab with a 12Ø extension.','Levels refer to G.F.L. = ±0.00.']);
+  {F(11,1);TX('COLUMN SCHEDULE',X0+10,Y0+12);const lv=[['Neck','T.O.F. to ±0.00']].concat(P.floors.slice(0,NF).map((f,i)=>[f,'+'+(i*FH).toFixed(2)+' to +'+((i+1)*FH).toFixed(2)]));
+    table(X0+10,Y0+16,[26,40,16,26,30,32,32,30],[['Level','From - to (m)','No.','Size (mm)','Main bars','Ties, end zones','Ties, middle','Splice'],...lv.map(([a,b],j)=>[a,b,COLS.length,mm(cl.b)+' × '+mm(cl.h),cl.main.n+' Ø'+cl.main.d,'Ø'+cl.stir.d+' @ '+mm(cl.stir.sE),'Ø'+cl.stir.d+' @ '+mm(cl.stir.s),j?'lap '+RC.lapD+'Ø':'L-bars in F1'])],7.5,true);
+    // section 1:10
+    const k=100,X=X0+28,Y=110,b=cl.b*k,h=cl.h*k;LW(.6);doc.rect(X,Y,b,h);LW(.4);doc.rect(X+c*k,Y+c*k,b-2*c*k,h-2*c*k);
+    const ex=cl.b/2-c-.012,ez=cl.h/2-c-.012,bp=[[-ex,-ez],[ex,-ez],[ex,ez],[-ex,ez],[-ex,0],[ex,0],[0,-ez],[0,ez]];bp.slice(0,cl.main.n).forEach(([x,z])=>dot(X+(cl.b/2+x)*k,Y+(cl.h/2+z)*k,cl.main.d,k));
+    bar([[X+c*k+2,Y+c*k],[X+c*k+2+5,Y+c*k+5]],.4);bar([[X+c*k,Y+c*k+2],[X+c*k+5,Y+c*k+7]],.4);bar([[X+c*k,Y+h/2],[X+b-c*k,Y+h/2]],.3);
+    dimH(X,X+b,Y+h+6,String(mm(cl.b)),false);dimV(X-6,Y,Y+h,String(mm(cl.h)));
+    leader(X+(cl.b/2+ex)*k,Y+(cl.h/2-ez)*k,X+b+10,Y+4,cl.main.n+' Ø'+cl.main.d+' (Cn-01)');leader(X+b-c*k,Y+h*.3,X+b+10,Y+14,'Tie Ø'+cl.stir.d+', 135° hooks');leader(X+b*.5,Y+h/2,X+b+10,Y+h/2+4,'Cross-tie Ø'+cl.stir.d);leader(X+b-c*k*.5,Y+h-c*k*.5,X+b+10,Y+h-2,'Cover '+mm(c));
+    vtitle(X,Y+h+20,'C1 — SECTION','1:10');
+    // elevation 1:50
+    const e=20,ex0=X0+175,cw=cl.h*e,base=282,L0=[];let yy=base;const Y_=m=>base-m*e;
+    const lev=[['PC',0,.1],['F',.1,.6],['neck',.6,1.6],['TB',1.6,2.1],['C0',2.1,5.3],['C1',5.3,6.5],['BRK',6.5,6.5],['CT',6.5,8.1]];
+    // footing + pc
+    LW(.3);doc.setFillColor(225);doc.rect(ex0-ft.B/2*e-2,Y_(.1),ft.B*e+4,.1*e,'FD');LW(.5);doc.rect(ex0-ft.B/2*e,Y_(.6),ft.B*e,.5*e);
+    const BRK=9;const yS=m=>m<=6.5?Y_(m):Y_(m)-BRK;
+    LW(.5);ln(ex0-cw/2,Y_(.6),ex0-cw/2,yS(6.5));ln(ex0+cw/2,Y_(.6),ex0+cw/2,yS(6.5));ln(ex0-cw/2,yS(6.5)-BRK+0,ex0-cw/2,yS(8.1));ln(ex0+cw/2,yS(6.5)-BRK,ex0+cw/2,yS(8.1));
+    const slabAt=(m,hb,lab)=>{LW(.4);const y1=yS(m),y2=yS(m-hb);doc.rect(ex0-cw/2-22,y1,22,y2-y1);doc.rect(ex0+cw/2,y1,22,y2-y1);LW(.4);ln(ex0-cw/2-22,yS(m-.16),ex0-cw/2,yS(m-.16));ln(ex0+cw/2,yS(m-.16),ex0+cw/2+22,yS(m-.16));brk(ex0-cw/2-22,y1,y2);brk(ex0+cw/2+22,y1,y2)};
+    slabAt(2.1,.5);slabAt(5.3,.6);slabAt(8.1,.6);brk(ex0-cw/2,yS(6.5),yS(6.5)-BRK);brk(ex0+cw/2,yS(6.5),yS(6.5)-BRK);
+    // bars
+    const xb=[ex0-cw/2+c*e,ex0+cw/2-c*e],lp=RC.lapD*cl.main.d/1000,yb=Y_(.6-.5+cF);
+    xb.forEach((x,i)=>{const s=i?1:-1;bar([[x-s*.3*e,yb-.6],[x,yb-.6],[x,Y_(2.1+lp)]],.45);bar([[x+s*.5,Y_(2.1)],[x+s*.5,Y_(5.3+lp)]],.45);bar([[x,Y_(5.3)],[x,yS(6.5)]],.45);bar([[x,yS(6.5)-BRK],[x,yS(8.1-cs)],[x-s*12*cl.main.d/1000*e,yS(8.1-cs)]],.45)});
+    LW(.15);const ties=(m0,m1,inS)=>{const lo=.5;for(let m=m0+.05;m<m1;m+=(m-m0<lo||m1-m<lo?cl.stir.sE:cl.stir.s))ln(xb[0],yS(m),xb[1],yS(m))};
+    [.25,.45].forEach(m=>ln(xb[0],Y_(m),xb[1],Y_(m)));ties(.6,2.1);ties(2.1,5.3);ties(5.3,6.5);ties(6.5,8.1);
+    // labels
+    const lx=ex0+cw/2+30;leader(xb[1],Y_(1.2),lx,Y_(1.2),'C1-00 starter bars, L-shaped, 300 foot on mesh');leader(xb[1]+.5,Y_(2.1+lp*.5),lx,Y_(2.6)-2,'Lap '+RC.lapD+'Ø = '+mm(lp)+' above slab');leader(xb[1],Y_(3.7),lx,Y_(3.7),'Ties Ø'+cl.stir.d+' @ '+mm(cl.stir.s)+' (middle zone)');leader(xb[1],Y_(4.95),lx,Y_(4.75),'Ties Ø'+cl.stir.d+' @ '+mm(cl.stir.sE)+' (end zone 500, and in joint)');
+    leader(xb[1],yS(7.4),lx,yS(7.4),'C'+NF+'-01 '+cl.main.n+' Ø'+cl.main.d);leader(xb[0]-6,yS(8.1-cs),lx,yS(8.1)-6,'Bend 90° into roof slab, 12Ø = '+mm(12*cl.main.d/1000));leader(ex0+ft.B/2*e-4,Y_(.35),lx,Y_(.35)+2,'F1 (see S-01)');
+    const lvl=(m,t)=>{const y=yS(m),x=ex0-cw/2-28;LW(.2);ln(x,y,x+5,y);doc.triangle(x+1,y-2,x+3,y,x+5,y-2,'S');F(8);TX(t,x-1,y-.5,{align:'right'})};
+    lvl(2.1,'±0.00 G.F.L.');lvl(5.3,'+'+FH.toFixed(2));lvl(.6,'-1.50 T.O.F.');lvl(8.1,'+'+(NF*FH).toFixed(2)+' roof');
+    vtitle(ex0-70,Y0+86,'C1 — TYPICAL ELEVATION','1:50 (storeys shortened)');
+    // tie shapes
+    const tx=X0+28,ty2=225;vtitle(tx,ty2-12,'TIE AND CROSS-TIE SHAPES','N.T.S.');LW(.45);doc.rect(tx,ty2,18,30);bar([[tx+2,ty2],[tx+6,ty2+4]],.45);bar([[tx,ty2+2],[tx+4,ty2+6]],.45);F(8);TX(mm(cl.b-2*c),tx+9,ty2-1.5,{align:'center'});TX(mm(cl.h-2*c),tx+20,ty2+15);
+    bar([[tx+36,ty2+15],[tx+56,ty2+15]],.45);bar([[tx+36,ty2+15],[tx+39,ty2+18.5]],.45);bar([[tx+56,ty2+15],[tx+56,ty2+19]],.45);TX('135° hook',tx+33,ty2+23);TX('90° hook',tx+51,ty2+23);TX('Closed tie, 135° hooks, 10Ø ext.',tx,ty2+36);TX('Cross-tie',tx+36,ty2+10)}
+  /* ================= S-03 BEAMS ================= */
+  frame(['Typical continuous beam B1 '+mm(bm.b)+' × '+mm(bm.h)+' on the column grid; spans as per the plan (L = clear span).','Bottom bars bend up 90° into end columns ('+mm(RC.anchor)+' mm) and lap over interior supports.','Top hanger bars run continuous and bend down 90° into end columns.','Extra top bars: L/3 each side of interior supports, L/4 at end supports with a 90° bend into the column.','Stirrups Ø'+bm.stir.d+' @ '+mm(bm.stir.sE)+' over 2h from the support face, @ '+mm(bm.stir.s)+' elsewhere.','Tie beams TB1 follow the same bending rules.']);
+  {const k=40,X=X0+16,Yt=Y0+92,h=bm.h*k,L=4.0,cwd=.5,Lt=cwd+L+cwd+1.6,u=m=>X+m*k,v=m=>Yt+m*k,up=.3,dn=.8,an=RC.anchor,o=.03;
+    LW(.5);ln(u(cwd),v(0),u(cwd+L),v(0));ln(u(cwd),v(bm.h),u(cwd+L),v(bm.h));ln(u(2*cwd+L),v(0),u(Lt),v(0));ln(u(2*cwd+L),v(bm.h),u(Lt),v(bm.h));brk(u(Lt),v(0)-3,v(bm.h)+3);
+    LW(.3);ln(u(cwd),v(sl.t),u(cwd+L),v(sl.t));ln(u(2*cwd+L),v(sl.t),u(Lt),v(sl.t));
+    [0,cwd+L].forEach(a=>{LW(.5);ln(u(a),v(-up),u(a),v(bm.h+dn));ln(u(a+cwd),v(-up),u(a+cwd),v(0));ln(u(a+cwd),v(bm.h),u(a+cwd),v(bm.h+dn));if(a>0){ln(u(a),v(-up),u(a),v(0)*0+v(-up))}
+      LW(.15);ln(u(a)-2,v(-up),u(a+cwd)+2,v(-up));ln(u(a)-2,v(bm.h+dn),u(a+cwd)+2,v(bm.h+dn));LW(.35);[a+c,a+cwd-c].forEach(x=>ln(u(x),v(-up),u(x),v(bm.h+dn)));LW(.12);for(let m=-up+.05;m<bm.h+dn;m+=.1)ln(u(a+c),v(m),u(a+cwd-c),v(m))});
+    if(true){LW(.5);ln(u(0),v(0),u(0),v(0))}
+    // B-01 bottom: bent up at the end column, lapped past the interior support
+    bar([[u(c+.02),v(bm.h-c-an)],[u(c+.02),v(bm.h-c)],[u(2*cwd+L+.6),v(bm.h-c)]],.6);bar([[u(cwd+L-.6),v(bm.h-c-.02)],[u(Lt),v(bm.h-c-.02)]],.6);
+    // B-02 top hanger: bent down at the end column
+    bar([[u(c+.02+o),v(c+an)],[u(c+.02+o),v(c)],[u(Lt),v(c)]],.5);
+    // B-04 extra top at end support, bent down
+    bar([[u(c+.02+2*o),v(c+.02+an*.8)],[u(c+.02+2*o),v(c+.02)],[u(cwd+L/4),v(c+.02)]],.6);
+    // B-03 extra top over interior support
+    bar([[u(cwd+L-L/3),v(c+.02)],[u(2*cwd+L+L/3),v(c+.02)]],.6);
+    // stirrups
+    LW(.13);[[cwd,cwd+L],[2*cwd+L,Lt+2]].forEach(([a,b])=>{for(let m=a+.05;m<Math.min(b,Lt);m+=(m-a<2*bm.h||b-m<2*bm.h?bm.stir.sE:bm.stir.s))ln(u(m),v(c),u(m),v(bm.h-c))});
+    // dims just above the beam
+    const dy=v(0)-4;dimH(u(cwd),u(cwd+L/4),dy,'L/4');dimH(u(cwd+L-L/3),u(cwd+L),dy,'L/3');dimH(u(2*cwd+L),u(2*cwd+L+L/3),dy,'L/3');
+    dimV(u(0)-5,v(bm.h-c-an),v(bm.h-c),String(mm(an)));
+    // labels (kept inside the drawing area)
+    const lab=(px,py,row,t)=>{F(8.5);const w=doc.getTextWidth(t)+2;let tx=Math.min(px+4,SX-4-w);leader(px,py,tx,row,t)};
+    lab(u(1.25),v(c+.02),Yt-18,'B-04  '+bm.xtop.n+' Ø'+bm.xtop.d+' extra top, L/4, bent down 90° into the column');
+    lab(u(cwd+L+.25),v(c+.02),Yt-26,'B-03  '+bm.xtop.n+' Ø'+bm.xtop.d+' extra top over interior support, L/3 each side');
+    lab(u(2.6),v(c),Yt-34,'B-02  '+bm.top.n+' Ø'+bm.top.d+' top hanger, continuous, bent down '+mm(an)+' at end columns');
+    lab(u(2.3),v(bm.h-c),v(bm.h+dn)+7,'B-01  '+bm.bot.n+' Ø'+bm.bot.d+' bottom, bent up '+mm(an)+' at end columns, lapped '+RC.lapT+'Ø past interior supports');
+    F(8);TX('End column',u(cwd/2),v(bm.h+dn)+4,{align:'center'});TX('Interior column',u(cwd*1.5+L),v(bm.h+dn)+4,{align:'center'});
+    const by=v(bm.h+dn)+16;dimH(u(cwd),u(cwd+2*bm.h),by,'Ø'+bm.stir.d+' @ '+mm(bm.stir.sE),false);dimH(u(cwd+2*bm.h),u(cwd+L-2*bm.h),by,'Ø'+bm.stir.d+' @ '+mm(bm.stir.s)+'  (B-S)',false);dimH(u(cwd+L-2*bm.h),u(cwd+L),by,'Ø'+bm.stir.d+' @ '+mm(bm.stir.sE),false);dimH(u(2*cwd+L),u(2*cwd+L+2*bm.h),by,'2h = '+mm(2*bm.h),false);
+    dimH(u(cwd),u(cwd+L),by+9,'L (clear span)',false);
+    [[cwd+.3,'1'],[cwd+L/2+.3,'2']].forEach(([m,t])=>{LW(.5);ln(u(m),v(-up)-1,u(m),v(-up)-5);ln(u(m),v(bm.h+.15)+1,u(m),v(bm.h+.15)+5);F(9,1);TX(t,u(m)+1.5,v(-up)-2);TX(t,u(m)+1.5,v(bm.h+.15)+5)});
+    vtitle(X,by+22,'B1 — TYPICAL BEAM ELEVATION (END SPAN AND INTERIOR SUPPORT)','1:25');
+    // sections 1:20
+    const sec=(sx,sy,topN,title,isTB)=>{const K=50,b=(isTB?tb.b:bm.b)*K,hh=(isTB?tb.h:bm.h)*K,fl=.35*K,ts=(isTB?.15:sl.t)*K;LW(.5);ln(sx-fl,sy,sx+b+fl,sy);ln(sx-fl,sy+ts,sx,sy+ts);ln(sx+b,sy+ts,sx+b+fl,sy+ts);ln(sx,sy+ts,sx,sy+hh);ln(sx+b,sy+ts,sx+b,sy+hh);ln(sx,sy+hh,sx+b,sy+hh);brk(sx-fl,sy,sy+ts);brk(sx+b+fl,sy,sy+ts);
+      const cc=(isTB?.05:c)*K;LW(.4);doc.rect(sx+cc,sy+cc,b-2*cc,hh-2*cc);bar([[sx+cc+2,sy+cc],[sx+cc+5.5,sy+cc+3.5]],.4);
+      const row=(n,d,y)=>{for(let i=0;i<n;i++)dot(sx+cc+1+(b-2*cc-2)*i/Math.max(1,n-1),y,d,K)};
+      const B_=isTB?tb.bot:bm.bot;row(B_.n,B_.d,sy+hh-cc-1);topN.forEach(([n,d],j)=>row(n,d,sy+cc+1+j*0));
+      for(let i=0;i<5;i++){dot(sx-fl+3+i*((fl-4)/4),sy+ts-cs*K-.6,sl.bot.d,K);dot(sx+b+1+i*((fl-4)/4)+.5,sy+ts-cs*K-.6,sl.bot.d,K)}
+      dimH(sx,sx+b,sy+hh+5,String(Math.round(b/K*1000)),false);dimV(sx+b+fl+4,sy,sy+hh,String(Math.round(hh/K*1000)));
+      F(8.5);const lx=sx+b+fl+9;let ly=sy+3;const lab=t=>{TX(t,lx,ly);ly+=4.4};
+      if(isTB){lab(tb.top.n+' Ø'+tb.top.d+' top (TB1-02)');lab(tb.bot.n+' Ø'+tb.bot.d+' bottom (TB1-01)');lab('Ø'+tb.stir.d+' @ '+mm(tb.stir.s)+' (TB1-S)');lab('Cover 50')}
+      else{topN.forEach(([n,d,m])=>lab(n+' Ø'+d+' top ('+m+')'));lab(bm.bot.n+' Ø'+bm.bot.d+' bottom (B-01)');lab('Ø'+bm.stir.d+' @ '+(title.includes('1')?mm(bm.stir.sE):mm(bm.stir.s))+' (B-S)');lab('Cover '+mm(c))}
+      vtitle(sx-fl,sy+hh+15,title,'1:20')};
+    const sy=Y0+212;sec(X+2,sy,[[bm.top.n+bm.xtop.n,bm.xtop.d,'B-02 + B-03/04']],'SECTION 1-1 (support)');sec(X+95,sy,[[bm.top.n,bm.top.d,'B-02']],'SECTION 2-2 (mid-span)');sec(X+188,sy,[[tb.top.n,tb.top.d]],'TB1 — SECTION',true);
+    // fix: section 1-1 top shows hanger + extra (4 bars) drawn as one row
+  }
+  /* ================= S-04 SLABS ================= */
+  frame(['Solid slab S1, '+mm(sl.t)+' mm thick, all floors and roof (marks Sn-.. where n = level).','Bottom mesh Ø'+sl.bot.d+' @ '+mm(sl.bot.s)+' both ways (Sn-01, Sn-02).','Top mesh Ø'+sl.top.d+' @ '+mm(sl.top.s)+' both ways (Sn-03, Sn-04), bent down 90° into the edge beams.','At edge beams, bottom bars run to the far face of the beam and bend up 90°.','Chairs Ø10 @ 1000 mm both ways between the meshes; cover '+mm(cs)+' mm.','Trim openings with 2 Ø12 each side, extending 600 mm beyond the corners.']);
+  {const sc=1000/150,{pt,W,H}=planGrid(52,44,sc);LW(.9);BEAMS.forEach(([a,b])=>{const p=pt([a.X,a.Z]),q=pt([b.X,b.Z]);ln(p[0],p[1],q[0],q[1])});COLS.forEach(o=>{const p=pt([o.X,o.Z]);doc.setFillColor(20);doc.rect(p[0]-cl.b*sc/2,p[1]-cl.h*sc/2,cl.b*sc,cl.h*sc,'F')});
+    const cz=GZ[2]+(GZ[3]-GZ[2])*.5,cx=(bx[0]+bx[1])/2-2.2;const a=pt([bx[0]+.6,cz]),b=pt([cx,cz]);LW(.5);ln(a[0],a[1],b[0],b[1]);ln(a[0],a[1],a[0],a[1]-2);ln(b[0],b[1],b[0],b[1]-2);F(8.5);TX('Sn-01  Ø'+sl.bot.d+' @ '+mm(sl.bot.s)+' B',a[0]+2,a[1]-1.5);
+    const c1=pt([bx[0]+2.6,GZ[1]+.3]),d1=pt([bx[0]+2.6,GZ[3]-.3]);ln(c1[0],c1[1],d1[0],d1[1]);ln(c1[0],c1[1],c1[0]+2,c1[1]);ln(d1[0],d1[1],d1[0]+2,d1[1]);TX('Sn-02  Ø'+sl.bot.d+' @ '+mm(sl.bot.s)+' B',c1[0]-1.8,c1[1]+34,{angle:90});
+    DASH([2,1]);const e=pt([cx+1,GZ[4]+.4]),f=pt([bx[1]-.6,GZ[4]+.4]);ln(e[0],e[1],f[0],f[1]);ln(e[0],e[1],e[0],e[1]+2);ln(f[0],f[1],f[0],f[1]+2);DASH();TX('Sn-03  Ø'+sl.top.d+' @ '+mm(sl.top.s)+' T',e[0]+2,e[1]-1.5);
+    vtitle(52,44+H+14,'TYPICAL FLOOR SLAB PLAN','1:150');F(8.5);TX('Beams B1 (bold), columns (solid). Bottom bars full line, top bars dashed.',52,44+H+25);
+    // section 1:25
+    const K=40,X=192,Y=96,cw=bm.b*K,hb=bm.h*K,t=sl.t*K,L=1.5,u=m=>X+m*K,v=m=>Y+m*K;LW(.5);
+    ln(u(0),v(0),u(bm.b+L+bm.b+.8),v(0));ln(u(0),v(0),u(0),v(bm.h));ln(u(0),v(bm.h),u(bm.b),v(bm.h));ln(u(bm.b),v(bm.h),u(bm.b),v(sl.t));ln(u(bm.b),v(sl.t),u(bm.b+L),v(sl.t));ln(u(bm.b+L),v(sl.t),u(bm.b+L),v(bm.h));ln(u(bm.b+L),v(bm.h),u(2*bm.b+L),v(bm.h));ln(u(2*bm.b+L),v(bm.h),u(2*bm.b+L),v(sl.t));ln(u(2*bm.b+L),v(sl.t),u(2*bm.b+L+.8),v(sl.t));brk(u(2*bm.b+L+.8),v(0),v(sl.t));
+    const xe=2*bm.b+L+.8-.05;bar([[u(c+.01),v(cs+.25)],[u(c+.01),v(cs)],[u(xe),v(cs)]],.45);bar([[u(c+.02),v(sl.t-cs-.15)],[u(c+.02),v(sl.t-cs)],[u(xe),v(sl.t-cs)]],.45);
+    for(let m=bm.b+.15;m<xe;m+=.15)dot(u(m),v(sl.t-cs)-.9,sl.bot.d,K);for(let m=.08;m<xe;m+=.2)dot(u(m),v(cs)+.9,sl.top.d,K);
+    LW(.3);[bm.b+.4,bm.b+1.2].forEach(m=>bar([[u(m),v(sl.t-cs)-1.2],[u(m),v(cs)+1.2],[u(m+.15),v(cs)+1.2]],.3));
+    LW(.35);[0,bm.b+L].forEach(a=>{doc.rect(u(a+c),v(c),cw-2*c*K,hb-2*c*K)});
+    dimV(u(0)-6,v(0),v(sl.t),String(mm(sl.t)));dimV(u(0)-6,v(0),v(bm.h),'');dimH(u(bm.b),u(bm.b+L),v(bm.h)+6,'L',false);
+    leader(u(1.0),v(cs),u(.9),Y-12,'Sn-03/04  Ø'+sl.top.d+' @ '+mm(sl.top.s)+' top, bent down into edge beam');leader(u(1.25),v(sl.t-cs),u(1.25)+4,v(bm.h)+16,'Sn-01/02  Ø'+sl.bot.d+' @ '+mm(sl.bot.s)+' bottom, bent up at edge beam');leader(u(bm.b+1.2),v(sl.t/2),u(bm.b+L+.2),v(bm.h)+22,'Chair Ø10 @ 1000');
+    vtitle(X,v(bm.h)+34,'SLAB SECTION AT EDGE BEAM','1:25')}
+  /* ================= S-05 TYPICAL DETAILS ================= */
+  frame(['Details apply to all members unless shown otherwise.','Internal bend diameter 4Ø for bars up to 16 mm, 7Ø for larger bars, 5Ø for stirrups.','Do not bend bars around re-entrant corners of a tension face: cross and anchor them.']);
+  {const cw=96,ch=134,cell=(i,j)=>[X0+6+i*cw,Y0+8+j*ch];
+    // 1 hooks
+    {const [x,y]=cell(0,0);const s=2.2;bar([[x+5,y+30],[x+40,y+30],[x+40,y+30-12*s]],.7);F(8.5);TX('12Ø',x+42,y+20);TX('90° hook',x+12,y+36);
+      bar([[x+50,y+30],[x+80,y+30]],.7);doc.circle(x+80,y+26,4,'S');bar([[x+80,y+22],[x+72,y+22]],.7);TX('4Ø (65 min)',x+64,y+19);TX('180° hook',x+58,y+36);
+      LW(.7);doc.rect(x+12,y+50,22,30);bar([[x+14,y+50],[x+20,y+56]],.7);bar([[x+12,y+52],[x+18,y+58]],.7);TX('135° hooks, 10Ø (75 min)',x+38,y+62);TX('Closed stirrup / tie',x+38,y+57);
+      table(x+4,y+84,[18,30,30],[['Ø (mm)','Bend dia.','90° ext. 12Ø'],...[8,10,12,16,18].map(d=>[d,(d<=16?(d<=10?5:4)*d:7*d)+' mm',12*d+' mm'])],6,true);
+      vtitle(x+4,y+ch-6,'1. STANDARD HOOKS AND BENDS')}
+    // 2 lap
+    {const [x,y]=cell(1,0);bar([[x+6,y+30],[x+60,y+30]],.8);bar([[x+30,y+32],[x+88,y+32]],.8);dimH(x+30,x+60,y+24,'Lap = '+RC.lapT+'Ø (tension) / '+RC.lapD+'Ø (compression)');
+      bar([[x+6,y+60],[x+50,y+60]],.8);bar([[x+28,y+62],[x+88,y+62]],.8);bar([[x+6,y+68],[x+70,y+68]],.8);bar([[x+48,y+70],[x+88,y+70]],.8);dimH(x+28,x+48,y+80,'min. 1.3 x lap',false);F(8.5);TX('Splices staggered: max. 50% of bars at one section',x+6,y+92);
+      vtitle(x+4,y+ch-6,'2. LAP SPLICES')}
+    // 3 exterior joint
+    {const [x,y]=cell(2,0);const K=40,cx=x+20,cy=y+50,cwid=.5*K,hb=.6*K;LW(.5);ln(cx,y+10,cx,y+110);ln(cx+cwid,y+10,cx+cwid,cy);ln(cx+cwid,cy+hb,cx+cwid,y+110);ln(cx+cwid,cy,x+90,cy);ln(cx+cwid,cy+hb,x+90,cy+hb);brk(x+90,cy,cy+hb);
+      bar([[cx+3,y+10],[cx+3,y+110]],.45);bar([[cx+cwid-3,y+10],[cx+cwid-3,y+110]],.45);bar([[x+90,cy+2.5],[cx+5.5,cy+2.5],[cx+5.5,cy+2.5+.45*K]],.6);bar([[x+90,cy+hb-2.5],[cx+7.5,cy+hb-2.5],[cx+7.5,cy+hb-2.5-.45*K]],.6);
+      LW(.15);for(let yy=y+12;yy<y+110;yy+=4)ln(cx+3,yy,cx+cwid-3,yy);for(let xx=cx+cwid+3;xx<x+90;xx+=4)ln(xx,cy+2,xx,cy+hb-2);
+      F(8.5);TX('Top bars bend down',x+48,cy-4);TX('Bottom bars bend up',x+48,cy+hb+6);TX('Column ties continue through the joint',x+4,y+117);TX(mm(RC.anchor),cx+9,cy+14);
+      vtitle(x+4,y+ch-6,'3. EXTERIOR BEAM–COLUMN JOINT')}
+    // 4 roof corner
+    {const [x,y]=cell(0,1);const cx=x+20,cy=y+30,cwid=20,hb=24;LW(.5);ln(cx,cy,x+90,cy);ln(cx,cy,cx,y+110);ln(cx+cwid,cy+hb,x+90,cy+hb);ln(cx+cwid,cy+hb,cx+cwid,y+110);brk(x+90,cy,cy+hb);
+      bar([[cx+3,y+110],[cx+3,cy+3],[cx+3+16,cy+3]],.5);bar([[cx+cwid-3,y+110],[cx+cwid-3,cy+5],[cx+cwid+10,cy+5]],.5);bar([[x+90,cy+2.2],[cx+5,cy+2.2],[cx+5,cy+20]],.6);bar([[x+90,cy+hb-2.5],[cx+7,cy+hb-2.5],[cx+7,cy+hb-14]],.6);
+      LW(.15);for(let yy=cy+6;yy<y+110;yy+=4)ln(cx+3,yy,cx+cwid-3,yy);F(8.5);TX('Column bars bend 90° into roof beam / slab, 12Ø',x+30,cy-4);TX('Beam bars bend down into column',x+40,cy+hb+6);
+      vtitle(x+4,y+ch-6,'4. ROOF CORNER JOINT')}
+    // 5 stair
+    {const [x,y]=cell(1,1);const K=12,lx=x+6,ly=y+90,t=stp.t*K*1.6;const run=3.0,rise=1.6;const ax=lx+30,ay=ly,bx2=ax+run*K,by2=ly-rise*K;
+      LW(.5);ln(lx,ly,ax,ay);ln(ax,ay,bx2,by2);ln(bx2,by2,x+92,by2);ln(lx,ly+t,ax+3,ly+t);ln(ax+3,ly+t,bx2+3,by2+t);ln(bx2+3,by2+t,x+92,by2+t);
+      LW(.2);const steps=8;for(let i=0;i<steps;i++){const x1=ax+i*(run*K/steps),y1=ay-i*(rise*K/steps);ln(x1,y1,x1,y1-rise*K/steps);ln(x1,y1-rise*K/steps,x1+run*K/steps,y1-rise*K/steps)}
+      const dy=t-1.6;bar([[lx+1,ly+dy],[ax+2.6,ly+dy],[bx2+1.6,by2+dy-1],[bx2+18,by2+dy-1-((by2-ly)/(bx2-ax))*0]],.6);
+      bar([[ax-14,ly+dy-1.2],[ax+3.5,ly+dy-1.2]],.0);
+      bar([[ax+3,ly+dy],[bx2+3+1,by2+dy]],.6);bar([[bx2-16,by2+t-1.6],[x+92,by2+t-1.6]],.6);
+      F(8.5);TX('Bars cross at the upper (re-entrant) corner',x+30,by2-14);TX('and extend '+RC.lapT+'Ø into the landing / flight',x+30,by2-10);LW(.15);ln(bx2+2,by2+t-2,x+52,by2-12);
+      TX('ST-01 Ø'+stp.main.d+' @ '+mm(stp.main.s)+' main, ST-02 Ø'+stp.dist.d+' @ '+mm(stp.dist.s)+' dist.',x+6,y+112);TX('Waist '+mm(stp.t)+' mm',x+6,y+117);
+      vtitle(x+4,y+ch-6,'5. STAIR FLIGHT — KNEE DETAIL')}
+    // 6 chairs & spacers
+    {const [x,y]=cell(2,1);bar([[x+10,y+60],[x+20,y+60],[x+20,y+40],[x+40,y+40],[x+40,y+60],[x+50,y+60]],.6);F(8.5);TX('Chair Ø10 @ 1000 both ways',x+10,y+70);TX('height = t - 2 × cover - 2Ø',x+10,y+75);
+      LW(.4);doc.rect(x+60,y+50,14,10);TX('Concrete spacer',x+58,y+66);TX('same grade, tied',x+58,y+71);vtitle(x+4,y+ch-6,'6. CHAIRS AND SPACERS')}}
+  /* ================= BBS ================= */
+  const cols=[['Mark',17],['Member',56],['Location',46],['Ø',8],['Shape and bend lengths (mm)',70],['No.',14],['L (m)',15],['Total (m)',19],['Weight (kg)',21]];
+  const shape=(r,x,y,w)=>{const s=r.shape,g=r.seg.map(v=>String(mm(v))),m=y,l=x+8,rr=x+w-12,lab=(t,X,Y,a)=>{F(7);TX(t,X,Y,{align:a||'center'})};LW(.5);
+    if(/Closed/.test(s)){const a=l+14,b=rr-14;doc.rect(a,m-2.8,b-a,5.6);bar([[a,m-2.8],[a+2.6,m-.4]],.5);bar([[a+1.4,m-2.8],[a+4,m-.4]],.5);lab(g[0],(a+b)/2,m-3.6);lab(g[1],b+1.5,m+1,'left');lab('135°',a-1.5,m+1,'right')}
+    else if(/Cross/.test(s)){bar([[l+6,m],[rr-6,m]]);bar([[l+6,m],[l+9,m+2.6]]);bar([[rr-6,m],[rr-6,m+3]]);lab(g[0],(l+rr)/2,m-1.2);lab('135°',l+4,m+3.8,'right');lab('90°',rr-4,m+3.8,'left')}
+    else if(/U-bar|up both/.test(s)){bar([[l,m-3],[l,m+2.2],[rr,m+2.2],[rr,m-3]]);lab(g[0],l-1.2,m,'right');lab(g[1],(l+rr)/2,m+1.2);lab(g[2],rr+1.2,m,'left')}
+    else if(/down both/.test(s)){bar([[l,m+3],[l,m-2.2],[rr,m-2.2],[rr,m+3]]);lab(g[0],l-1.2,m+2,'right');lab(g[1],(l+rr)/2,m-3);lab(g[2],rr+1.2,m+2,'left')}
+    else if(/one end/.test(s)){bar([[l,m+3],[l,m-2.2],[rr,m-2.2]]);lab(g[0],l-1.2,m+2,'right');lab(g[1],(l+rr)/2,m-3)}
+    else if(/L-bar/.test(s)){bar([[l,m-3],[l,m+2.2],[rr,m+2.2]]);lab(g[0],l-1.2,m,'right');lab(g[1],(l+rr)/2,m+1.2)}
+    else if(/Cranked/.test(s)){bar([[l,m+2.2],[l+12,m+2.2],[rr-12,m-2.2],[rr,m-2.2]]);lab(g[0],l+6,m+1.4);lab(g[1],(l+rr)/2+3,m+.8,'left');lab(g[2],rr-6,m-3)}
+    else{bar([[l,m+1],[rr,m+1]]);lab(g[0],(l+rr)/2,m-.4)}};
+  let i=0;for(let pg=0;pg<NB;pg++){const last=pg===NB-1;const notes=['Lengths are cutting lengths in metres, including bends and anchorage.','Bars are bent to the shapes shown (see S-05 for hooks and bend diameters).','Weights use Ø x Ø / 162 kg/m.'];
+    if(last){notes.push('Total steel '+(T.tot/1000).toFixed(2)+' t; with 5% laps and waste '+(T.tot*1.05/1000).toFixed(2)+' t.');Object.entries(T.byD).sort((a,b)=>a[0]-b[0]).forEach(([d,kg])=>notes.push('Ø'+d+': '+(kg/1000).toFixed(2)+' t'))}
+    frame(notes);F(13,1);TX('BAR BENDING SCHEDULE',X0+6,Y0+13);F(9);TX(PROJ.name+' — all floors',X0+6,Y0+19);
+    let y=BT-6,x=X0+6;F(8.5,1);cols.forEach(([h,w])=>{LW(.3);doc.rect(x,y,w,ROWH);TX(h,x+1.5,y+6.8);x+=w});y+=ROWH;F(8.5);
+    let n=0;while(i<R.length&&n<PER){const r=R[i++];n++;x=X0+6;[r.mark,r.member,r.loc,r.d,'',r.no,r.len.toFixed(2),r.tot.toFixed(1),r.kg.toFixed(1)].forEach((t,j)=>{LW(.15);doc.rect(x,y,cols[j][1],ROWH);if(j===4){shape(r,x,y+ROWH/2,cols[j][1]);F(8.5)}else{const L=doc.splitTextToSize(String(t),cols[j][1]-2.5);if(L.length>1&&j<3){TX(L[0],x+1.5,y+4.6);TX(L[1],x+1.5,y+8.6)}else TX(L[0],j>=5?x+cols[j][1]-1.5:x+1.5,y+6.8,{align:j>=5?'right':'left'})}x+=cols[j][1]});y+=ROWH}
+    if(last){x=X0+6;const wsum=cols.slice(0,8).reduce((a,c)=>a+c[1],0);F(9,1);LW(.3);doc.rect(x,y,wsum,ROWH);doc.rect(x+wsum,y,cols[8][1],ROWH);TX('TOTAL',x+1.5,y+5.3);TX((T.tot).toFixed(0),x+wsum+cols[8][1]-1.5,y+5.3,{align:'right'})}}
+  doc.save('R151_Structural_Drawings.pdf');setHint('Structural drawings downloaded')}
 
 /* =====================================================================
    TIMELINE · Primavera-style schedule (CPM, 6-day week, critical path, delay risks)

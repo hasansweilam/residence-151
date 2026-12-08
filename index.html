@@ -287,7 +287,7 @@ body.walking .panel{max-height:calc(100% - 360px)}
 [hidden] { display: none !important; }
 .mini{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:7;width:230px;background:rgba(10,16,28,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);padding:8px 8px 6px;color:#EDE7DC;pointer-events:auto}
 .mini[hidden]{display:none!important}.mini b{display:block;font-size:12px;letter-spacing:.06em;margin:0 0 4px 2px}.mini .plan{margin:0}.mini svg{width:100%;height:auto;display:block}.mini polygon{cursor:pointer}
-body.mep-open .mini{display:none}
+body.mep-open .mini,body.drawer-open .mini{display:none!important}body.exploded .hero{opacity:0;pointer-events:none;transition:opacity .4s}.mini .mx{position:absolute;right:4px;top:2px;background:none;border:0;color:#EDE7DC;font-size:16px;cursor:pointer;padding:2px 6px}
 @media (max-width:640px){.mini{left:auto;right:max(10px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 104px);bottom:auto;width:150px;padding:6px}.mini b{font-size:11px}}
 .tl-modal{position:fixed;inset:0;z-index:40;background:rgba(6,10,18,.94);color:#E8E4DC;display:flex;flex-direction:column;font-size:12px;padding:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 14px max(14px,env(safe-area-inset-left,0px))}
 .tl-modal[hidden]{display:none!important}.tl-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.tl-head h2{font-size:18px;margin:0 12px 0 0}.tl-head label{display:flex;gap:6px;align-items:center}
@@ -331,7 +331,7 @@ body.mep-open .mini{display:none}
   <button id="tPlumb" aria-pressed="false" hidden>Plumbing</button>
   <button id="tQto" aria-pressed="false" hidden>Quantities · الحصر</button>
   <button id="tTour" aria-pressed="false" hidden>▶ Walk through</button>
-  <button id="tDoors" aria-pressed="true" hidden>Doors: open</button>
+  <button id="tDoors" aria-pressed="false" hidden>Doors: closed</button>
   <button id="tPhoto" hidden title="Path-traced still image (beta)">Photo render</button>
 </div>
 <aside class="ui drawer" id="drawer" hidden></aside>
@@ -683,7 +683,7 @@ function loadSky(k,cb){if(SKYT[k])return cb(SKYT[k]);const [n,L]=SKYF[k];const i
     const t=new THREE.DataTexture(f,w,h,THREE.RGBAFormat,THREE.HalfFloatType);t.mapping=THREE.EquirectangularReflectionMapping;t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;const tb=new THREE.DataTexture(fb,w,h,THREE.RGBAFormat,THREE.HalfFloatType);tb.mapping=THREE.EquirectangularReflectionMapping;tb.magFilter=tb.minFilter=THREE.LinearFilter;tb.needsUpdate=true;SKYT[k]={bg:tb,hdr:t,env:pmrem.fromEquirectangular(t).texture};cb(SKYT[k])}catch(e){console.warn('sky',e)}};img.src=ASSET+'env/'+n+'.png'}
 function useSky(k){SKY_KEY=k;loadSky(k,s=>{if(SKY_KEY!==k)return;CUR_SKY=s;if(ext.visible){scene.background=s.bg;scene.environment=s.env;skyExt.visible=false}})}
 // models
-const MODELS={};const PLACED=[];const CLASSIC=[];const DOORSET=new Set();const DOORLEAVES=[];let DOORS_OPEN=true;const LAYG={};function setLayout(i){Object.values(LAYG).forEach(a=>a.forEach((lg,j)=>lg.visible=j===i));if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true}
+const MODELS={};const PLACED=[];const CLASSIC=[];const DOORSET=new Set();const DOORLEAVES=[];let DOORS_OPEN=false;const LAYG={};function setLayout(i){Object.values(LAYG).forEach(a=>a.forEach((lg,j)=>lg.visible=j===i));if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true}
 const MODEL_FILES=['modern_arm_chair_01','modern_wooden_cabinet','pachira_aquatica_01','calathea_orbifolia_01','outdoor_table_chair_set_01','sofa_03','throw_pillows_01','dining_chair_02','mid_century_lounge_chair','modern_ceiling_lamp_01','ceramic_vase_01','potted_plant_04'];
 function part(f,names){const src=MODELS[f];if(!src)return null;const g=new THREE.Group();src.children.forEach(c=>{if(!names||names.some(nm=>c.name.endsWith(nm)))g.add(c.clone())});g.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(g);const cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2;g.position.set(-cx,-b.min.y,-cz);const w=new THREE.Group();w.add(g);w.userData.w=b.max.x-b.min.x;w.userData.h=b.max.y-b.min.y;w.userData.size=[b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z];return w}
 function swapModels(){
@@ -1131,8 +1131,18 @@ function addCoves(g){const H=P.ceiling;['liv','b1','b2','b3','hall'].forEach(k=>
     const wg=new THREE.Mesh(new THREE.PlaneGeometry(L-.2,.7),M.coveWall);const wgg=new THREE.Group();wgg.add(wg);wg.position.set(0,-.35,0);wgg.position.set((p[0]+q[0])/2+nx*.012,H-.11,(p[1]+q[1])/2+nz*.012);wgg.rotation.y=-Math.atan2(dz,dx)+(sg>0?0:Math.PI);g.add(wgg)})})}
 const INTIMES={day:{sun:2.4,sunCol:'#FFE4C0',hemi:.45,f:1,cove:0,glow:0,env:1,sky:['#4B7DB8','#A9C8E6','#F2E2C8']},
   evening:{sun:.8,sunCol:'#FF9A5A',hemi:.18,f:1.5,cove:2.2,glow:.35,env:.4,sky:['#1F2E52','#7B6A86','#F0A070']},
-  night:{sun:0,sunCol:'#FFE4C0',hemi:.04,f:2.2,cove:4.5,glow:.6,env:.12,sky:['#050A16','#0B1426','#18233A']}};
+  night:{sun:0,sunCol:'#FFE4C0',hemi:.04,f:2.2,cove:4.5,glow:.6,env:.12,sky:['#0A1326','#16243F','#2E3C5C']}};
+
+/* city skyline seen through the windows (generic massing, day and night versions) */
+const SKYLINE=(()=>{const mk=(night)=>{const c=document.createElement('canvas');c.width=4096;c.height=512;const x=c.getContext('2d');let seed=11;const R=()=>((seed=(seed*16807)%2147483647)/2147483647);
+  [[.55,night?'#0C1220':'#BFC3C4',night?.35:.0],[.85,night?'#060A12':'#A9A49B',night?.55:.0]].forEach(([hmax,col,lit],layer)=>{let px=0;while(px<4096){const w=60+R()*140,h=(.25+R()*.75)*hmax*512;x.fillStyle=col;x.fillRect(px,512-h,w,h);
+    const wx=8,wy=12;for(let yy=512-h+10;yy<500;yy+=wy+8)for(let xx=px+6;xx<px+w-8;xx+=wx+7){if(night){if(R()<lit){x.fillStyle=R()<.7?'#FFC877':'#FFE7B0';x.fillRect(xx,yy,wx,wy)}}else{x.fillStyle=layer?'rgba(60,70,80,.35)':'rgba(80,90,100,.25)';x.fillRect(xx,yy,wx,wy)}}px+=w+(layer?R()*10:R()*40)}});
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=THREE.RepeatWrapping;return t};
+  const dayT=mk(false),nightT=mk(true);const m=new THREE.MeshBasicMaterial({map:dayT,transparent:true,depthWrite:false,fog:false,side:THREE.BackSide,toneMapped:false,color:'#D8D8D8'});
+  const ring=new THREE.Mesh(new THREE.CylinderGeometry(220,220,70,96,1,true),m);ring.position.y=12;ring.renderOrder=-9;ring.frustumCulled=false;skyIn.add(ring);
+  return{set(k){m.map=k==='day'?dayT:nightT;m.color.set(k==='day'?'#D8D8D8':(k==='evening'?'#C9A88A':'#FFFFFF'));m.needsUpdate=true}}})();
 function applyInTime(){const t=INTIMES[INTIME]||INTIMES.day;if(INTL.sun){INTL.sun.intensity=t.sun;INTL.sun.color.set(t.sunCol)}if(INTL.hemi)INTL.hemi.intensity=t.hemi;INF=t.f;setBright(BRIGHT);M.cove.emissiveIntensity=t.cove;M.cove.emissive.set(TEMP);M.coveGlow.opacity=t.glow;M.coveWall.opacity=t.glow*.45;M.coveGlow.color.set(TEMP);M.coveWall.color.set(TEMP);intr.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material)&&o.material.isMeshStandardMaterial){const m=o.material;if(m.userData.envBase===undefined)m.userData.envBase=m.envMapIntensity;m.envMapIntensity=m.userData.envBase*t.env}else if(o.isMesh&&Array.isArray(o.material))o.material.forEach(m=>{if(m.isMeshStandardMaterial){if(m.userData.envBase===undefined)m.userData.envBase=m.envMapIntensity;m.envMapIntensity=m.userData.envBase*t.env}})});
+  try{SKYLINE.set(INTIME)}catch(e){}
   try{const u=skyIn.material.uniforms;u.top.value.set(t.sky[0]);u.mid.value.set(t.sky[1]);u.hor.value.set(t.sky[2])}catch(e){}
 }
 buildInterior();
@@ -1249,7 +1259,7 @@ function goBuilding(){PRK='hero';
   swap?fadeSwap(run):run();
 }
 function goEntrance(){PRK='ent';if(mode!=='building'&&mode!=='intro'){goBuilding();setTimeout(goEntrance,1700);return}hero.classList.add('hide');if(MOBILE){document.body.classList.add('pmin');syncTog()}orbit(3,95);fly(PORTRAIT()?V(-1.4,2.0,-8.6):V(-2.4,1.9,-7.6),V(0,1.55,0),1.6)}
-function goFloor(f){if(EXPL.v>.5&&mode==='building'&&!goFloor._d){goFloor._d=1;const gap=4.2*EXPL.v;const t=V(0,BASE+f*FH+1.2+f*gap,11);const dir=camera.position.clone().sub(controls.target).normalize();fly(t.clone().add(dir.multiplyScalar(13)).add(V(0,4,0)),t,1.2,()=>{goFloor._d=0;floorSel=f;enterApt('A')});return}if(EXPL.v>0)explodeTo(0,true);
+function goFloor(f){if(EXPL.v>.5&&mode==='building'&&EXF[f]){diveFloor(f,'A');return}if(EXPL.v>0)explodeTo(0,true);
   const swap=mode==='dollhouse'||mode==='walk';
   const run=()=>{exitBuild();panel.classList.remove('wide');mode='floor';floorSel=f;setView('ext');hoverFloor(null);hero.classList.add('hide');orbit(10,70);
     const y=BASE+f*FH+FH/2;fly(PORTRAIT()?V(-24,y+9,-28):V(-19,y+8,-20),PORTRAIT()?V(0,y-4,9):V(1.5,y,9),swap?.01:1.4);hoverApt(null);panelFloor(f);renderCrumbs();renderBar();clearHots();setHint('Click apartment A or B');tip.hidden=true};
@@ -1320,28 +1330,39 @@ addEventListener('keydown',e=>{if(TOUR.on&&!/INPUT|TEXTAREA/.test((e.target||{})
 
 /* ---------- corner minimap while walking ---------- */
 const miniEl=document.createElement('div');miniEl.className='mini ui';miniEl.hidden=true;document.body.appendChild(miniEl);
-function renderMini(){if(mode!=='walk'||!roomSel){miniEl.hidden=true;return}miniEl.hidden=false;miniEl.innerHTML=`<b>${roomSel.n}</b>`+planSVG('walk').replace('id="you"','');miniEl.querySelectorAll('polygon[data-k]').forEach(pg=>pg.onclick=()=>{if(typeof tourStop==='function')tourStop();goRoom(pg.dataset.k)})}
+let MINI_OFF=false;function renderMini(){if(mode!=='walk'||!roomSel||MINI_OFF){miniEl.hidden=true;return}miniEl.hidden=false;miniEl.innerHTML=`<button class="mx" aria-label="Hide map">×</button><b>${roomSel.n}</b>`+planSVG('walk').replace('id="you"','');miniEl.querySelector('.mx').onclick=()=>{MINI_OFF=true;miniEl.hidden=true};miniEl.querySelectorAll('polygon[data-k]').forEach(pg=>pg.onclick=()=>{if(typeof tourStop==='function')tourStop();goRoom(pg.dataset.k)})}
 
 /* ---------- exploded floors: each storey lifts apart, rendered as clipped slices ---------- */
 
 /* exploded view: floor plates with rooms + low walls inside each storey, so a lifted floor shows its layout */
-const EXI=new THREE.Group();EXI.visible=false;ext.add(EXI);let EXI_BUILT=false;
-function buildEXI(){if(EXI_BUILT)return;EXI_BUILT=true;const wallM=STD({color:'#F3EFE8',roughness:.9}),capM=STD({color:'#FFFFFF',roughness:.8});
-  const fm=k=>(typeof floorMat!=='undefined'&&floorMat[k])||STD({color:'#D8CFC0'});
-  for(let f=0;f<NF;f++){const y=BASE+f*FH+.06;['A','B'].forEach(u=>{const mp=u==='B'?(p=>mirrorPx(p)):(p=>p);
-    P.rooms.forEach(r=>{const pts=r.p.map(mp).map(W);const sh=shapeOf(pts);const g=new THREE.Mesh(new THREE.ShapeGeometry(sh),fm(r.floor));g.geometry.rotateX(-Math.PI/2);g.geometry.scale(1,1,1);g.position.y=y;g.receiveShadow=true;EXI.add(g);
-      if(r.terrace)return;pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length];const L=Math.hypot(q[0]-p[0],q[1]-p[1]);if(L<.25)return;const w=new THREE.Mesh(new THREE.BoxGeometry(L,1.25,.1),wallM);w.position.set((p[0]+q[0])/2,y+.62,(p[1]+q[1])/2);w.rotation.y=-Math.atan2(q[1]-p[1],q[0]-p[0]);w.castShadow=true;EXI.add(w)})})})}}
-function explodeHit(e){const gap=4.2*EXPL.v,y0=camera.position.y;let best=null;for(let f=0;f<NF;f++){camera.position.y=y0-f*gap;camera.updateMatrixWorld();const h=hit(e,[pickFloors[f]]);if(h&&(!best||h.distance<best.d))best={f,d:h.distance}}camera.position.y=y0;camera.updateMatrixWorld();return best}
-function diveFloor(f){const gap=4.2*EXPL.v;const t=V(0,BASE+f*FH+1.2+f*gap,11);const dir=camera.position.clone().sub(controls.target).normalize();fly(t.clone().add(dir.multiplyScalar(13)).add(V(0,4,0)),t,1.3,()=>{floorSel=f;enterApt('A')});setHint(P.floors[f]+' · going inside')}
+const EXI=new THREE.Group();EXI.visible=false;ext.add(EXI);let EXI_BUILT=false;const EXF=[];const EXHL={};
+function labelSprite(t){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle='rgba(10,16,28,.85)';x.fillRect(20,24,216,80);x.strokeStyle='#E9B47E';x.lineWidth=4;x.strokeRect(20,24,216,80);x.fillStyle='#fff';x.font='bold 54px Sora, Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(t,128,66);const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true}));sp.scale.set(3.2,1.6,1);sp.renderOrder=20;return sp}
+function buildEXI(){if(EXI_BUILT)return;EXI_BUILT=true;const wallM=STD({color:'#F3EFE8',roughness:.9}),slabM=STD({color:'#CFC9BE',roughness:.95}),coreM=STD({color:'#8E8A84',roughness:.9});
+  const fm=k=>(typeof floorMat!=='undefined'&&floorMat[k])||STD({color:'#D8CFC0'});const shell=P.shell.map(W);
+  for(let f=0;f<NF;f++){const G=new THREE.Group();G.userData.base=BASE+f*FH;G.position.y=G.userData.base;EXI.add(G);EXF.push(G);
+    const sl=new THREE.Mesh(new THREE.ExtrudeGeometry(shapeOf(fillet(P.band.map(W),P.bandR)),{depth:.22,bevelEnabled:false}),slabM);sl.geometry.rotateX(-Math.PI/2);sl.position.y=-.22;sl.receiveShadow=true;G.add(sl);
+    Object.values(P.core).forEach(c=>{const m=new THREE.Mesh(new THREE.ExtrudeGeometry(shapeOf(c.map(W)),{depth:1.1,bevelEnabled:false}),coreM);m.geometry.rotateX(-Math.PI/2);G.add(m)});
+    ['A','B'].forEach(u=>{const U=new THREE.Group();U.userData={floor:f,unit:u};G.add(U);const mp=u==='B'?(p=>mirrorPx(p)):(p=>p);
+      P.rooms.forEach(r=>{const pts=r.p.map(mp).map(W);const g=new THREE.Mesh(new THREE.ShapeGeometry(shapeOf(pts)),fm(r.floor));g.geometry.rotateX(-Math.PI/2);g.position.y=.02;g.receiveShadow=true;U.add(g);
+        if(r.terrace)return;pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length];const L=Math.hypot(q[0]-p[0],q[1]-p[1]);if(L<.25)return;const w=new THREE.Mesh(new THREE.BoxGeometry(L,1.1,.12),wallM);w.position.set((p[0]+q[0])/2,.55,(p[1]+q[1])/2);w.rotation.y=-Math.atan2(q[1]-p[1],q[0]-p[0]);w.castShadow=true;U.add(w)})});
+      // hover highlight + label
+      const half=P.rooms.filter(r=>!r.terrace).flatMap(r=>r.p.map(mp).map(W));const xs=half.map(p=>p[0]),zs=half.map(p=>p[1]);const cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
+      const hl=new THREE.Mesh(new THREE.PlaneGeometry(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs)),new THREE.MeshBasicMaterial({color:'#4F8BD6',transparent:true,opacity:.28,depthWrite:false}));hl.rotation.x=-Math.PI/2;hl.position.set(cx,1.15,cz);hl.visible=false;U.add(hl);EXHL[f+u]=hl;
+      const lb=labelSprite(aptName(f,u));lb.position.set(cx,3.0,cz);U.add(lb)})}}
+let EXHOV=null;
+function explodeHit(e){setRay(e);const hs=ray.intersectObjects(EXI.children,true);for(const h of hs){let o=h.object;while(o&&!(o.userData&&o.userData.unit))o=o.parent;if(o)return{f:o.userData.floor,u:o.userData.unit}}return null}
+function exHover(h){const k=h?h.f+h.u:null;if(k===EXHOV)return;if(EXHOV&&EXHL[EXHOV])EXHL[EXHOV].visible=false;EXHOV=k;if(k&&EXHL[k])EXHL[k].visible=true}
+function diveFloor(f,u){const G=EXF[f];const t=V(u==='B'?4:-4,G.position.y+1,11);const dir=camera.position.clone().sub(controls.target).normalize();fly(t.clone().add(dir.multiplyScalar(14)).add(V(0,5,0)),t,1.3,()=>{floorSel=f;enterApt(u||'A')});setHint('Apartment '+aptName(f,u||'A')+' · going inside')}
 const EXPL={v:0,t:0,from:0,to:0,on:false,dur:1.8};
 const _pl=[new THREE.Plane(new THREE.Vector3(0,1,0),0),new THREE.Plane(new THREE.Vector3(0,-1,0),0)];
 function explodeTo(k,instant){EXPL.from=EXPL.v;EXPL.to=k;EXPL.t=0;EXPL.on=true;if(instant){EXPL.v=k;EXPL.on=false}
   const b=document.getElementById('tExplode');if(b){b.classList.toggle('on',k>0);b.setAttribute('aria-pressed',k>0);b.textContent=k>0?'Join floors':'Explode floors'}
   const site=ext.userData.siteN||0;ext.children.forEach((c,i)=>{if(i<site&&c!==skyExt){if(k>0){if(c.userData._vis===undefined)c.userData._vis=c.visible;c.visible=false}else if(c.userData._vis!==undefined){c.visible=c.userData._vis;delete c.userData._vis}}});
-  if(k>0)buildEXI();EXI.visible=k>0;
-  if(k>0&&!instant&&mode==='building'){const t2=V(0,BASE+NF*FH*.5+ (NF-1)*2.1,11);fly(PORTRAIT()?V(-40,40,-48):V(-36,30,-38),t2,1.6)}
-  if(k>0){controls.autoRotate=true;setHint('Exploded view · click any floor to fly into it')}else setHint(null)}
-function stepExplode(dt){if(!EXPL.on)return;EXPL.t+=dt/EXPL.dur;const e=EXPL.t>=1?1:(EXPL.t<.5?4*EXPL.t**3:1-Math.pow(-2*EXPL.t+2,3)/2);EXPL.v=EXPL.from+(EXPL.to-EXPL.from)*e;if(EXPL.t>=1)EXPL.on=false}
+  if(k>0)buildEXI();if(instant)exLayout();
+  if(k>0&&!instant&&mode==='building'){const t2=V(0,BASE+NF*FH*.5+ (NF-1)*2.1,11);fly(PORTRAIT()?V(-52,52,-62):V(-46,40,-50),t2,1.6)}document.body.classList.toggle('exploded',k>0);
+  if(k>0){controls.autoRotate=true;setHint('Exploded view · hover an apartment and click it to go inside')}else setHint(null)}
+function stepExplode(dt){if(!EXPL.on)return;EXPL.t+=dt/EXPL.dur;const e=EXPL.t>=1?1:(EXPL.t<.5?4*EXPL.t**3:1-Math.pow(-2*EXPL.t+2,3)/2);EXPL.v=EXPL.from+(EXPL.to-EXPL.from)*e;if(EXPL.t>=1)EXPL.on=false;exLayout()}
+function exLayout(){const gap=4.2*EXPL.v;EXF.forEach((G,f)=>G.position.y=G.userData.base+f*gap);const show=EXPL.v>.01;EXI.visible=show;const site=ext.userData.siteN||0;ext.children.forEach((c,i)=>{if(i>=site&&c!==EXI&&c!==cons&&!c.isLight){if(show){if(c.userData._bv===undefined)c.userData._bv=c.visible;c.visible=false}else if(c.userData._bv!==undefined){c.visible=c.userData._bv;delete c.userData._bv}}})}
 function renderExploded(){const gap=4.2*EXPL.v,cam=camera,y0=cam.position.y;renderer.autoClear=false;renderer.clear();
   for(let f=0;f<=NF;f++){const lo=f===0?-1e4:BASE+f*FH-.001,hi=f===NF?1e4:BASE+(f+1)*FH+.001;_pl[0].constant=-lo;_pl[1].constant=hi;renderer.clippingPlanes=_pl;
     cam.position.y=y0-f*gap;cam.updateMatrixWorld();if(f>0)scene.background=null;renderer.render(scene,cam)}
@@ -1920,7 +1941,7 @@ function hideTip(){tip.hidden=true;renderer.domElement.style.cursor=''}
 renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
 renderer.domElement.addEventListener('pointermove',e=>{
   if(e.pointerType==='touch'||tween.on)return;
-  if(mode==='building'&&EXPL.v>.5){const h=explodeHit(e);h?showTip(e,`${P.floors[h.f].toUpperCase()} · CLICK TO GO INSIDE`):hideTip();return}
+  if(mode==='building'&&EXPL.v>.5){const h=explodeHit(e);exHover(h);h?showTip(e,`APARTMENT ${aptName(h.f,h.u)} · ${P.floors[h.f].toUpperCase()} · CLICK TO ENTER`):hideTip();return}
   if(mode==='building'){const h=hit(e,pickFloors);hoverFloor(h?h.object.userData.floor:null);document.querySelectorAll('#fl .item').forEach((b,i)=>b.classList.toggle('on',h&&NF-1-i===h.object.userData.floor));h?showTip(e,`${P.floors[h.object.userData.floor].toUpperCase()} · 2 APARTMENTS`):hideTip()}
   else if(mode==='floor'){const h=hit(e,[hlApt[floorSel].A.userData.pick,hlApt[floorSel].B.userData.pick]);const u=h?h.object.userData.unit:null;if(u!==aptHover)hoverApt(u);h?showTip(e,`APARTMENT ${aptName(floorSel,u)} · ENTER`):hideTip()}
   else if(mode==='walk'&&!down){const h=walkHit(e);if(h){ring.visible=true;ring.position.copy(h.point).add(V(0,.01,0));renderer.domElement.style.cursor='pointer'}else{ring.visible=false;renderer.domElement.style.cursor=''}}
@@ -1928,7 +1949,7 @@ renderer.domElement.addEventListener('pointermove',e=>{
 });
 renderer.domElement.addEventListener('pointerup',e=>{
   if(!down)return;const moved=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(moved>6)return;
-  if(mode==='building'&&EXPL.v>.5){const h=explodeHit(e);if(h)diveFloor(h.f);return}
+  if(mode==='building'&&EXPL.v>.5){const h=explodeHit(e);if(h){exHover(null);diveFloor(h.f,h.u)}return}
   if(mode==='building'){const h=hit(e,pickFloors);if(h)goFloor(h.object.userData.floor)}
   else if(mode==='floor'){const h=hit(e,[hlApt[floorSel].A.userData.pick,hlApt[floorSel].B.userData.pick]);if(h)enterApt(h.object.userData.unit)}
   else if(mode==='walk'){const h=walkHit(e);if(h){const dir=controls.target.clone().sub(camera.position).setY(0).normalize();const pos=V(h.point.x,1.58,h.point.z);const k=h.object.userData.room;walkTo(pos,dir,.9);if(!roomSel||k!==roomSel.k){roomSel=roomsA.find(x=>x.k===k);setCeilings(!roomSel.terrace);panelWalk();renderCrumbs();renderBar();buildDoorHots()}}}
@@ -1952,12 +1973,12 @@ function loop(now){
   hotEls.forEach(h=>{tmp.copy(h.v).project(camera);const dist=camera.position.distanceTo(h.v);const vis=tmp.z<1&&Math.abs(tmp.x)<1.05&&Math.abs(tmp.y)<1.05&&(h.cls==='door'?dist<9:h.cls==='dim'?dist<(mode==='walk'?7:40):true);h.el.style.display=vis?'':'none';if(vis){h.el.style.left=(r.left+(tmp.x+1)/2*r.width)+'px';h.el.style.top=(r.top+(1-tmp.y)/2*r.height)+'px'}});
   if(mode==='walk')updateYou();
   if(DOORLEAVES.length)doorAnim(Math.min(.05,raw));
-  if(!photoFrame()){if(EXPL.v>.002&&ext.visible)renderExploded();else if(composer)composer.render();else renderer.render(scene,camera)}
+  if(!photoFrame()){if(composer)composer.render();else renderer.render(scene,camera)}
   requestAnimationFrame(loop);
 }
 document.getElementById('tDoors').onclick=()=>setDoors(!DOORS_OPEN);
 function setDoors(o){DOORS_OPEN=o;const b=document.getElementById('tDoors');b.textContent=o?'Doors: open':'Doors: closed';b.setAttribute('aria-pressed',o);b.classList.toggle('on',!o);setHint(o?'Doors opened':'Doors closed · walk through a door to open it')}
-const _dw=new THREE.Vector3();function doorAnim(dt){let moved=false;DOORLEAVES.forEach(d=>{if(!DOORS_OPEN&&mode==='walk'&&intr.visible){d.getWorldPosition(_dw);_dw.y=camera.position.y;const dd=_dw.distanceTo(camera.position);if(dd<1.5)d.userData.force=1;else if(dd>2.6)d.userData.force=0}else d.userData.force=0;const want=DOORS_OPEN||d.userData.force?1:0;if(d.userData.t!==want){const st=dt*1.6;d.userData.t=want>d.userData.t?Math.min(want,d.userData.t+st):Math.max(want,d.userData.t-st);const e=d.userData.t*d.userData.t*(3-2*d.userData.t);d.rotation.y=d.userData.r0+(d.userData.r1-d.userData.r0)*e;moved=true}});if(moved)sunX.shadow.needsUpdate=true}
+const _dw=new THREE.Vector3(),_fw=new THREE.Vector3();function doorAnim(dt){let moved=false;DOORLEAVES.forEach(d=>{if(!DOORS_OPEN&&mode==='walk'&&intr.visible){d.getWorldPosition(_dw);_dw.y=camera.position.y;const dd=_dw.distanceTo(camera.position);const fw=_fw.copy(controls.target).sub(camera.position).setY(0).normalize();const to=_dw.clone().sub(camera.position).setY(0).normalize();if(dd<1.0&&fw.dot(to)>.35)d.userData.force=1;else if(dd>1.9)d.userData.force=0}else d.userData.force=0;const want=DOORS_OPEN||d.userData.force?1:0;if(d.userData.t!==want){const st=dt*1.6;d.userData.t=want>d.userData.t?Math.min(want,d.userData.t+st):Math.max(want,d.userData.t-st);const e=d.userData.t*d.userData.t*(3-2*d.userData.t);d.rotation.y=d.userData.r0+(d.userData.r1-d.userData.r0)*e;moved=true}});if(moved)sunX.shadow.needsUpdate=true}
 const RENDERS=[['P_exterior.jpg','Design 1 · golden hour'],['P_reception.jpg','Reception & dining'],['P_kitchen.jpg','Kitchen & coffee corner'],['P_bedroom.jpg','Master bedroom'],['P_exterior_d2.jpg','Design 2 · limestone & timber'],['P_exterior_d3.jpg','Design 3 · dark brick & gold'],['P_exterior_paint.jpg','Simple paint facade'],['P_entrance.jpg','Main entrance · dusk'],['P_bedroom2.jpg','Second bedroom'],['P_bathroom.jpg','Bathroom'],['P_exterior_dusk.jpg','Blue hour']];
 var PRK=window.PRK||'hero';const PRM={hero:0,liv:1,kit:2,b1:3,b2:8,b3:8,bath:9,ent:7};
 (function(){const pr=document.getElementById('pr'),im=document.getElementById('prImg'),cap=document.getElementById('prCap');

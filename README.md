@@ -19,3 +19,4 @@ Photo render uses three-gpu-pathtracer 0.0.16 and three-mesh-bvh 0.5.24 (MIT), b
 - Some furniture models: Amazon Berkeley Objects (ABO) dataset, © Amazon.com, licensed CC BY 4.0 (https://amazon-berkeley-objects.s3.amazonaws.com/index.html). Models were resized/compressed.
 - Other models and textures: Poly Haven (CC0).
 - Extra floor, wall-tile and plaster textures: ambientCG (CC0, https://ambientcg.com).
+- Real-site surroundings: satellite imagery © Esri, Maxar, Earthstar Geographics (World Imagery).

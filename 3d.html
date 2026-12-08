@@ -762,7 +762,7 @@ function palm(x,z,h,parent,seed){const g=new THREE.Group();g.position.set(x,0,z)
   ext.add(skyExt);
   // ground + site
   const G=(w,d,mat,x,z,y=0,rep)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;ext.add(m);if(rep){scaleUV(m.geometry,rep[0],rep[1])}return m};
-  G(900,900,STD({map:T.grass,roughness:1}),0,0,-.01,[200,200]);
+  G(900,900,STD({map:T.grass,roughness:1}),0,0,-.01,[200,200]).userData.ctx=1;
   G(240,9,STD({map:T.asphalt,roughness:.92}),0,-16,0,[30,1.2]);
   const stripe=STD({color:'#E9E2D2',roughness:.8});for(let x=-110;x<110;x+=7)G(3.2,.16,stripe,x,-16,.012);
   const curb=STD({color:'#BDB7AC',roughness:.9});mk(BXG(240,.16,.25),curb,0,.08,-11.4,ext);mk(BXG(240,.16,.25),curb,0,.08,-20.6,ext);
@@ -784,9 +784,18 @@ function palm(x,z,h,parent,seed){const g=new THREE.Group();g.position.set(x,0,z)
   // street lamps
   [[-15,-10.8],[15,-10.8]].forEach(([x,z])=>{mk(CYG(.06,.09,6,12),M.bronze,x,3,z,ext);mk(BXG(.18,.08,1.2),M.bronze,x,6,z+.5,ext);mk(BXG(.14,.02,.9),M.lampX,x,5.95,z+.55,ext,false);const pl=new THREE.PointLight('#FFC98F',2,16,2);pl.position.set(x,5.6,z+.6);ext.add(pl)});
   // neighbours
+  const nb0=ext.children.length;
   const nb=STD({map:T.neighbor,color:'#B9B2A6',emissive:'#FFFFFF',emissiveMap:T.neighborE,emissiveIntensity:.45,roughness:.8});M.nb=nb;
   [[-19.5,11,15,18.2,22],[19.5,11,15,15.4,22],[-38.5,11,15,16,22],[38.5,11,15,19.4,22],[-34,-64,18,10,12],[0,-66,16,14,12],[34,-64,18,12,12],[-30,44,18,18,14],[30,46,18,12,14]].forEach(([x,z,w,h,d])=>{const g=new THREE.BoxGeometry(w,h,d);scaleUV(g,w/3,h/3.2);mk(g,nb,x,h/2,z,ext);mk(BXG(w+.4,.3,d+.4),M.band,x,h+.15,z,ext)});
   for(let i=0;i<14;i++){const a=i/14*Math.PI*2,r=70+(i%3)*20;bush(3+(i%4),ext,Math.cos(a)*r,2,Math.sin(a)*r+20)}
+  for(let i=nb0;i<ext.children.length;i++)if(!ext.children[i].isLight)ext.children[i].userData.ctx=1;
+  // real site: satellite image of the plot's surroundings (Esri World Imagery, z18, 660 m square), north-aligned then turned so the street faces the main road
+  {const SITE=new THREE.Group();SITE.name='realSite';SITE.visible=false;ext.add(SITE);const mpp=156543.03*Math.cos(30.169908*Math.PI/180)/2**18,Wm=1280*mpp;
+    const tex=new THREE.TextureLoader().load(ASSET+'site/sat_z18.jpg');tex.encoding=THREE.sRGBEncoding;tex.anisotropy=8;
+    const pl=new THREE.Mesh(new THREE.PlaneGeometry(Wm,Wm),new THREE.MeshStandardMaterial({map:tex,color:'#8E8A84',roughness:1,metalness:0}));pl.rotation.x=-Math.PI/2;pl.receiveShadow=true;
+    const mx=(624.1-640)*mpp,mz=(545.4-640)*mpp;pl.position.set(-mx,-.03,-mz);SITE.add(pl);SITE.position.set(0,0,11);SITE.rotation.y=142*Math.PI/180;
+    // a soft band so the satellite edge does not show from the air
+    const ring=new THREE.Mesh(new THREE.RingGeometry(Wm*.5,Wm*1.6,64),STD({color:'#C9B08A',roughness:1}));ring.rotation.x=-Math.PI/2;ring.position.set(-mx,-.05,-mz);SITE.add(ring)}
 
   // plot boundary walls with arched panels (side lot lines + front fence)
   {const bw=STD({color:'#D9C7A6',roughness:.9}),cap=STD({color:'#EFE6D6',roughness:.8});[-1,1].forEach(sx=>{const x=sx*10.3;mk(BXG(.25,2.2,25.5),bw,x,1.1,11.25,ext);mk(BXG(.35,.08,25.6),cap,x,2.24,11.25,ext);for(let z=0;z<24;z+=2.6){mk(BXG(.27,1.5,1.9),STD({color:'#CDB894',roughness:.95}),x,.95,z+.6,ext);mk(BXG(.32,2.4,.35),cap,x,1.2,z-.7,ext)}
@@ -1342,6 +1351,7 @@ const OPT={
   fabric:{label:'Upholstery',items:[['Cream bouclé','#EEE8DD'],['Sand','#CDB89C'],['Stone grey','#A3A19C'],['Olive','#767B57'],['Navy','#2E3F5A'],['Rust','#A85A38']]},
   accent:{label:'Cushions & throws',items:[['Navy','#2A3B55'],['Terracotta','#B5643E'],['Olive','#6E7450'],['Mustard','#C79A3C'],['Blush','#D9A79A']]},
   metal:{label:'Interior metal',items:[['Brass','#B48A52'],['Matte black','#202022'],['Chrome','#D0D4D8']]},
+  context:{label:'Surroundings',txt:1,items:[['Model neighbourhood','model'],['Real site (satellite)','real']]},
   time:{label:'Exterior lighting',txt:1,items:[['Sunset','sunset'],['Daylight','day'],['Night','night']]},
   inTime:{label:'Inside: time of day',txt:1,items:[['Day','day'],['Evening','evening'],['Night','night']]},
   temp:{label:'Interior light colour',txt:1,items:[['Warm 2700K','#FFC98A'],['Neutral 4000K','#FFE7CC'],['Daylight 5000K','#F2F4FF']]}
@@ -1382,6 +1392,7 @@ function applyOpt(cat,i,silent){const it=OPT[cat].items[i];if(!it)return;SEL[cat
     case 'style':setStyle(v,silent);break;
     case 'layout':setLayout(v);break;
     case 'time':setTime(v);break;
+    case 'context':{const real=v==='real';ext.traverse(o=>{if(o.userData.ctx)o.visible=!real});const rs=ext.getObjectByName('realSite');if(rs)rs.visible=real;if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true}break;
     case 'temp':setTemp(v);break;
     case 'inTime':INTIME=v;applyInTime();break;
   }

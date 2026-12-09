@@ -1826,7 +1826,7 @@ async function exportRCpdf(){setHint('Drawing the structural sheets…');try{awa
   const dimV=(x,y1,y2,t)=>{LW(.12);ln(x,y1,x,y2);tick(x,y1);tick(x,y2);ln(x-1.5,y1,x+1.5,y1);ln(x-1.5,y2,x+1.5,y2);F(7.5);TX(t,x-1,(y1+y2)/2,{align:'center',angle:90})};
   const leader=(x,y,tx,ty,t,al)=>{if(!t)return;const R=al==='right',dir=R?-1:1,dy=ty-y;
     // MLeader: arrowhead on the object, straight leg at 60 deg, horizontal landing, boxed bar mark + text
-    const room=dir*(tx-x)-4;let ex=room>0?x+dir*Math.min(Math.abs(dy)*.577,room):tx-dir*4;if(Math.abs(dy)<.5&&room>0)ex=x;const ey=ty,lend=tx;
+    const ex=Math.abs(dy)<.5?x:x+dir*Math.abs(dy)*.577,ey=ty,lend=dir>0?Math.max(tx,ex+3):Math.min(tx,ex-3);
     const ang=Math.atan2(y-ey,x-ex),ah=1.5,aw=.5;LW(.18);doc.setDrawColor(0);doc.setFillColor(0);if(Math.hypot(x-ex,y-ey)>ah)ln(ex,ey,x-Math.cos(ang)*ah*.8,y-Math.sin(ang)*ah*.8);
     if(Math.hypot(x-ex,y-ey)>ah)doc.triangle(x,y,x-Math.cos(ang)*ah+Math.sin(ang)*aw,y-Math.sin(ang)*ah-Math.cos(ang)*aw,x-Math.cos(ang)*ah-Math.sin(ang)*aw,y-Math.sin(ang)*ah+Math.cos(ang)*aw,'F');
     ln(ex,ey,lend,ey);let cx=lend+dir*1.2;const m=String(t).match(/^([A-Z]{1,3}\d?n?-[\w]+)\s+(.*)$/);F(8.5);
@@ -1885,26 +1885,26 @@ async function exportRCpdf(){setHint('Drawing the structural sheets…');try{awa
     bar([[X+cF*k,Y+Lf*.32],[X+B-cF*k,Y+Lf*.32]],.6,0);bar([[X+B*.68,Y+cF*k],[X+B*.68,Y+Lf-cF*k]],.6,0);
     LW(.2);ln(X+B*.2,Y+cF*k,X+B*.2,Y+Lf-cF*k);[Y+cF*k,Y+Lf-cF*k].forEach(y=>{ln(X+B*.2-1.2,y-1.2,X+B*.2+1.2,y+1.2)});doc.circle(X+B*.2,Y+Lf*.32,.9,'S');
     ln(X+cF*k,Y+Lf*.85,X+B-cF*k,Y+Lf*.85);[X+cF*k,X+B-cF*k].forEach(x=>{ln(x-1.2,Y+Lf*.85-1.2,x+1.2,Y+Lf*.85+1.2)});doc.circle(X+B*.68,Y+Lf*.85,.9,'S');
-    dimH(X,X+B,Y+Lf+5,String(mm(ft.B)),false);dimV(X+B+5,Y,Y+Lf,String(mm(ft.L)));
-    leader(X+B*.45,Y+Lf*.32,X+B+9,Y-3,'F1-01');leader(X+B*.68,Y+Lf*.6,X-3,Y+Lf+11,'F1-02','right');
+    dimH(X,X+B,Y+Lf+5,String(mm(ft.B)),false);dimV(X-6,Y,Y+Lf,String(mm(ft.L)));
+    leader(X+B-cF*k-1,Y+Lf*.32,X+B+3,Y-6,'F1-01');leader(X+B*.68,Y+cF*k+1,X+B*.6,Y-6,'F1-02','right');
     vtitle(X,Y+Lf+18,'F1 — PLAN','1:40');F(8.5);TX(['F1-01  '+nb+' Ø'+ft.bot.d+' @ '+mm(ft.bot.s)+'  bottom, short direction','F1-02  '+nb+' Ø'+ft.bot.d+' @ '+mm(ft.bot.s)+'  bottom, long direction','U-bars: ends bent up to top cover'],X,Y+Lf+31);
     // F1 section 1:40
     const sx=X-16,sy=172,t=ft.t*k,pc=ft.pc*k,nh=1.0*k,ch=cl.h*k,cx=sx+B/2;LW(.35);doc.setFillColor(225);doc.rect(sx-.1*k,sy+t,B+.2*k,pc,'FD');LW(.5);doc.rect(sx,sy,B,t);doc.rect(cx-ch/2,sy-nh,ch,nh);
     LW(.2);DASH([1.5,1]);doc.rect(cx-ch/2-12,sy-nh,ch+24,tb.h*k);DASH();
     const yb=sy+t-cF*k,yd=yb-1.25,yf=yb-2.5;bar([[sx+cF*k,sy+cF*k],[sx+cF*k,yb],[sx+B-cF*k,yb],[sx+B-cF*k,sy+cF*k]],.55,1.2);   // F1-01 U-bar (this direction)
-    for(let i=0;i<nb;i++)dot(sx+(cF+i*ft.bot.s)*k,yd,ft.bot.d,k);                                                                    // F1-02 bars (other direction) on top of F1-01
+    for(let i=0;i<nb;i++)dot(sx+(cF+.05+i*(ft.B-2*cF-.1)/(nb-1))*k,yd,ft.bot.d,k);                                                                    // F1-02 bars (other direction) on top of F1-01
     [-1,1].forEach(s_=>{const xb=cx+s_*(ch/2-c*k);bar([[xb,sy-nh-3],[xb,yf],[xb+s_*.3*k,yf]],.55,1)});                               // starter bars: L-foot 300 outward, resting on the mesh
     LW(.25);[sy+t*.3,sy+t*.55].forEach(y=>ln(cx-ch/2+c*k,y,cx+ch/2-c*k,y));for(let y=sy-nh+3;y<sy-.5;y+=cl.stir.s*k)ln(cx-ch/2+c*k,y,cx+ch/2-c*k,y);
-    dimV(sx-6,sy,sy+t,String(mm(ft.t)));dimV(sx-6,sy+t,sy+t+pc,'100');dimH(sx,sx+B,sy+t+pc+5,String(mm(ft.B)),false);
-    const lx=sx+B+8;leader(cx+ch/2-c*k,sy-nh+6,lx,sy-nh+2,'C1-00 '+cl.main.n+' Ø'+cl.main.d+', foot 300 out');
-    leader(cx+ch/2-c*k,sy-nh+tb.h*k*.5,lx,sy-nh+9,'TB1 tie beam (dashed)');
-    leader(sx+B-cF*k,sy+t*.45,lx,sy+t*.25,'F1-01 Ø'+ft.bot.d+' @ '+mm(ft.bot.s)+' U-bars');
-    leader(sx+(cF+(nb-2)*ft.bot.s)*k,yd,lx,sy+t*.25+7,'F1-02 Ø'+ft.bot.d+' @ '+mm(ft.bot.s)+' top layer');
-    leader(sx+B*.4,sy+t+pc*.5,lx,sy+t+pc+3,'PC 100, fcu 15');
+    dimV(sx-6,sy,sy+t,String(mm(ft.t)));dimV(sx-6,sy+t,sy+t+pc,'100');dimH(sx,sx+B,sy+t+pc+17,String(mm(ft.B)),false);
+    const lx=sx+B+6;leader(cx+ch/2-c*k,sy-nh+3,lx,sy-nh-3,'C1-00 '+cl.main.n+' Ø'+cl.main.d+', foot 300 out');
+    leader(cx+ch/2+12,sy-nh+6,lx,sy-nh+6,'TB1 tie beam (dashed)');
+    leader(sx+B-cF*k,sy+t*.35,lx,sy+t*.35,'F1-01 Ø'+ft.bot.d+' @ '+mm(ft.bot.s)+' U-bars');
+    leader(sx+(cF+.05+(nb-3)*(ft.B-2*cF-.1)/(nb-1))*k,yd,lx,sy+t+pc+5,'F1-02 Ø'+ft.bot.d+' @ '+mm(ft.bot.s)+' top layer');
+    leader(sx+B*.25,sy+t+pc*.5,lx,sy+t+pc+11,'PC 100, fcu 15');
     F(8);TX('T.O.F. -1.50',sx-2,sy-2,{align:'right'});
-    vtitle(sx,sy+t+pc+16,'F1 — SECTION','1:40');
+    vtitle(sx,sy+t+pc+27,'F1 — SECTION','1:40');
     // schedules
-    const ty=219;F(10,1);TX('FOUNDATION SCHEDULE',X-2,ty);const fg=footGroups(),types={};fg.forEach(g=>{(types[g.mark]=types[g.mark]||{g,n:0}).n++});table(X-2,ty+3,[12,10,26,38],[['Mark','No.','B × L × t (m)','Reinforcement'],...Object.values(types).filter(t=>t.g.cols.length>1).map(({g,n})=>[g.mark,n,g.B.toFixed(2)+'×'+g.L.toFixed(2)+'×'+RC.cfoot.t.toFixed(2),'B: Ø'+ft.bot.d+'@'+mm(ft.bot.s)+', T: Ø'+RC.cfoot.top.d+'@'+mm(RC.cfoot.top.s)]),['F1',fg.filter(g=>g.cols.length===1).length,ft.B.toFixed(2)+'×'+ft.L.toFixed(2)+'×'+ft.t.toFixed(2),'Ø'+ft.bot.d+' @ '+mm(ft.bot.s)+' both ways, B'],['TB1',BEAMS.length,mm(tb.b)+' × '+mm(tb.h)+' mm',tb.top.n+'Ø'+tb.top.d+' T, '+tb.bot.n+'Ø'+tb.bot.d+' B, Ø'+tb.stir.d+'@'+mm(tb.stir.s)]],8,true)}
+    const ty=226;F(10,1);TX('FOUNDATION SCHEDULE',X-2,ty);const fg=footGroups(),types={};fg.forEach(g=>{(types[g.mark]=types[g.mark]||{g,n:0}).n++});table(X-2,ty+3,[12,10,26,38],[['Mark','No.','B × L × t (m)','Reinforcement'],...Object.values(types).filter(t=>t.g.cols.length>1).map(({g,n})=>[g.mark,n,g.B.toFixed(2)+'×'+g.L.toFixed(2)+'×'+RC.cfoot.t.toFixed(2),'B: Ø'+ft.bot.d+'@'+mm(ft.bot.s)+', T: Ø'+RC.cfoot.top.d+'@'+mm(RC.cfoot.top.s)]),['F1',fg.filter(g=>g.cols.length===1).length,ft.B.toFixed(2)+'×'+ft.L.toFixed(2)+'×'+ft.t.toFixed(2),'Ø'+ft.bot.d+' @ '+mm(ft.bot.s)+' both ways, B'],['TB1',BEAMS.length,mm(tb.b)+' × '+mm(tb.h)+' mm',tb.top.n+'Ø'+tb.top.d+' T, '+tb.bot.n+'Ø'+tb.bot.d+' B, Ø'+tb.stir.d+'@'+mm(tb.stir.s)]],8,true)}
   /* ================= S-02 COLUMNS ================= */
   frame(['All columns C1 '+mm(cl.b)+' × '+mm(cl.h)+' mm, '+cl.main.n+' Ø'+cl.main.d+', from the footing to the roof.','Column bars lap '+RC.lapD+'Ø above each slab level, with ties at '+mm(cl.stir.sE)+' mm along the lap.','Ties at '+mm(cl.stir.sE)+' mm in the end zones (500 mm), '+mm(cl.stir.s)+' mm elsewhere; ties continue through the beam–column joint.','Cross-tie restrains the middle bars of the long faces in every tie set.','At the roof, column bars bend 90° into the slab with a 12Ø extension.','Levels refer to G.F.L. = ±0.00.']);
   {F(11,1);TX('COLUMN SCHEDULE',X0+10,Y0+12);const lv=[['Neck','T.O.F. to ±0.00']].concat(P.floors.slice(0,NF).map((f,i)=>[f,'+'+(i*FH).toFixed(2)+' to +'+((i+1)*FH).toFixed(2)]));
@@ -1958,13 +1958,13 @@ async function exportRCpdf(){setHint('Drawing the structural sheets…');try{awa
     // stirrups
     LW(.13);[[cwd,cwd+L],[2*cwd+L,Lt+2]].forEach(([a,b])=>{for(let m=a+.05;m<Math.min(b,Lt);m+=(m-a<2*bm.h||b-m<2*bm.h?bm.stir.sE:bm.stir.s))ln(u(m),v(c),u(m),v(bm.h-c))});
     // dims just above the beam
-    const dy=v(0)-4;dimH(u(cwd),u(cwd+L/4),dy,'L/4');dimH(u(cwd+L-L/3),u(cwd+L),dy,'L/3');dimH(u(2*cwd+L),u(2*cwd+L+L/3),dy,'L/3');
+    const dy=Yt-38;dimH(u(cwd),u(cwd+L/4),dy,'L/4');dimH(u(cwd+L-L/3),u(cwd+L),dy,'L/3');dimH(u(2*cwd+L),u(2*cwd+L+L/3),dy,'L/3');
     dimV(u(0)-5,v(bm.h-c-an),v(bm.h-c),String(mm(an)));
     // labels (kept inside the drawing area)
     const lab=(px,py,row,t)=>{F(8.5);const w=doc.getTextWidth(t)+2;let tx=Math.min(px+4,SX-4-w);leader(px,py,tx,row,t)};
-    lab(u(1.25),v(c+.02),Yt-18,'B-04  '+bm.xtop.n+' Ø'+bm.xtop.d+' extra top, L/4, bent down 90° into the column');
-    lab(u(cwd+L+.25),v(c+.02),Yt-26,'B-03  '+bm.xtop.n+' Ø'+bm.xtop.d+' extra top over interior support, L/3 each side');
-    lab(u(3.6),v(c),Yt-34,'B-02  '+bm.top.n+' Ø'+bm.top.d+' top hanger, continuous, bent down '+mm(an)+' at end columns');
+    leader(u(1.25),v(c+.02),u(1.25)+8,Yt-8,'B-04  '+bm.xtop.n+' Ø'+bm.xtop.d+' extra top, L/4, bent down 90° into the column');
+    leader(u(cwd+L+.25),v(c+.02),u(cwd+L+.25)+14,Yt-20,'B-03  '+bm.xtop.n+' Ø'+bm.xtop.d+' extra top, L/3 each side');
+    leader(u(3.6),v(c),u(3.6)+20,Yt-30,'B-02  '+bm.top.n+' Ø'+bm.top.d+' top hanger, continuous, bent down '+mm(an)+' at end columns');
     lab(u(2.3),v(bm.h-c),v(bm.h+dn)+7,'B-01  '+bm.bot.n+' Ø'+bm.bot.d+' bottom, bent up '+mm(an)+' at end columns, lapped '+RC.lapT+'Ø past interior supports');
     F(8);TX('End column',u(cwd/2),v(bm.h+dn)+4,{align:'center'});TX('Interior column',u(cwd*1.5+L),v(bm.h+dn)+4,{align:'center'});
     const by=v(bm.h+dn)+16;dimH(u(cwd),u(cwd+2*bm.h),by,'Ø'+bm.stir.d+' @ '+mm(bm.stir.sE),false);dimH(u(cwd+2*bm.h),u(cwd+L-2*bm.h),by,'Ø'+bm.stir.d+' @ '+mm(bm.stir.s)+'  (B-S)',false);dimH(u(cwd+L-2*bm.h),u(cwd+L),by,'Ø'+bm.stir.d+' @ '+mm(bm.stir.sE),false);dimH(u(2*cwd+L),u(2*cwd+L+2*bm.h),by,'2h = '+mm(2*bm.h),false);
@@ -2004,11 +2004,11 @@ async function exportRCpdf(){setHint('Drawing the structural sheets…');try{awa
     for(let m=bb+.1;m<xe;m+=sl.top.s)dot(u(m),v(yT+r(sl.top.d)*2+.002),sl.top.d,K);       // top mesh, other direction
     for(let m=bb+.075;m<xe;m+=sl.bot.s)dot(u(m),v(yB-r(sl.bot.d)*2-.002),sl.bot.d,K);     // bottom mesh, other direction
     [bb+.55,bb+1.1].forEach(m=>bar([[u(m-.06),v(yB-.03)],[u(m),v(yB-.03)],[u(m),v(yT+.03)],[u(m+.06),v(yT+.03)]],.25,.3)); // chairs
-    dimV(u(bb+L)+5,v(0),v(t),String(mm(t)));dimV(u(0)-6,v(0),v(hb),String(mm(hb)));dimH(u(0),u(bb),v(hb)+6,String(mm(bb)),false);
-    leader(u(bb+.35),v(yT),u(bb+.2),Y-12,'Sn-03 Ø'+sl.top.d+' @ '+mm(sl.top.s)+' top, bent down 300 inside edge beam');
-    leader(u(bb+.95),v(yB),u(bb+.7),v(hb)+14,'Sn-01 Ø'+sl.bot.d+' @ '+mm(sl.bot.s)+' bottom, to far face of beam');
-    leader(u(bb+1.1),v(t/2),u(bb+.95),v(hb)+22,'Chairs Ø10 @ 1000 both ways');
-    leader(u(c+.012),v(hb-c-.012),u(0)-5,v(hb)+8,'B1 bars + link (S-03)','right');
+    dimV(u(bb+L)+9,v(0),v(t),String(mm(t)));dimV(u(0)-6,v(0),v(hb),String(mm(hb)));dimH(u(0),u(bb),v(hb)+12,String(mm(bb)),false);
+    leader(u(bb+.35),v(yT),u(bb+.5),Y-10,'Sn-03 Ø'+sl.top.d+' @ '+mm(sl.top.s)+' top, bent down 300 in beam');
+    leader(u(bb+.95),v(yB),u(bb+1.1),v(yB)+10,'Sn-01 Ø'+sl.bot.d+' @ '+mm(sl.bot.s)+' bottom');
+    leader(u(bb+.55),v(t/2),u(bb+.7),v(t/2)+22,'Chairs Ø10 @ 1000');
+    leader(u(c+.012),v(hb-c-.012),u(0)-6,v(hb)+6,'B1 bars + link (S-03)','right');
     vtitle(X,v(hb)+40,'SLAB SECTION AT EDGE BEAM','1:20')}
   /* ================= S-05 TYPICAL DETAILS ================= */
   frame(['Details apply to all members unless shown otherwise.','Chairs Ø10 @ 1000 mm both ways between slab meshes; concrete spacer blocks of the same grade for cover.','Stairs: bottom bars never bend round the inside (re-entrant) corner at a knee; they cross and are anchored '+RC.lapT+'Ø beyond it.','Internal bend diameter 4Ø for bars up to 16 mm, 7Ø for larger bars, 5Ø for stirrups.','Do not bend bars around re-entrant corners of a tension face: cross and anchor them.']);
@@ -2057,13 +2057,13 @@ async function exportRCpdf(){setHint('Drawing the structural sheets…');try{awa
       for(let q=.3;q<run/cs_-.1;q+=stp.dist.s){dot(...P(...along(off(S0,cc+.02),q)),stp.dist.d,k);dot(...P(...along(off(S0,t-cc-.02),q)),stp.dist.d,k)}
       for(let xx=S1[0]+.2;xx<xb-.05;xx+=stp.dist.s){dot(...P(xx,rise+cc+.02),stp.dist.d,k);dot(...P(xx,top-cc-.02),stp.dist.d,k)}
       // callouts
-      leader(...P(...along(off(S0,t-cc),.8)),x+4,y+14,'Top bars Ø10 @ 200, continuous over the knee, hooked into beam');
-      leader(...P(xb-.35,top-cc-.03),x+96,y+4,'Additional top bars over the beam, same Ø & spacing');
-      leader(...P(...ix(...lB,...H(rise+cc))),x+112,y+56,'Bottom bars cross at the knee, '+RC.lapT+'Ø each side');
-      leader(...P(xb+bw*.5,top-bd),x+150,y+42,'Landing beam 25×50 (B1)');
-      leader(...P(...along(off(S0,cc),1.0)),x+36,y+104,'ST-01 Ø'+stp.main.d+' @ '+mm(stp.main.s)+' main bars');
-      leader(...P(...along(off(S0,cc+.02),1.65)),x+104,y+112,'ST-02 Ø'+stp.dist.d+' @ '+mm(stp.dist.s)+' distribution');
-      leader(...P(0,t-bd*.5),x+4,y+60,'Lower support beam');
+      leader(...P(...along(off(S0,t-cc),.8)),x+44,y+46,'Top bars Ø10 @ 200','right');
+      leader(...P(xb-.35,top-cc-.03),x+146,y+5,'Extra top bars over beam','right');
+      leader(...P(...ix(...lB,...H(rise+cc))),x+144,y+39,'Bars cross at knee, '+RC.lapT+'Ø');
+      leader(...P(xb+bw,top-bd*.5),x+180,top*0+y+0+(yb-(top-bd*.5)*k)-y,'B1 25×50');
+      leader(...P(...along(off(S0,cc),1.0)),x+75,y+71,'ST-01 Ø'+stp.main.d+' @ '+mm(stp.main.s));
+      leader(...P(...along(off(S0,cc+.02),2.25)),x+124,y+61,'ST-02 Ø'+stp.dist.d+' @ '+mm(stp.dist.s));
+      leader(...P(bw*.5,t-bd),x+33,y+102,'Lower support beam');
       vtitle(x+4,y+ch-6,'5. STAIR FLIGHT AND LANDING')}
 }
   /* ================= BBS ================= */

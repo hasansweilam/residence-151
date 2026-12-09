@@ -1156,7 +1156,7 @@ function initPost(){
     const rt=new THREE.WebGLRenderTarget(size.x,size.y,{type:THREE.HalfFloatType,samples:isGL2?4:0});
     composer=new THREE.EffectComposer(renderer,rt);
     renderPass=new THREE.RenderPass(scene,camera);composer.addPass(renderPass);
-    if(!MOBILE){ssao=new THREE.SSAOPass(scene,camera,size.x,size.y);ssao.beautyRenderTarget.dispose();ssao.beautyRenderTarget=new THREE.WebGLRenderTarget(size.x,size.y,{type:THREE.HalfFloatType});ssao.kernelRadius=.32;ssao.minDistance=.00004;ssao.maxDistance=.006;ssao.enabled=false;composer.addPass(ssao)}
+    if(!MOBILE){ssao=new THREE.SSAOPass(scene,camera,size.x,size.y);ssao.beautyRenderTarget.dispose();ssao.beautyRenderTarget=new THREE.WebGLRenderTarget(size.x,size.y,{type:THREE.HalfFloatType,samples:isGL2?4:0});ssao.kernelRadius=.32;ssao.minDistance=.00004;ssao.maxDistance=.006;ssao.enabled=false;composer.addPass(ssao)}
     bloom=new THREE.UnrealBloomPass(new THREE.Vector2(size.x,size.y),.42,.55,.92);if(!MOBILE)composer.addPass(bloom);
     aces=new THREE.ShaderPass(THREE.ACESFilmicToneMappingShader);aces.uniforms.exposure.value=1;composer.addPass(aces);
     gamma=new THREE.ShaderPass(THREE.GammaCorrectionShader);composer.addPass(gamma);
@@ -1525,8 +1525,8 @@ function buildConstruction(){if(consBuilt)return;consBuilt=true;
   // excavation & lean concrete
   const pit=new THREE.Mesh(new THREE.ShapeGeometry(shapeOf(fillet(plotPts.map(([x,z])=>[x*1.12,z<1?z-1.4:z+1.2]),null))),CM.soil);pit.geometry.rotateX(-Math.PI/2);pit.position.y=.03;pit.receiveShadow=true;cons.add(pit);STG.pit=pit;
   // footings + necks + tie beams
-  COLS.forEach(c=>{const g=new THREE.Group();g.position.set(c.X,0,c.Z);cons.add(g);mk(BXG(2.2,.1,2.2),CM.pc,0,.08,0,g);mk(BXG(2.0,.5,2.0),CM.conc,0,.38,0,g);stItem(g,0,.45,true);
-    const n=new THREE.Group();n.position.set(c.X,.63,c.Z);cons.add(n);mk(BXG(.32,BASE-.63+.02,.52),CM.conc,0,(BASE-.63)/2,0,n);stItem(n,.45,.25,true)});
+  footGroups().forEach(fg=>{const g=new THREE.Group();g.position.set((fg.x0+fg.x1)/2,0,(fg.z0+fg.z1)/2);cons.add(g);const tt=fg.cols.length>1?RC.cfoot.t:RC.foot.t;mk(BXG(fg.B+.2,.1,fg.L+.2),CM.pc,0,.63-tt-.05,0,g);mk(BXG(fg.B,tt,fg.L),CM.conc,0,.63-tt/2,0,g);stItem(g,0,.45,true)});
+  COLS.forEach(c=>{const n=new THREE.Group();n.position.set(c.X,.63,c.Z);cons.add(n);mk(BXG(.32,BASE-.63+.02,.52),CM.conc,0,(BASE-.63)/2,0,n);stItem(n,.45,.25,true)});
   BEAMS.forEach(([a,b])=>{const L=Math.hypot(b.X-a.X,b.Z-a.Z);const m=mk(BXG(L,.5,.25),CM.conc,(a.X+b.X)/2,BASE-.25,(a.Z+b.Z)/2,cons);m.rotation.y=-Math.atan2(b.Z-a.Z,b.X-a.X);stItem(m,.7,.3,false)});
   const slabShape=shapeOf(fillet(P.band.map(W),P.bandR));
   const slabGeo=new THREE.ExtrudeGeometry(slabShape,{depth:.16,bevelEnabled:false});slabGeo.rotateX(-Math.PI/2);
@@ -1551,7 +1551,7 @@ function buildConstruction(){if(consBuilt)return;consBuilt=true;
   // roof parapet
   const rg=new THREE.Group();rg.position.y=TOP;cons.add(rg);for(let i=0;i<shell.length;i++)buildWall(shell[i],shell[(i+1)%shell.length],{H:.9,t:.25,offset:0,ops:[],spec:{},mat:CM.brick,parent:rg,uv:1.2});stItem(rg,2.85,.15,true);STG.items.push({brickFloor:rg,t0:3.7});
 }
-const STAGES=[['Excavation & foundations','Isolated footings, neck columns and ground tie beams.'],['Concrete frame','Columns, beams, slabs and stair flights rise floor by floor.'],['Brickwork','External 25 cm skin, party wall and stair walls with openings.'],['Plaster & glazing','Render coat and window glazing.'],['Finishes','Cladding, metalwork, terraces and landscape.']];
+const STAGES=[['Excavation & foundations','Isolated footings F1 and combined footings CF, neck columns and ground tie beams.'],['Concrete frame','Columns, beams, slabs and stair flights rise floor by floor.'],['Brickwork','External 25 cm skin, party wall and stair walls with openings.'],['Plaster & glazing','Render coat and window glazing.'],['Finishes','Cladding, metalwork, terraces and landscape.']];
 let STAGE=4,playT=null;
 function setStage(p){STAGE=p;buildConstruction();const fin=p>=3.95;cons.visible=!fin;BUILDING.forEach(o=>o.visible=fin);
   STG.pit.visible=p<2.2;
@@ -1647,20 +1647,30 @@ function rMesh(set,mat){const n=set.items.length;if(!n)return null;const im=new 
 function rebarGroup(main,stir,t0,d){const g=new THREE.Group();const a=rMesh(main,rebM),b=rMesh(stir,stirM);if(a)g.add(a);if(b)g.add(b);REB.add(g);stItem(g,t0,d,true);return g}
 function buildRebar(){if(REB_BUILT)return;REB_BUILT=true;cons.add(REB);const c=RC.cover,cl=RC.col,bm=RC.beam,tb=RC.tie,sl=RC.slab,f=RC.foot;
   // footings + necks
-  {const m=rSet(),s=rSet();COLS.forEach(k=>{const y=.13+RC.coverF,h=f.B/2-RC.coverF;for(let i=-h;i<=h+1e-6;i+=f.bot.s){rbar(m,V(k.X-h,y,k.Z+i),V(k.X+h,y,k.Z+i),f.bot.d);rbar(m,V(k.X+i,y+.016,k.Z-h),V(k.X+i,y+.016,k.Z+h),f.bot.d)}});rebarGroup(m,s,0,.45)}
-  const colBars=(m,s,k,y0,y1)=>{const bx=cl.b/2-c-.008,bz=cl.h/2-c-.008;[[-bx,-bz],[bx,-bz],[bx,bz],[-bx,bz],[-bx,0],[bx,0],[0,-bz],[0,bz]].slice(0,cl.main.n).forEach(([x,z])=>rbar(m,V(k.X+x,y0,k.Z+z),V(k.X+x,y1,k.Z+z),cl.main.d));for(let y=y0+.05;y<y1;y+=cl.stir.s)rRingXZ(s,k.X,y,k.Z,cl.b-2*c,cl.h-2*c,cl.stir.d)};
-  {const m=rSet(),s=rSet();COLS.forEach(k=>colBars(m,s,k,.2,BASE+.5));rebarGroup(m,s,.45,.25)}
+  {const m=rSet(),s=rSet(),cF=RC.coverF;footGroups().forEach(g=>{const cmb=g.cols.length>1,tt=cmb?RC.cfoot.t:f.t,yb=.63-tt+cF,yt=.63-cF,x0=g.x0+cF,x1=g.x1-cF,z0=g.z0+cF,z1=g.z1-cF;
+      for(let z=z0;z<=z1+1e-6;z+=f.bot.s){rbar(m,V(x0,yb,z),V(x1,yb,z),f.bot.d);rbar(m,V(x0,yb,z),V(x0,yt,z),f.bot.d);rbar(m,V(x1,yb,z),V(x1,yt,z),f.bot.d)}            // U-bars, legs to top cover
+      for(let x=x0;x<=x1+1e-6;x+=f.bot.s){rbar(m,V(x,yb+.016,z0),V(x,yb+.016,z1),f.bot.d);rbar(m,V(x,yb+.016,z0),V(x,yt,z0),f.bot.d);rbar(m,V(x,yb+.016,z1),V(x,yt,z1),f.bot.d)}
+      if(cmb){const ct=RC.cfoot.top;for(let z=z0;z<=z1+1e-6;z+=ct.s)rbar(m,V(x0,yt,z),V(x1,yt,z),ct.d);for(let x=x0;x<=x1+1e-6;x+=ct.s)rbar(m,V(x,yt-.012,z0),V(x,yt-.012,z1),ct.d)}});
+    // starter bars: L-foot 300 resting on the mesh, pointing outward
+    COLS.forEach(k=>{const bx=cl.b/2-c-.008,bz=cl.h/2-c-.008,tt=footGroups().find(g=>g.cols.includes(k)).cols.length>1?RC.cfoot.t:f.t,yf=.63-tt+RC.coverF+.035;
+      [[-bx,-bz],[bx,-bz],[bx,bz],[-bx,bz],[-bx,0],[bx,0],[0,-bz],[0,bz]].slice(0,cl.main.n).forEach(([x,z])=>{const sx=Math.sign(x)||0,sz=Math.sign(z)||0,L=Math.hypot(sx,sz)||1;rbar(m,V(k.X+x,yf,k.Z+z),V(k.X+x+.3*sx/L,yf,k.Z+z+.3*sz/L),cl.main.d)});
+      [.63-tt*.35,.63-tt*.7].forEach(y=>rRingXZ(s,k.X,y,k.Z,cl.b-2*c,cl.h-2*c,cl.stir.d))});
+    rebarGroup(m,s,0,.45)}
+  const colBars=(m,s,k,y0,y1,top)=>{const bx=cl.b/2-c-.008,bz=cl.h/2-c-.008,b12=12*cl.main.d/1000;[[-bx,-bz],[bx,-bz],[bx,bz],[-bx,bz],[-bx,0],[bx,0],[0,-bz],[0,bz]].slice(0,cl.main.n).forEach(([x,z])=>{rbar(m,V(k.X+x,y0,k.Z+z),V(k.X+x,y1,k.Z+z),cl.main.d);if(top){const sx=-Math.sign(x),sz=-Math.sign(z),L=Math.hypot(sx,sz)||1;if(sx||sz)rbar(m,V(k.X+x,y1,k.Z+z),V(k.X+x+b12*sx/L,y1,k.Z+z+b12*sz/L),cl.main.d)}});
+    const H=y1-y0;for(let y=y0+.05;y<y1;y+=(y-y0<.5||y1-y<.5?cl.stir.sE:cl.stir.s))rRingXZ(s,k.X,y,k.Z,cl.b-2*c,cl.h-2*c,cl.stir.d)};
+  {const m=rSet(),s=rSet();COLS.forEach(k=>colBars(m,s,k,.63-RC.foot.t+RC.coverF+.035,BASE+RC.lapD*cl.main.d/1000));rebarGroup(m,s,.45,.25)}
   const beamBars=(m,s,a,b,yTop,B)=>{const L=Math.hypot(b.X-a.X,b.Z-a.Z),ux=(b.X-a.X)/L,uz=(b.Z-a.Z)/L,vx=-uz,vz=ux;const yb=yTop-B.h+c+.01,yt=yTop-c-.01,w=B.b/2-c-.01;
     const line=(off,y,d)=>rbar(m,V(a.X+vx*off-ux*.2,y,a.Z+vz*off-uz*.2),V(b.X+vx*off+ux*.2,y,b.Z+vz*off+uz*.2),d);
     for(let i=0;i<B.bot.n;i++)line(-w+2*w*i/(B.bot.n-1),yb,B.bot.d);for(let i=0;i<B.top.n;i++)line(B.top.n>1?-w+2*w*i/(B.top.n-1):0,yt,B.top.d);
-    for(let t=.05;t<L-.05;t+=B.stir.s)rRing(s,a.X+ux*t,yTop-B.h/2,a.Z+uz*t,ux,uz,B.b-2*c,B.h-2*c,B.stir.d)};
+    if(B.xtop){for(let i=0;i<B.xtop.n;i++){const off=-w*.5+w*i/(Math.max(1,B.xtop.n-1)),y=yt-.02,e=L/3;rbar(m,V(a.X+vx*off-ux*.2,y,a.Z+vz*off-uz*.2),V(a.X+vx*off+ux*e,y,a.Z+vz*off+uz*e),B.xtop.d);rbar(m,V(b.X+vx*off+ux*.2,y,b.Z+vz*off+uz*.2),V(b.X+vx*off-ux*e,y,b.Z+vz*off-uz*e),B.xtop.d)}}
+    const sE=B.stir.sE||B.stir.s;for(let t=.05;t<L-.05;t+=(t<2*B.h||L-t<2*B.h?sE:B.stir.s))rRing(s,a.X+ux*t,yTop-B.h/2,a.Z+uz*t,ux,uz,B.b-2*c,B.h-2*c,B.stir.d)};
   {const m=rSet(),s=rSet();BEAMS.forEach(([a,b])=>beamBars(m,s,a,b,BASE,tb));rebarGroup(m,s,.7,.3)}
   const poly=slabOutline();const xs=poly.map(p=>p[0]),zs=poly.map(p=>p[1]);const box=[Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs)];
   const slabBars=(m,yTop)=>{const yb=yTop-sl.t+.025,yt=yTop-.03;for(let z=box[2]+c;z<=box[3]-c;z+=sl.bot.s)lineCuts(poly,'x',z).forEach(([a,b])=>rbar(m,V(a+c,yb,z),V(b-c,yb,z),sl.bot.d));for(let x=box[0]+c;x<=box[1]-c;x+=sl.bot.s)lineCuts(poly,'z',x).forEach(([a,b])=>rbar(m,V(x,yb+.011,a+c),V(x,yb+.011,b-c),sl.bot.d));
     for(let z=box[2]+c;z<=box[3]-c;z+=sl.top.s)lineCuts(poly,'x',z).forEach(([a,b])=>rbar(m,V(a+c,yt,z),V(b-c,yt,z),sl.top.d));for(let x=box[0]+c;x<=box[1]-c;x+=sl.top.s)lineCuts(poly,'z',x).forEach(([a,b])=>rbar(m,V(x,yt-.011,a+c),V(x,yt-.011,b-c),sl.top.d))};
   {const m=rSet();slabBars(m,BASE);rebarGroup(m,rSet(),.9,.1)}
   for(let fl=0;fl<NF;fl++){const y0=BASE+fl*FH,a=1+fl/NF,d=1/NF;
-    {const m=rSet(),s=rSet();COLS.forEach(k=>colBars(m,s,k,y0,y0+FH+RC.lapD*cl.main.d/1000));rebarGroup(m,s,a,d*.5)}
+    {const m=rSet(),s=rSet();COLS.forEach(k=>colBars(m,s,k,y0,fl===NF-1?y0+FH-RC.coverS:y0+FH+RC.lapD*cl.main.d/1000,fl===NF-1));rebarGroup(m,s,a,d*.5)}
     {const m=rSet(),s=rSet();BEAMS.forEach(([p,q])=>beamBars(m,s,p,q,y0+FH,bm));slabBars(m,y0+FH);rebarGroup(m,s,a+d*.5,d*.5)}}}
 function setRebar(on){REB_ON=on;buildRebar();if(on){stopPlay();setStage(1.999);const r=document.getElementById('stgR');if(r)r.value=199.9}REB.visible=on;[CM.conc].forEach(m=>{m.transparent=on;m.opacity=on?.16:1;m.depthWrite=!on;m.needsUpdate=true});
   const b=document.getElementById('rebT');if(b){b.classList.toggle('on',on);b.textContent=on?'Hide reinforcement':'Show reinforcement'}}
@@ -1743,6 +1753,7 @@ function openExport(){let m=document.querySelector('.xp-modal');if(!m){m=documen
 async function exportBBS(){setHint('Preparing the bar schedule…');
   const R=computeBBS(),wb=XL.utils.book_new();
   const readme=[[PROJ.office.toUpperCase()+' · '+PROJ.name+' — Bar bending schedule'],[PROJ.office+' · '+PROJ.date],[],['Code','ECP 203-2020'],['Materials',RC.grade],['Cover','Beams/columns '+RC.cover*1000+' mm · slabs '+RC.coverS*1000+' mm · footings '+RC.coverF*1000+' mm'],['Laps','Tension '+RC.lapT+'Ø · compression (columns) '+RC.lapD+'Ø · end anchorage '+RC.anchor*1000+' mm bent 90°'],['Bend lengths','a, b, c = segment lengths in mm along the bar, as in the PDF shape column'],['Weight','kg/m = Ø²/162'],[],['Member','Section','Main steel','Links / mesh'],
+    ...footGroups().filter(g=>g.cols.length>1).reduce((a,g)=>{if(!a.some(r=>r[0].startsWith(g.mark)))a.push([g.mark+' combined footing',g.B.toFixed(2)+' × '+g.L.toFixed(2)+' × '+RC.cfoot.t+' m','Bottom Ø'+RC.foot.bot.d+' @ '+RC.foot.bot.s*1000+' both ways (U-bars)','Top Ø'+RC.cfoot.top.d+' @ '+RC.cfoot.top.s*1000+' both ways']);return a},[]),
     [RC.foot.name+' isolated footing',RC.foot.B+' × '+RC.foot.L+' × '+RC.foot.t+' m (PC '+RC.foot.pc*100+' cm)','Bottom mesh Ø'+RC.foot.bot.d+' @ '+RC.foot.bot.s*1000+' both ways','—'],
     [RC.col.name+' column',RC.col.b*100+' × '+RC.col.h*100+' cm',RC.col.main.n+' Ø'+RC.col.main.d,'Ø'+RC.col.stir.d+' @ '+RC.col.stir.s*1000+' mm'],
     [RC.tie.name+' tie beam',RC.tie.b*100+' × '+RC.tie.h*100+' cm',RC.tie.bot.n+' Ø'+RC.tie.bot.d+' bottom · '+RC.tie.top.n+' Ø'+RC.tie.top.d+' top','Ø'+RC.tie.stir.d+' @ '+RC.tie.stir.s*1000+' mm'],
@@ -2178,13 +2189,13 @@ function computeQTO(){
   const stairFin=2*11*(.3+.16)*1.15+((1010-760)/S)*((590-470)/S);
   const floorRows=[['Concrete (per floor)'],['Slab, 16 cm','m³',slab],['Beams, 25 × 60 cm','m³',beams],['Columns, 30 × 50 cm ('+COLS.length+' no.)','m³',cols],['Lift shaft walls, 20 cm','m³',liftP*FH*.2],['Reinforcement (≈ 110 kg/m³)','t',(slab+beams+cols+liftP*FH*.2)*.11],['Masonry'],['External walls, 25 cm brick','m²',extBrickA],['External walls, 25 cm brick','m³',extBrickA*.25],['Party wall between units, 20 cm','m²',partyA],['Internal partitions, both apartments','m²',2*(apt.find(r=>r[0]==='Internal partitions, 12 cm brick')[2])],['Facade'],['External render + cladding','m²',extBrickA],['Both apartments'],['Net internal area','m²',2*net],['Paint, walls','m²',2*paint],['Wall tiles','m²',2*tiles],['Floor finishes, all types','m²',2*Object.values(fl).reduce((a,v)=>a+v,0)]];
   const stairRows=[['Stair (per floor)'],['Stair flights & landing, concrete','m³',stairConc],['Marble treads, risers & landing','m²',stairFin],['Handrail, stainless / bronze','m',2*flight+1.4],['Lift landing door','no.',1],['Lobby (per floor)'],['Lobby floor, marble','m²',lobbyA],['Lobby walls, paint','m²',polyLen(P.core.lobby.map(W))*H*.6],['Entrance (ground floor, once)'],['Entrance steps, granite','m²',3*4.2*.45+3*4.2*.2],['Entrance canopy, metal + soffit','m²',4.6*2.8],['Main entrance door, glass + bronze','no.',1],['Forecourt paving','m²',18*7.9],['Building totals'],['Stair concrete, all floors','m³',stairConc*NF],['Stair marble, all floors','m²',stairFin*NF],['Lift travel','floors',NF]];
-  const foot=COLS.length,footC=foot*2*2*.5,pc=foot*2.2*2.2*.1,tie=BEAMS.length?beamL*.25*.5:0;
-  const bld=[['Foundations (assumed isolated footings)'],['Excavation','m³',Math.abs(area(P.band.map(W)))*1.4],['Lean concrete, 10 cm','m³',pc],['Footings, 2.0 × 2.0 × 0.5 m ('+foot+' no.)','m³',footC],['Ground tie beams, 25 × 50 cm','m³',tie],['Ground slab, 16 cm','m³',slab],['Superstructure'],['Concrete, slabs + beams + columns + walls','m³',NF*(slab+beams+cols+liftP*FH*.2)+stairConc*NF],['Reinforcement (≈ 110 kg/m³)','t',(NF*(slab+beams+cols+liftP*FH*.2)+footC+tie+slab)*.11],['External brickwork, 25 cm','m³',NF*extBrickA*.25],['Internal partitions, 12 cm','m²',NF*2*apt.find(r=>r[0]==='Internal partitions, 12 cm brick')[2]],['Roof'],['Waterproofing + insulation + tiles','m²',bandA],['Parapet glass balustrade','m',polyLen(fillet(P.band.map(W),P.bandR))],['Finishes, whole building'],['Net internal area ('+NF*2+' apartments)','m²',NF*2*net],['Floor finishes, all types','m²',NF*2*Object.values(fl).reduce((a,v)=>a+v,0)],['Paint, walls','m²',NF*2*paint],['Wall tiles','m²',NF*2*tiles],['Aluminium glazing','m²',NF*2*winA],['Facade cladding / render','m²',NF*extBrickA]];
+  const FGq=footGroups(),foot=FGq.filter(g=>g.cols.length===1).length,cfN=FGq.length-foot,footC=FGq.reduce((a,g)=>a+g.B*g.L*(g.cols.length>1?RC.cfoot.t:RC.foot.t),0),pc=FGq.reduce((a,g)=>a+(g.B+.2)*(g.L+.2)*.1,0),bbsT=bbsTotals(computeBBS()).tot/1000,tie=BEAMS.length?beamL*.25*.5:0;
+  const bld=[['Foundations (isolated F1 + combined CF footings)'],['Excavation','m³',Math.abs(area(P.band.map(W)))*1.4],['Lean concrete, 10 cm','m³',pc],['Footings: '+foot+' F1 2.0 × 2.0 × 0.5 m + '+cfN+' combined CF 0.6 m','m³',footC],['Ground tie beams, 25 × 50 cm','m³',tie],['Ground slab, 16 cm','m³',slab],['Superstructure'],['Concrete, slabs + beams + columns + walls','m³',NF*(slab+beams+cols+liftP*FH*.2)+stairConc*NF],['Reinforcement, from bar bending schedule (+5% laps & waste)','t',bbsT*1.05],['External brickwork, 25 cm','m³',NF*extBrickA*.25],['Internal partitions, 12 cm','m²',NF*2*apt.find(r=>r[0]==='Internal partitions, 12 cm brick')[2]],['Roof'],['Waterproofing + insulation + tiles','m²',bandA],['Parapet glass balustrade','m',polyLen(fillet(P.band.map(W),P.bandR))],['Finishes, whole building'],['Net internal area ('+NF*2+' apartments)','m²',NF*2*net],['Floor finishes, all types','m²',NF*2*Object.values(fl).reduce((a,v)=>a+v,0)],['Paint, walls','m²',NF*2*paint],['Wall tiles','m²',NF*2*tiles],['Aluminium glazing','m²',NF*2*winA],['Facade cladding / render','m²',NF*extBrickA]];
   return{rooms:RM,apt,floor:floorRows,stair:stairRows,bld}}
 const QAR={'Areas':'المساحات','Net internal area':'صافي المساحة الداخلية','Terraces':'التراسات','Floor finishes':'تشطيب الأرضيات','Skirting':'وزرة','Walls & ceilings':'الحوائط والأسقف','Emulsion paint, walls':'دهان بلاستيك للحوائط','Wall tiles, kitchen & bathrooms (full height)':'سيراميك حوائط المطبخ والحمامات (لحد السقف)','Ceiling paint / gypsum board':'دهان الأسقف / جبس بورد','Internal plaster, walls (both finishes)':'محارة داخلية للحوائط (تحت الدهان والسيراميك)','Masonry':'المباني','Internal partitions, 12 cm brick':'حوائط داخلية طوب 12 سم','Doors & windows':'الأبواب والشبابيك','Aluminium glazing, total':'إجمالي الألوميتال',
 'Concrete (per floor)':'الخرسانة (للدور)','Slab, 16 cm':'بلاطة 16 سم','Beams, 25 × 60 cm':'كمرات 25 × 60 سم','Lift shaft walls, 20 cm':'حوائط بير الأسانسير 20 سم','Reinforcement (≈ 110 kg/m³)':'حديد التسليح (≈ 110 كجم/م³)','External walls, 25 cm brick':'حوائط خارجية طوب 25 سم','Party wall between units, 20 cm':'الحائط الفاصل بين الشقتين 20 سم','Internal partitions, both apartments':'الحوائط الداخلية، الشقتين','Facade':'الواجهة','External render + cladding':'محارة خارجية + تكسيات','Both apartments':'الشقتين','Paint, walls':'دهان الحوائط','Wall tiles':'سيراميك الحوائط','Floor finishes, all types':'تشطيب الأرضيات، كل الأنواع',
 'Stair (per floor)':'السلم (للدور)','Stair flights & landing, concrete':'قلبات وبسطة السلم، خرسانة','Marble treads, risers & landing':'رخام النوائم والقوائم والبسطة','Handrail, stainless / bronze':'درابزين ستانلس / برونز','Lift landing door':'باب أسانسير الدور','Lobby (per floor)':'اللوبي (للدور)','Lobby floor, marble':'أرضية اللوبي رخام','Lobby walls, paint':'دهان حوائط اللوبي','Entrance (ground floor, once)':'المدخل (الأرضي، مرة واحدة)','Entrance steps, granite':'سلالم المدخل جرانيت','Entrance canopy, metal + soffit':'مظلة المدخل معدن + سقف','Main entrance door, glass + bronze':'باب المدخل الرئيسي زجاج + برونز','Forecourt paving':'بلاط الساحة الأمامية','Building totals':'إجمالي العمارة','Stair concrete, all floors':'خرسانة السلم، كل الأدوار','Stair marble, all floors':'رخام السلم، كل الأدوار','Lift travel':'مشوار الأسانسير',
-'Foundations (assumed isolated footings)':'الأساسات (قواعد منفصلة مفترضة)','Excavation':'الحفر','Lean concrete, 10 cm':'خرسانة عادية 10 سم','Ground tie beams, 25 × 50 cm':'سملات أرضية 25 × 50 سم','Ground slab, 16 cm':'بلاطة أرضية 16 سم','Superstructure':'الهيكل الخرساني','Concrete, slabs + beams + columns + walls':'الخرسانة: بلاطات + كمرات + أعمدة + حوائط','External brickwork, 25 cm':'مباني خارجية 25 سم','Internal partitions, 12 cm':'حوائط داخلية 12 سم','Roof':'السطح','Waterproofing + insulation + tiles':'عزل مائي + عزل حراري + بلاط','Parapet glass balustrade':'درابزين زجاج للسور','Finishes, whole building':'التشطيبات، العمارة كلها','Aluminium glazing':'الألوميتال','Facade cladding / render':'تكسيات / محارة الواجهة',
+'Foundations (isolated F1 + combined CF footings)':'الأساسات (قواعد منفصلة F1 + قواعد مشتركة CF)','Reinforcement, from bar bending schedule (+5% laps & waste)':'حديد التسليح من جدول التشكيل (+5% وصلات وهالك)','Excavation':'الحفر','Lean concrete, 10 cm':'خرسانة عادية 10 سم','Ground tie beams, 25 × 50 cm':'سملات أرضية 25 × 50 سم','Ground slab, 16 cm':'بلاطة أرضية 16 سم','Superstructure':'الهيكل الخرساني','Concrete, slabs + beams + columns + walls':'الخرسانة: بلاطات + كمرات + أعمدة + حوائط','External brickwork, 25 cm':'مباني خارجية 25 سم','Internal partitions, 12 cm':'حوائط داخلية 12 سم','Roof':'السطح','Waterproofing + insulation + tiles':'عزل مائي + عزل حراري + بلاط','Parapet glass balustrade':'درابزين زجاج للسور','Finishes, whole building':'التشطيبات، العمارة كلها','Aluminium glazing':'الألوميتال','Facade cladding / render':'تكسيات / محارة الواجهة',
 'Calacatta marble':'رخام كالاكاتا','Travertine':'ترافرتين','Grey porcelain':'بورسلين رمادي','Light oak':'باركيه بلوط فاتح','Walnut':'باركيه جوز','Oak parquet':'باركيه بلوط','Outdoor deck tiles (terraces)':'بلاط ديك خارجي (التراسات)',
 'Light grey porcelain 60×60':'بورسلين رمادي فاتح 60×60','Crema marble-look 60×120':'بورسلين شكل رخام كريما 60×120','Travertine-look 60×60':'بورسلين شكل ترافرتين 60×60','Terrazzo 60×60':'تيرازو 60×60','Anthracite 60×60':'بورسلين أنثراسيت 60×60','Wood-look porcelain':'بورسلين شكل خشب'};
 Object.assign(QAR,{'Skirting':'وزرة','Wall tiles (full height)':'سيراميك حوائط (لحد السقف)','Internal plaster, walls':'محارة الحوائط','Room perimeter':'محيط الغرفة','Wall height':'ارتفاع الحائط','Doors & openings':'الأبواب والفتحات','Windows / glazed doors':'الشبابيك / الأبواب الزجاج'});
@@ -2195,7 +2206,7 @@ function qt(x){if(QLANG!=='ar')return x;if(QAR[x])return QAR[x];let m;
   if((m=x.match(/^Floor – (.+)$/)))return 'الأرضية – '+qt(m[1]);
   if((m=x.match(/^(.+) · ([\d.]+) m²$/)))return (QRN[m[1]]||m[1])+' · '+m[2]+' م²';
   if((m=x.match(/^Kitchen floor – (.+)$/)))return 'أرضية المطبخ – '+(QAR[m[1]]||m[1]);if((m=x.match(/^Bathroom floors – (.+)$/)))return 'أرضيات الحمامات – '+(QAR[m[1]]||m[1]);
-  if((m=x.match(/^Columns, 30 × 50 cm \((\d+) no\.\)$/)))return `أعمدة 30 × 50 سم (${m[1]} عمود)`;if((m=x.match(/^Footings, 2\.0 × 2\.0 × 0\.5 m \((\d+) no\.\)$/)))return `قواعد 2.0 × 2.0 × 0.5 م (${m[1]} قاعدة)`;
+  if((m=x.match(/^Columns, 30 × 50 cm \((\d+) no\.\)$/)))return `أعمدة 30 × 50 سم (${m[1]} عمود)`;if((m=x.match(/^Footings: (\d+) F1 2\.0 × 2\.0 × 0\.5 m \+ (\d+) combined CF 0\.6 m$/)))return `قواعد: ${m[1]} قاعدة F1 2.0 × 2.0 × 0.5 م + ${m[2]} قاعدة مشتركة CF 0.6 م`;
   if((m=x.match(/^Net internal area \((\d+) apartments\)$/)))return `صافي المساحة الداخلية (${m[1]} شقة)`;
   if((m=x.match(/^Opening \(no leaf\) ([\d.]+) m$/)))return `فتحة بدون ضلفة ${m[1]} م`;if((m=x.match(/^Entrance door ([\d.]+) × 2\.15 m$/)))return `باب الشقة ${m[1]} × 2.15 م`;if((m=x.match(/^Internal door ([\d.]+) × 2\.15 m$/)))return `باب داخلي ${m[1]} × 2.15 م`;
   if((m=x.match(/^Aluminium sliding door ([\d.]+) × ([\d.]+) m$/)))return `باب ألوميتال جرار ${m[1]} × ${m[2]} م`;if((m=x.match(/^Aluminium window ([\d.]+) × ([\d.]+) m$/)))return `شباك ألوميتال ${m[1]} × ${m[2]} م`;
@@ -2337,7 +2348,6 @@ function loop(now){
   if(tween.on){tween.t+=Math.min(.3,raw)/tween.d;const k=ease(Math.min(1,tween.t));camera.position.lerpVectors(tween.p0,tween.p1,k);controls.target.lerpVectors(tween.t0,tween.t1,k);if(tween.t>=1){tween.on=false;const d=tween.done;tween.done=null;d&&d()}}
   controls.autoRotate=!tween.on&&mode==='building'&&!userActive;controls.autoRotateSpeed=.3;
   controls.update();
-  if(ext.visible&&Math.random()<.015){const g=glassExt[(Math.random()*glassExt.length)|0];if(g&&g.material!==M.bronze)g.material=Math.random()<.7?M.glassLit:M.glassDark}
   const r=renderer.domElement.getBoundingClientRect();
   hotEls.forEach(h=>{tmp.copy(h.v).project(camera);const dist=camera.position.distanceTo(h.v);const vis=tmp.z<1&&Math.abs(tmp.x)<1.05&&Math.abs(tmp.y)<1.05&&(h.cls==='door'?dist<9:h.cls==='dim'?dist<(mode==='walk'?7:40):true);h.el.style.display=vis?'':'none';if(vis){h.el.style.left=(r.left+(tmp.x+1)/2*r.width)+'px';h.el.style.top=(r.top+(1-tmp.y)/2*r.height)+'px'}});
   if(mode==='walk')updateYou();
@@ -7336,1033 +7346,7 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
     }
    ],
    "geo": {
-    "routes": [
-     {
-      "svc": "main",
-      "dia": 25,
-      "pts": [
-       [
-        255.9,
-        0.4,
-        1025.6
-       ],
-       [
-        285.5,
-        0.4,
-        1022
-       ],
-       [
-        285.5,
-        0.035,
-        1022
-       ]
-      ],
-      "fixture": "Apartment inlet",
-      "info": "Riser on the side wall \u2192 through the wall into the kitchen \u2192 inlet valve \u2192 down into the floor"
-     },
-     {
-      "svc": "main",
-      "dia": 25,
-      "pts": [
-       [
-        285.5,
-        0.035,
-        1022
-       ],
-       [
-        798,
-        0.035,
-        1022
-       ]
-      ],
-      "fixture": "Cold main",
-      "info": "Feed across the kitchen floor to the hallway trunk"
-     },
-     {
-      "svc": "main",
-      "dia": 25,
-      "pts": [
-       [
-        798,
-        0.035,
-        728
-       ],
-       [
-        798,
-        0.035,
-        1840
-       ]
-      ],
-      "fixture": "Cold main",
-      "info": "Trunk along the hallway floor"
-     },
-     {
-      "svc": "main",
-      "dia": 25,
-      "pts": [
-       [
-        798,
-        0.035,
-        728
-       ],
-       [
-        521.9,
-        0.035,
-        728
-       ],
-       [
-        521.9,
-        1.0,
-        728.1
-       ]
-      ],
-      "fixture": "Guest WC manifold",
-      "info": "Branch to the room manifold, up the wall to the stop valves"
-     },
-     {
-      "svc": "main",
-      "dia": 25,
-      "pts": [
-       [
-        798,
-        0.035,
-        835
-       ],
-       [
-        662.5,
-        0.035,
-        835
-       ],
-       [
-        662.5,
-        1.0,
-        835.2
-       ]
-      ],
-      "fixture": "Kitchen manifold",
-      "info": "Branch to the room manifold, up the wall to the stop valves"
-     },
-     {
-      "svc": "main",
-      "dia": 25,
-      "pts": [
-       [
-        798,
-        0.035,
-        1840
-       ],
-       [
-        692.8,
-        0.035,
-        1840
-       ],
-       [
-        692.8,
-        1.0,
-        1840.1
-       ]
-      ],
-      "fixture": "Bathroom manifold",
-      "info": "Branch to the room manifold, up the wall to the stop valves"
-     },
-     {
-      "svc": "cold",
-      "dia": 20,
-      "pts": [
-       [
-        521.9,
-        1.0,
-        728.1
-       ],
-       [
-        521.9,
-        0.035,
-        728.1
-       ],
-       [
-        324.0,
-        0.035,
-        728.1
-       ],
-       [
-        324.0,
-        0.035,
-        771.5
-       ],
-       [
-        324.0,
-        0.9,
-        771.5
-       ]
-      ],
-      "fixture": "WC (concealed cistern) \u2013 guest WC",
-      "info": "Concealed cistern supply \u00b7 cold PPR 20 mm PN20 \u00b7 4.4 m"
-     },
-     {
-      "svc": "cold",
-      "dia": 20,
-      "pts": [
-       [
-        521.9,
-        1.0,
-        728.1
-       ],
-       [
-        521.9,
-        0.035,
-        728.1
-       ],
-       [
-        369.6,
-        0.035,
-        728.1
-       ],
-       [
-        369.6,
-        0.035,
-        765.0
-       ],
-       [
-        369.6,
-        0.4,
-        765.0
-       ]
-      ],
-      "fixture": "Bidet spray (shattaf) \u2013 guest WC",
-      "info": "Bidet spray mixer \u00b7 cold PPR 20 mm PN20 \u00b7 3.4 m"
-     },
-     {
-      "svc": "hot",
-      "dia": 20,
-      "pts": [
-       [
-        322.6,
-        1.95,
-        781.3
-       ],
-       [
-        322.6,
-        0.035,
-        781.3
-       ],
-       [
-        322.6,
-        0.035,
-        763.9
-       ],
-       [
-        377.2,
-        0.035,
-        763.9
-       ],
-       [
-        377.2,
-        0.4,
-        763.9
-       ]
-      ],
-      "fixture": "Bidet spray (shattaf) \u2013 guest WC",
-      "info": "Bidet spray mixer \u00b7 hot PPR 20 mm PN25 \u00b7 3.1 m"
-     },
-     {
-      "svc": "cold",
-      "dia": 20,
-      "pts": [
-       [
-        521.9,
-        1.0,
-        728.1
-       ],
-       [
-        521.9,
-        0.035,
-        728.1
-       ],
-       [
-        425.7,
-        0.035,
-        728.1
-       ],
-       [
-        425.7,
-        0.035,
-        652.1
-       ],
-       [
-        425.7,
-        0.55,
-        652.1
-       ]
-      ],
-      "fixture": "Wash basin \u2013 guest WC",
-      "info": "Basin mixer \u00b7 cold PPR 20 mm PN20 \u00b7 3.3 m"
-     },
-     {
-      "svc": "hot",
-      "dia": 20,
-      "pts": [
-       [
-        322.6,
-        1.95,
-        781.3
-       ],
-       [
-        322.6,
-        0.035,
-        781.3
-       ],
-       [
-        412.3,
-        0.035,
-        781.3
-       ],
-       [
-        412.3,
-        0.035,
-        653.6
-       ],
-       [
-        412.3,
-        0.55,
-        653.6
-       ]
-      ],
-      "fixture": "Wash basin \u2013 guest WC",
-      "info": "Basin mixer \u00b7 hot PPR 20 mm PN25 \u00b7 4.8 m"
-     },
-     {
-      "svc": "cold",
-      "dia": 20,
-      "pts": [
-       [
-        662.5,
-        1.0,
-        835.2
-       ],
-       [
-        662.5,
-        0.035,
-        835.2
-       ],
-       [
-        280.2,
-        0.035,
-        835.2
-       ],
-       [
-        280.2,
-        0.035,
-        911.8
-       ],
-       [
-        280.2,
-        0.55,
-        911.8
-       ]
-      ],
-      "fixture": "Kitchen sink",
-      "info": "Sink mixer \u00b7 cold PPR 20 mm PN20 \u00b7 6.3 m"
-     },
-     {
-      "svc": "hot",
-      "dia": 20,
-      "pts": [
-       [
-        322.6,
-        1.95,
-        781.3
-       ],
-       [
-        322.6,
-        0.035,
-        781.3
-       ],
-       [
-        322.6,
-        0.035,
-        925.2
-       ],
-       [
-        280.8,
-        0.035,
-        925.2
-       ],
-       [
-        280.8,
-        0.55,
-        925.2
-       ]
-      ],
-      "fixture": "Kitchen sink",
-      "info": "Sink mixer \u00b7 hot PPR 20 mm PN25 \u00b7 4.4 m"
-     },
-     {
-      "svc": "cold",
-      "dia": 20,
-      "pts": [
-       [
-        662.5,
-        1.0,
-        835.2
-       ],
-       [
-        662.5,
-        0.035,
-        835.2
-       ],
-       [
-        277.6,
-        0.035,
-        835.2
-       ],
-       [
-        277.6,
-        0.035,
-        859.0
-       ],
-       [
-        277.6,
-        0.4,
-        859.0
-       ]
-      ],
-      "fixture": "Dishwasher",
-      "info": "Dishwasher valve \u00b7 cold PPR 20 mm PN20 \u00b7 5.7 m"
-     },
-     {
-      "svc": "cold",
-      "dia": 20,
-      "pts": [
-       [
-        662.5,
-        1.0,
-        835.2
-       ],
-       [
-        662.5,
-        0.035,
-        835.2
-       ],
-       [
-        284.8,
-        0.035,
-        835.2
-       ],
-       [
-        284.8,
-        0.035,
-        1006.7
-       ],
-       [
-        284.8,
-        0.6,
-        1006.7
-       ]
-      ],
-      "fixture": "Washing machine",
-      "info": "Washing-machine tap \u00b7 cold PPR 20 mm PN20 \u00b7 7.3 m"
-     },
-     {
-      "svc": "cold",
-      "dia": 20,
-      "pts": [
-       [
-        692.8,
-        1.0,
-        1840.1
-       ],
-       [
-        692.8,
-        0.035,
-        1840.1
-       ],
-       [
-        623.9,
-        0.035,
-        1840.1
-       ],
-       [
-        623.9,
-        0.035,
-        2010.3
-       ],
-       [
-        623.9,
-        0.9,
-        2010.3
-       ]
-      ],
-      "fixture": "WC (concealed cistern) \u2013 bathroom",
-      "info": "Concealed cistern supply \u00b7 cold PPR 20 mm PN20 \u00b7 4.4 m"
-     },
-     {
-      "svc": "cold",
-      "dia": 20,
-      "pts": [
-       [
-        692.8,
-        1.0,
-        1840.1
-       ],
-       [
-        692.8,
-        0.035,
-        1840.1
-       ],
-       [
-        669.7,
-        0.035,
-        1840.1
-       ],
-       [
-        669.7,
-        0.035,
-        2005.1
-       ],
-       [
-        669.7,
-        0.4,
-        2005.1
-       ]
-      ],
-      "fixture": "Bidet spray (shattaf) \u2013 bathroom",
-      "info": "Bidet spray mixer \u00b7 cold PPR 20 mm PN20 \u00b7 3.4 m"
-     },
-     {
-      "svc": "hot",
-      "dia": 20,
-      "pts": [
-       [
-        426.5,
-        1.95,
-        1869.4
-       ],
-       [
-        426.5,
-        0.035,
-        1869.4
-       ],
-       [
-        677.3,
-        0.035,
-        1869.4
-       ],
-       [
-        677.3,
-        0.035,
-        2004.2
-       ],
-       [
-        677.3,
-        0.4,
-        2004.2
-       ]
-      ],
-      "fixture": "Bidet spray (shattaf) \u2013 bathroom",
-      "info": "Bidet spray mixer \u00b7 hot PPR 20 mm PN25 \u00b7 6.4 m"
-     },
-     {
-      "svc": "cold",
-      "dia": 20,
-      "pts": [
-       [
-        692.8,
-        1.0,
-        1840.1
-       ],
-       [
-        692.8,
-        0.035,
-        1840.1
-       ],
-       [
-        692.8,
-        0.035,
-        1808.8
-       ],
-       [
-        551.8,
-        0.035,
-        1808.8
-       ],
-       [
-        551.8,
-        0.55,
-        1808.8
-       ]
-      ],
-      "fixture": "Wash basin / vanity \u2013 bathroom",
-      "info": "Basin mixer \u00b7 cold PPR 20 mm PN20 \u00b7 3.3 m"
-     },
-     {
-      "svc": "hot",
-      "dia": 20,
-      "pts": [
-       [
-        426.5,
-        1.95,
-        1869.4
-       ],
-       [
-        426.5,
-        0.035,
-        1869.4
-       ],
-       [
-        536.5,
-        0.035,
-        1869.4
-       ],
-       [
-        536.5,
-        0.035,
-        1810.1
-       ],
-       [
-        536.5,
-        0.55,
-        1810.1
-       ]
-      ],
-      "fixture": "Wash basin / vanity \u2013 bathroom",
-      "info": "Basin mixer \u00b7 hot PPR 20 mm PN25 \u00b7 4.3 m"
-     },
-     {
-      "svc": "cold",
-      "dia": 20,
-      "pts": [
-       [
-        692.8,
-        1.0,
-        1840.1
-       ],
-       [
-        692.8,
-        0.035,
-        1840.1
-       ],
-       [
-        505.4,
-        0.035,
-        1840.1
-       ],
-       [
-        505.4,
-        0.035,
-        2024.0
-       ],
-       [
-        505.4,
-        1.1,
-        2024.0
-       ]
-      ],
-      "fixture": "Shower (concealed mixer + rain head)",
-      "info": "Concealed shower mixer \u00b7 cold PPR 20 mm PN20 \u00b7 6.9 m"
-     },
-     {
-      "svc": "hot",
-      "dia": 20,
-      "pts": [
-       [
-        426.5,
-        1.95,
-        1869.4
-       ],
-       [
-        426.5,
-        0.035,
-        1869.4
-       ],
-       [
-        490.1,
-        0.035,
-        1869.4
-       ],
-       [
-        490.1,
-        0.035,
-        2025.8
-       ],
-       [
-        490.1,
-        1.1,
-        2025.8
-       ]
-      ],
-      "fixture": "Shower (concealed mixer + rain head)",
-      "info": "Concealed shower mixer \u00b7 hot PPR 20 mm PN25 \u00b7 5.3 m"
-     },
-     {
-      "svc": "cold",
-      "dia": 20,
-      "pts": [
-       [
-        662.5,
-        1.0,
-        835.2
-       ],
-       [
-        662.5,
-        0.035,
-        835.2
-       ],
-       [
-        662.5,
-        0.035,
-        779.5
-       ],
-       [
-        337.9,
-        0.035,
-        779.5
-       ],
-       [
-        337.9,
-        1.95,
-        779.5
-       ]
-      ],
-      "fixture": "Kitchen water heater 30 L",
-      "info": "Heater inlet \u00b7 cold PPR 20 mm PN20 \u00b7 6.9 m"
-     },
-     {
-      "svc": "cold",
-      "dia": 20,
-      "pts": [
-       [
-        692.8,
-        1.0,
-        1840.1
-       ],
-       [
-        692.8,
-        0.035,
-        1840.1
-       ],
-       [
-        692.8,
-        0.035,
-        1854.1
-       ],
-       [
-        424.6,
-        0.035,
-        1854.1
-       ],
-       [
-        424.6,
-        1.95,
-        1854.1
-       ]
-      ],
-      "fixture": "Bathroom water heater 50 L",
-      "info": "Heater inlet \u00b7 cold PPR 20 mm PN20 \u00b7 5.9 m"
-     },
-     {
-      "svc": "drain",
-      "dia": 110,
-      "pts": [
-       [
-        338.2,
-        0.077,
-        748.1
-       ],
-       [
-        279.4,
-        0.077,
-        748.1
-       ],
-       [
-        279.4,
-        0.077,
-        776
-       ],
-       [
-        240.8,
-        0.077,
-        794.1
-       ]
-      ],
-      "fixture": "WC (concealed cistern) \u2013 guest WC",
-      "info": "UPVC 110 mm \u2192 stack S1 (outside, side wall) \u00b7 1.6 m"
-     },
-     {
-      "svc": "drain",
-      "dia": 50,
-      "pts": [
-       [
-        419.0,
-        0.45,
-        652.8
-       ],
-       [
-        419.0,
-        0.047,
-        652.8
-       ],
-       [
-        419.0,
-        0.047,
-        705
-       ],
-       [
-        400,
-        0.047,
-        705
-       ]
-      ],
-      "fixture": "Wash basin \u2013 guest WC",
-      "info": "UPVC 50 mm \u2192 floor trap (Guest WC) \u00b7 1.5 m"
-     },
-     {
-      "svc": "drain",
-      "dia": 50,
-      "pts": [
-       [
-        280.5,
-        0.45,
-        918.5
-       ],
-       [
-        280.5,
-        0.047,
-        918.5
-       ],
-       [
-        280.5,
-        0.047,
-        900
-       ],
-       [
-        420,
-        0.047,
-        900
-       ]
-      ],
-      "fixture": "Kitchen sink",
-      "info": "UPVC 50 mm \u2192 floor trap (Kitchen) \u00b7 2.4 m"
-     },
-     {
-      "svc": "drain",
-      "dia": 50,
-      "pts": [
-       [
-        277.6,
-        0.4,
-        859.0
-       ],
-       [
-        277.6,
-        0.047,
-        859.0
-       ],
-       [
-        277.6,
-        0.047,
-        900
-       ],
-       [
-        420,
-        0.047,
-        900
-       ]
-      ],
-      "fixture": "Dishwasher",
-      "info": "UPVC 50 mm \u2192 floor trap (Kitchen) \u00b7 2.6 m"
-     },
-     {
-      "svc": "drain",
-      "dia": 50,
-      "pts": [
-       [
-        284.8,
-        0.6,
-        1006.7
-       ],
-       [
-        284.8,
-        0.047,
-        1006.7
-       ],
-       [
-        284.8,
-        0.047,
-        900
-       ],
-       [
-        420,
-        0.047,
-        900
-       ]
-      ],
-      "fixture": "Washing machine",
-      "info": "UPVC 50 mm \u2192 floor trap (Kitchen) \u00b7 3.4 m"
-     },
-     {
-      "svc": "drain",
-      "dia": 110,
-      "pts": [
-       [
-        638.7,
-        0.077,
-        1987.4
-       ],
-       [
-        442.4,
-        0.077,
-        1987.4
-       ],
-       [
-        442.4,
-        0.077,
-        1996.1
-       ],
-       [
-        408.5,
-        0.077,
-        1996.1
-       ]
-      ],
-      "fixture": "WC (concealed cistern) \u2013 bathroom",
-      "info": "UPVC 110 mm \u2192 stack S2 (outside, side wall) \u00b7 2.8 m"
-     },
-     {
-      "svc": "drain",
-      "dia": 50,
-      "pts": [
-       [
-        544.2,
-        0.45,
-        1809.4
-       ],
-       [
-        544.2,
-        0.047,
-        1809.4
-       ],
-       [
-        560,
-        0.047,
-        1809.4
-       ],
-       [
-        560,
-        0.047,
-        1915
-       ]
-      ],
-      "fixture": "Wash basin / vanity \u2013 bathroom",
-      "info": "UPVC 50 mm \u2192 floor trap (Bathroom) \u00b7 2.0 m"
-     },
-     {
-      "svc": "drain",
-      "dia": 50,
-      "pts": [
-       [
-        498,
-        0.047,
-        1968
-       ],
-       [
-        560,
-        0.047,
-        1968
-       ],
-       [
-        560,
-        0.047,
-        1915
-       ]
-      ],
-      "fixture": "Shower (concealed mixer + rain head)",
-      "info": "UPVC 50 mm \u2192 floor trap (Bathroom) \u00b7 1.5 m"
-     },
-     {
-      "svc": "drain",
-      "dia": 75,
-      "pts": [
-       [
-        400,
-        0.059,
-        705
-       ],
-       [
-        279.4,
-        0.059,
-        705
-       ],
-       [
-        279.4,
-        0.059,
-        776
-       ],
-       [
-        240.8,
-        0.059,
-        794.1
-       ]
-      ],
-      "fixture": "Floor drain (gully trap) \u2013 Guest WC",
-      "info": "UPVC 75 mm floor trap \u2192 through the side wall \u2192 stack S1 (outside) \u00b7 2.7 m"
-     },
-     {
-      "svc": "drain",
-      "dia": 75,
-      "pts": [
-       [
-        420,
-        0.059,
-        900
-       ],
-       [
-        420,
-        0.059,
-        794.1
-       ],
-       [
-        274.4,
-        0.059,
-        794.1
-       ],
-       [
-        240.8,
-        0.059,
-        794.1
-       ]
-      ],
-      "fixture": "Floor drain (gully trap) \u2013 Kitchen",
-      "info": "UPVC 75 mm floor trap \u2192 through the side wall \u2192 stack S1 (outside) \u00b7 3.3 m"
-     },
-     {
-      "svc": "drain",
-      "dia": 75,
-      "pts": [
-       [
-        560,
-        0.059,
-        1915
-       ],
-       [
-        442.4,
-        0.059,
-        1915
-       ],
-       [
-        442.4,
-        0.059,
-        1996.1
-       ],
-       [
-        408.5,
-        0.059,
-        1996.1
-       ]
-      ],
-      "fixture": "Floor drain (gully trap) \u2013 Bathroom",
-      "info": "UPVC 75 mm floor trap \u2192 through the side wall \u2192 stack S2 (outside) \u00b7 2.7 m"
-     }
-    ],
+    "routes": [{"svc": "main","dia": 25,"pts": [[255.9,0.4,1025.6],[285.5,0.4,1022],[285.5,0.035,1022]],"fixture": "Apartment inlet","info": "Riser on the side wall \u2192 through the wall into the kitchen \u2192 inlet valve \u2192 down into the floor"},{"svc": "main","dia": 25,"pts": [[285.5,0.035,1022],[798,0.035,1022]],"fixture": "Cold main","info": "Feed across the kitchen floor to the hallway trunk"},{"svc": "main","dia": 25,"pts": [[798,0.035,728],[798,0.035,1840]],"fixture": "Cold main","info": "Trunk along the hallway floor"},{"svc": "main","dia": 25,"pts": [[798,0.035,728],[480.0,0.035,728],[480.0,0.035,751.4],[480.0,1.0,751.4]],"fixture": "Guest WC manifold","info": "Branch to the room manifold, up the wall to the stop valves"},{"svc": "main","dia": 25,"pts": [[798,0.035,835],[662.5,0.035,835],[662.5,1.0,835.2]],"fixture": "Kitchen manifold","info": "Branch to the room manifold, up the wall to the stop valves"},{"svc": "main","dia": 25,"pts": [[798,0.035,1840],[692.8,0.035,1840],[692.8,1.0,1840.1]],"fixture": "Bathroom manifold","info": "Branch to the room manifold, up the wall to the stop valves"},{"svc": "cold","dia": 20,"pts": [[480.0,1.0,751.4],[480.0,0.035,751.4],[480.0,0.035,728.1],[324.0,0.035,728.1],[324.0,0.035,771.5],[324.0,0.9,771.5]],"fixture": "WC (concealed cistern) \u2013 guest WC","info": "Concealed cistern supply \u00b7 cold PPR 20 mm PN20 \u00b7 4.4 m"},{"svc": "cold","dia": 20,"pts": [[480.0,1.0,751.4],[480.0,0.035,751.4],[480.0,0.035,728.1],[369.6,0.035,728.1],[369.6,0.035,765.0],[369.6,0.4,765.0]],"fixture": "Bidet spray (shattaf) \u2013 guest WC","info": "Bidet spray mixer \u00b7 cold PPR 20 mm PN20 \u00b7 3.4 m"},{"svc": "hot","dia": 20,"pts": [[322.6,1.95,781.3],[322.6,0.035,781.3],[322.6,0.035,763.9],[377.2,0.035,763.9],[377.2,0.4,763.9]],"fixture": "Bidet spray (shattaf) \u2013 guest WC","info": "Bidet spray mixer \u00b7 hot PPR 20 mm PN25 \u00b7 3.1 m"},{"svc": "cold","dia": 20,"pts": [[480.0,1.0,751.4],[480.0,0.035,751.4],[480.0,0.035,728.1],[425.7,0.035,728.1],[425.7,0.035,652.1],[425.7,0.55,652.1]],"fixture": "Wash basin \u2013 guest WC","info": "Basin mixer \u00b7 cold PPR 20 mm PN20 \u00b7 3.3 m"},{"svc": "hot","dia": 20,"pts": [[322.6,1.95,781.3],[322.6,0.035,781.3],[412.3,0.035,781.3],[412.3,0.035,653.6],[412.3,0.55,653.6]],"fixture": "Wash basin \u2013 guest WC","info": "Basin mixer \u00b7 hot PPR 20 mm PN25 \u00b7 4.8 m"},{"svc": "cold","dia": 20,"pts": [[662.5,1.0,835.2],[662.5,0.035,835.2],[280.2,0.035,835.2],[280.2,0.035,911.8],[280.2,0.55,911.8]],"fixture": "Kitchen sink","info": "Sink mixer \u00b7 cold PPR 20 mm PN20 \u00b7 6.3 m"},{"svc": "hot","dia": 20,"pts": [[322.6,1.95,781.3],[322.6,0.035,781.3],[322.6,0.035,925.2],[280.8,0.035,925.2],[280.8,0.55,925.2]],"fixture": "Kitchen sink","info": "Sink mixer \u00b7 hot PPR 20 mm PN25 \u00b7 4.4 m"},{"svc": "cold","dia": 20,"pts": [[662.5,1.0,835.2],[662.5,0.035,835.2],[277.6,0.035,835.2],[277.6,0.035,859.0],[277.6,0.4,859.0]],"fixture": "Dishwasher","info": "Dishwasher valve \u00b7 cold PPR 20 mm PN20 \u00b7 5.7 m"},{"svc": "cold","dia": 20,"pts": [[662.5,1.0,835.2],[662.5,0.035,835.2],[284.8,0.035,835.2],[284.8,0.035,1006.7],[284.8,0.6,1006.7]],"fixture": "Washing machine","info": "Washing-machine tap \u00b7 cold PPR 20 mm PN20 \u00b7 7.3 m"},{"svc": "cold","dia": 20,"pts": [[692.8,1.0,1840.1],[692.8,0.035,1840.1],[623.9,0.035,1840.1],[623.9,0.035,2010.3],[623.9,0.9,2010.3]],"fixture": "WC (concealed cistern) \u2013 bathroom","info": "Concealed cistern supply \u00b7 cold PPR 20 mm PN20 \u00b7 4.4 m"},{"svc": "cold","dia": 20,"pts": [[692.8,1.0,1840.1],[692.8,0.035,1840.1],[669.7,0.035,1840.1],[669.7,0.035,2005.1],[669.7,0.4,2005.1]],"fixture": "Bidet spray (shattaf) \u2013 bathroom","info": "Bidet spray mixer \u00b7 cold PPR 20 mm PN20 \u00b7 3.4 m"},{"svc": "hot","dia": 20,"pts": [[426.5,1.95,1869.4],[426.5,0.035,1869.4],[677.3,0.035,1869.4],[677.3,0.035,2004.2],[677.3,0.4,2004.2]],"fixture": "Bidet spray (shattaf) \u2013 bathroom","info": "Bidet spray mixer \u00b7 hot PPR 20 mm PN25 \u00b7 6.4 m"},{"svc": "cold","dia": 20,"pts": [[692.8,1.0,1840.1],[692.8,0.035,1840.1],[692.8,0.035,1808.8],[551.8,0.035,1808.8],[551.8,0.55,1808.8]],"fixture": "Wash basin / vanity \u2013 bathroom","info": "Basin mixer \u00b7 cold PPR 20 mm PN20 \u00b7 3.3 m"},{"svc": "hot","dia": 20,"pts": [[426.5,1.95,1869.4],[426.5,0.035,1869.4],[536.5,0.035,1869.4],[536.5,0.035,1810.1],[536.5,0.55,1810.1]],"fixture": "Wash basin / vanity \u2013 bathroom","info": "Basin mixer \u00b7 hot PPR 20 mm PN25 \u00b7 4.3 m"},{"svc": "cold","dia": 20,"pts": [[692.8,1.0,1840.1],[692.8,0.035,1840.1],[505.4,0.035,1840.1],[505.4,0.035,2024.0],[505.4,1.1,2024.0]],"fixture": "Shower (concealed mixer + rain head)","info": "Concealed shower mixer \u00b7 cold PPR 20 mm PN20 \u00b7 6.9 m"},{"svc": "hot","dia": 20,"pts": [[426.5,1.95,1869.4],[426.5,0.035,1869.4],[490.1,0.035,1869.4],[490.1,0.035,2025.8],[490.1,1.1,2025.8]],"fixture": "Shower (concealed mixer + rain head)","info": "Concealed shower mixer \u00b7 hot PPR 20 mm PN25 \u00b7 5.3 m"},{"svc": "cold","dia": 20,"pts": [[662.5,1.0,835.2],[662.5,0.035,835.2],[662.5,0.035,779.5],[337.9,0.035,779.5],[337.9,1.95,779.5]],"fixture": "Kitchen water heater 30 L","info": "Heater inlet \u00b7 cold PPR 20 mm PN20 \u00b7 6.9 m"},{"svc": "cold","dia": 20,"pts": [[692.8,1.0,1840.1],[692.8,0.035,1840.1],[692.8,0.035,1854.1],[424.6,0.035,1854.1],[424.6,1.95,1854.1]],"fixture": "Bathroom water heater 50 L","info": "Heater inlet \u00b7 cold PPR 20 mm PN20 \u00b7 5.9 m"},{"svc": "drain","dia": 110,"pts": [[338.2,0.077,748.1],[279.4,0.077,748.1],[279.4,0.077,776],[240.8,0.077,794.1]],"fixture": "WC (concealed cistern) \u2013 guest WC","info": "UPVC 110 mm \u2192 stack S1 (outside, side wall) \u00b7 1.6 m"},{"svc": "drain","dia": 50,"pts": [[419.0,0.45,652.8],[419.0,0.047,652.8],[419.0,0.047,705],[400,0.047,705]],"fixture": "Wash basin \u2013 guest WC","info": "UPVC 50 mm \u2192 floor trap (Guest WC) \u00b7 1.5 m"},{"svc": "drain","dia": 50,"pts": [[280.5,0.45,918.5],[280.5,0.047,918.5],[280.5,0.047,900],[420,0.047,900]],"fixture": "Kitchen sink","info": "UPVC 50 mm \u2192 floor trap (Kitchen) \u00b7 2.4 m"},{"svc": "drain","dia": 50,"pts": [[277.6,0.4,859.0],[277.6,0.047,859.0],[277.6,0.047,900],[420,0.047,900]],"fixture": "Dishwasher","info": "UPVC 50 mm \u2192 floor trap (Kitchen) \u00b7 2.6 m"},{"svc": "drain","dia": 50,"pts": [[284.8,0.6,1006.7],[284.8,0.047,1006.7],[284.8,0.047,900],[420,0.047,900]],"fixture": "Washing machine","info": "UPVC 50 mm \u2192 floor trap (Kitchen) \u00b7 3.4 m"},{"svc": "drain","dia": 110,"pts": [[638.7,0.077,1987.4],[442.4,0.077,1987.4],[442.4,0.077,1996.1],[408.5,0.077,1996.1]],"fixture": "WC (concealed cistern) \u2013 bathroom","info": "UPVC 110 mm \u2192 stack S2 (outside, side wall) \u00b7 2.8 m"},{"svc": "drain","dia": 50,"pts": [[544.2,0.45,1809.4],[544.2,0.047,1809.4],[560,0.047,1809.4],[560,0.047,1915]],"fixture": "Wash basin / vanity \u2013 bathroom","info": "UPVC 50 mm \u2192 floor trap (Bathroom) \u00b7 2.0 m"},{"svc": "drain","dia": 50,"pts": [[498,0.047,1968],[560,0.047,1968],[560,0.047,1915]],"fixture": "Shower (concealed mixer + rain head)","info": "UPVC 50 mm \u2192 floor trap (Bathroom) \u00b7 1.5 m"},{"svc": "drain","dia": 75,"pts": [[400,0.059,705],[279.4,0.059,705],[279.4,0.059,776],[240.8,0.059,794.1]],"fixture": "Floor drain (gully trap) \u2013 Guest WC","info": "UPVC 75 mm floor trap \u2192 through the side wall \u2192 stack S1 (outside) \u00b7 2.7 m"},{"svc": "drain","dia": 75,"pts": [[420,0.059,900],[420,0.059,794.1],[274.4,0.059,794.1],[240.8,0.059,794.1]],"fixture": "Floor drain (gully trap) \u2013 Kitchen","info": "UPVC 75 mm floor trap \u2192 through the side wall \u2192 stack S1 (outside) \u00b7 3.3 m"},{"svc": "drain","dia": 75,"pts": [[560,0.059,1915],[442.4,0.059,1915],[442.4,0.059,1996.1],[408.5,0.059,1996.1]],"fixture": "Floor drain (gully trap) \u2013 Bathroom","info": "UPVC 75 mm floor trap \u2192 through the side wall \u2192 stack S2 (outside) \u00b7 2.7 m"}],
     "outlets": [
      {
       "fixture": "WC (concealed cistern) \u2013 guest WC",
@@ -8588,10 +7572,10 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
     "manifolds": {
      "wc": {
       "room": "wc",
-      "x": 521.9,
-      "y": 728.1,
-      "nx": -0.998,
-      "ny": 0.067,
+      "x": 480.0,
+      "y": 751.4,
+      "nx": -0.14,
+      "ny": -0.99,
       "h": 1.0
      },
      "kit": {
@@ -8933,7 +7917,7 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
 })();
 
 $('tExport').onclick=()=>openExport();
-window.__app={exportOpen:()=>openExport(),timeline:()=>openTimeline(),build:()=>goBuild(),tour:()=>tourStart(),tourState:()=>({on:TOUR.on,i:TOUR.i,ph:TOUR.ph,room:roomSel&&roomSel.k}),peek:(e,l,h,lh)=>{const E=L2W(e,h||1.5),T=L2W(l,lh||1.2);walkTo(E,T.clone().sub(E).normalize(),.05)},M,floorMat,scene,ext,intr,skyExt,goEntrance,startPhoto,setSimple,JOY,stopPlay,goBuild,goQTO,setStage,applyDesign,applyOpt,toggleDims:()=>document.getElementById('tDims').click(),goFloor,enterApt,goRoom,goDollhouse,goBuilding,hoverFloor,hoverApt,cam:camera,controls};
+window.__app={qto:()=>computeQTO(),fg:()=>footGroups(),exportOpen:()=>openExport(),timeline:()=>openTimeline(),build:()=>goBuild(),tour:()=>tourStart(),tourState:()=>({on:TOUR.on,i:TOUR.i,ph:TOUR.ph,room:roomSel&&roomSel.k}),peek:(e,l,h,lh)=>{const E=L2W(e,h||1.5),T=L2W(l,lh||1.2);walkTo(E,T.clone().sub(E).normalize(),.05)},M,floorMat,scene,ext,intr,skyExt,goEntrance,startPhoto,setSimple,JOY,stopPlay,goBuild,goQTO,setStage,applyDesign,applyOpt,toggleDims:()=>document.getElementById('tDims').click(),goFloor,enterApt,goRoom,goDollhouse,goBuilding,hoverFloor,hoverApt,cam:camera,controls};
 })();
 </script>
 

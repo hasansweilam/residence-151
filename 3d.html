@@ -367,6 +367,7 @@ body.mep-open .mini,body.drawer-open .mini{display:none!important}body.exploded 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/SSAOPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/lights/RectAreaLightUniformsLib.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/BufferGeometryUtils.js"></script>
 <script>Object.assign(THREE,{mergeBufferGeometries:THREE.BufferGeometryUtils.mergeBufferGeometries,mergeVertices:THREE.BufferGeometryUtils.mergeVertices})</script>
 <script src="lib/three-mesh-bvh-0.5.24.js"></script>
@@ -1114,8 +1115,16 @@ function buildInterior(){
   // lights
   INTL.hemi=new THREE.HemisphereLight('#FFF7EC','#8A7360',.45);g.add(INTL.hemi);
   const sun=new THREE.DirectionalLight('#FFE4C0',2.4);INTL.sun=sun;sun.position.set(-16,14,-12);sun.target.position.set(-3.5,0,12);sun.castShadow=true;sun.shadow.mapSize.set(MOBILE?1024:2048,MOBILE?1024:2048);Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:1,far:70});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;g.add(sun,sun.target);
-  addCoves(g);if(window.__inReady)applyInTime();
+  addCoves(g);windowLights(g);if(window.__inReady)applyInTime();
 }
+/* daylight through every window: a soft area light filling the opening, facing into the room */
+function windowLights(g){INTL.win=[];if(!THREE.RectAreaLightUniformsLib||MOBILE)return;if(!windowLights.ok){THREE.RectAreaLightUniformsLib.init();windowLights.ok=1}
+  const pip=(q,poly)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>q[1])!==(b[1]>q[1])&&q[0]<(b[0]-a[0])*(q[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+  P.windows.forEach(o=>{let best=null,bd=1e9;P.rooms.forEach(r=>{const p=r.p;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],vx=b[0]-a[0],vy=b[1]-a[1],L2=vx*vx+vy*vy||1,t=Math.max(0,Math.min(1,((o.c[0]-a[0])*vx+(o.c[1]-a[1])*vy)/L2)),d=Math.hypot(a[0]+t*vx-o.c[0],a[1]+t*vy-o.c[1]);if(d<bd){bd=d;best=[vx,vy]}}});
+    if(!best)return;const L=Math.hypot(best[0],best[1]);let nx=-best[1]/L,ny=best[0]/L;if(!P.rooms.some(r=>!r.terrace&&pip([o.c[0]+nx*30,o.c[1]+ny*30],r.p))){nx=-nx;ny=-ny}
+    const [a0,b0]=SPECI[o.k]||[.9,2.2],[X,Z]=W(o.c),[X2,Z2]=W([o.c[0]+nx*20,o.c[1]+ny*20]),dx=X2-X,dz=Z2-Z,dl=Math.hypot(dx,dz)||1,y=(a0+b0)/2;
+    const l=new THREE.RectAreaLight('#EEF4FF',1,o.w*.92,(b0-a0)*.92);l.userData.k=o.k==='full'?1.15:o.k==='high'?.6:1;l.intensity=((INTIMES[INTIME]||INTIMES.day).win||0)*l.userData.k;l.visible=l.intensity>0;
+    l.position.set(X+dx/dl*.08,y,Z+dz/dl*.08);g.add(l);l.updateMatrixWorld();const tgt=new THREE.Vector3(X+dx/dl*2,y,Z+dz/dl*2);g.localToWorld(tgt);l.lookAt(tgt);INTL.win.push(l)})}
 
 /* ---------- LED cove strips (gypsum cove at the ceiling edge) + interior time of day ---------- */
 const INTL={hemi:null,sun:null};let INTIME='day',INF=1;
@@ -1129,9 +1138,9 @@ function addCoves(g){const H=P.ceiling;['liv','b1','b2','b3','hall'].forEach(k=>
     const lip=new THREE.Mesh(new THREE.BoxGeometry(L-.28,.1,.015),M.coveLip);lip.position.set(cx+nx*.05,H-.08,cz+nz*.05);lip.rotation.y=strip.rotation.y;lip.receiveShadow=true;g.add(lip);
     const gw=new THREE.Mesh(new THREE.PlaneGeometry(L-.2,.55),M.coveGlow);gw.rotation.x=Math.PI/2;gw.rotation.z=0;const gg=new THREE.Group();gg.add(gw);gw.position.set(0,0,.275);gg.position.set((p[0]+q[0])/2+nx*.01,H-.006,(p[1]+q[1])/2+nz*.01);gg.rotation.y=-Math.atan2(dz,dx)+(sg>0?0:Math.PI);gg.userData.cove=1;g.add(gg);
     const wg=new THREE.Mesh(new THREE.PlaneGeometry(L-.2,.7),M.coveWall);const wgg=new THREE.Group();wgg.add(wg);wg.position.set(0,-.35,0);wgg.position.set((p[0]+q[0])/2+nx*.012,H-.11,(p[1]+q[1])/2+nz*.012);wgg.rotation.y=-Math.atan2(dz,dx)+(sg>0?0:Math.PI);g.add(wgg)})})}
-const INTIMES={day:{sun:2.4,sunCol:'#FFE4C0',hemi:.45,f:1,cove:0,glow:0,env:1,sky:['#4B7DB8','#A9C8E6','#F2E2C8']},
-  evening:{sun:.8,sunCol:'#FF9A5A',hemi:.18,f:1.5,cove:2.2,glow:.35,env:.4,sky:['#1F2E52','#7B6A86','#F0A070']},
-  night:{sun:0,sunCol:'#FFE4C0',hemi:.04,f:2.2,cove:4.5,glow:.6,env:.12,sky:['#0A1326','#16243F','#2E3C5C']}};
+const INTIMES={day:{win:6,sun:3.2,sunCol:'#FFE4C0',hemi:.2,f:1,cove:0,glow:0,env:1,sky:['#4B7DB8','#A9C8E6','#F2E2C8']},
+  evening:{win:1.2,sun:.8,sunCol:'#FF9A5A',hemi:.18,f:1.5,cove:2.2,glow:.35,env:.4,sky:['#1F2E52','#7B6A86','#F0A070']},
+  night:{win:0,sun:0,sunCol:'#FFE4C0',hemi:.04,f:2.2,cove:4.5,glow:.6,env:.12,sky:['#0A1326','#16243F','#2E3C5C']}};
 
 /* city skyline seen through the windows (generic massing, day and night versions) */
 const SKYLINE=(()=>{const mk=(night)=>{const c=document.createElement('canvas');c.width=4096;c.height=512;const x=c.getContext('2d');let seed=11;const R=()=>((seed=(seed*16807)%2147483647)/2147483647);
@@ -1141,7 +1150,7 @@ const SKYLINE=(()=>{const mk=(night)=>{const c=document.createElement('canvas');
   const dayT=mk(false),nightT=mk(true);const m=new THREE.MeshBasicMaterial({map:dayT,transparent:true,depthWrite:false,fog:false,side:THREE.BackSide,toneMapped:false,color:'#D8D8D8'});
   const ring=new THREE.Mesh(new THREE.CylinderGeometry(220,220,70,96,1,true),m);ring.position.y=12;ring.renderOrder=-9;ring.frustumCulled=false;skyIn.add(ring);
   return{set(k){m.map=k==='day'?dayT:nightT;m.color.set(k==='day'?'#D8D8D8':(k==='evening'?'#C9A88A':'#FFFFFF'));m.needsUpdate=true}}})();
-function applyInTime(){const t=INTIMES[INTIME]||INTIMES.day;if(INTL.sun){INTL.sun.intensity=t.sun;INTL.sun.color.set(t.sunCol)}if(INTL.hemi)INTL.hemi.intensity=t.hemi;INF=t.f;setBright(BRIGHT);M.cove.emissiveIntensity=t.cove;M.cove.emissive.set(TEMP);M.coveGlow.opacity=t.glow;M.coveWall.opacity=t.glow*.45;M.coveGlow.color.set(TEMP);M.coveWall.color.set(TEMP);intr.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material)&&o.material.isMeshStandardMaterial){const m=o.material;if(m.userData.envBase===undefined)m.userData.envBase=m.envMapIntensity;m.envMapIntensity=m.userData.envBase*t.env}else if(o.isMesh&&Array.isArray(o.material))o.material.forEach(m=>{if(m.isMeshStandardMaterial){if(m.userData.envBase===undefined)m.userData.envBase=m.envMapIntensity;m.envMapIntensity=m.userData.envBase*t.env}})});
+function applyInTime(){const t=INTIMES[INTIME]||INTIMES.day;if(INTL.sun){INTL.sun.intensity=t.sun;INTL.sun.color.set(t.sunCol)}if(INTL.hemi)INTL.hemi.intensity=t.hemi;(INTL.win||[]).forEach(l=>{l.intensity=(t.win||0)*l.userData.k;l.visible=l.intensity>0});INF=t.f;setBright(BRIGHT);M.cove.emissiveIntensity=t.cove;M.cove.emissive.set(TEMP);M.coveGlow.opacity=t.glow;M.coveWall.opacity=t.glow*.45;M.coveGlow.color.set(TEMP);M.coveWall.color.set(TEMP);intr.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material)&&o.material.isMeshStandardMaterial){const m=o.material;if(m.userData.envBase===undefined)m.userData.envBase=m.envMapIntensity;m.envMapIntensity=m.userData.envBase*t.env}else if(o.isMesh&&Array.isArray(o.material))o.material.forEach(m=>{if(m.isMeshStandardMaterial){if(m.userData.envBase===undefined)m.userData.envBase=m.envMapIntensity;m.envMapIntensity=m.userData.envBase*t.env}})});
   try{SKYLINE.set(INTIME)}catch(e){}
   try{const u=skyIn.material.uniforms;u.top.value.set(t.sky[0]);u.mid.value.set(t.sky[1]);u.hor.value.set(t.sky[2])}catch(e){}
 }

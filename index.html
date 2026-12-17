@@ -685,7 +685,7 @@ function loadSky(k,cb){if(SKYT[k])return cb(SKYT[k]);const [n,L]=SKYF[k];const i
 function useSky(k){SKY_KEY=k;loadSky(k,s=>{if(SKY_KEY!==k)return;CUR_SKY=s;if(ext.visible){scene.background=s.bg;scene.environment=s.env;skyExt.visible=false}})}
 // models
 const MODELS={};const PLACED=[];const CLASSIC=[];const DOORSET=new Set();const DOORLEAVES=[];let DOORS_OPEN=false;const LAYG={};function setLayout(i){Object.values(LAYG).forEach(a=>a.forEach((lg,j)=>lg.visible=j===i));if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true}
-const MODEL_FILES=['modern_arm_chair_01','modern_wooden_cabinet','pachira_aquatica_01','calathea_orbifolia_01','outdoor_table_chair_set_01','sofa_03','throw_pillows_01','dining_chair_02','mid_century_lounge_chair','modern_ceiling_lamp_01','ceramic_vase_01','potted_plant_04','sofa_02','coffee_table_round_01','ArmChair_01','side_table_tall_01'];
+const MODEL_FILES=['modern_arm_chair_01','modern_wooden_cabinet','pachira_aquatica_01','calathea_orbifolia_01','outdoor_table_chair_set_01','sofa_03','throw_pillows_01','dining_chair_02','mid_century_lounge_chair','modern_ceiling_lamp_01','ceramic_vase_01','potted_plant_04','modern_coffee_table_02'];
 function part(f,names){const src=MODELS[f];if(!src)return null;const g=new THREE.Group();src.children.forEach(c=>{if(!names||names.some(nm=>c.name.endsWith(nm)))g.add(c.clone())});g.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(g);const cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2;g.position.set(-cx,-b.min.y,-cz);const w=new THREE.Group();w.add(g);w.userData.w=b.max.x-b.min.x;w.userData.h=b.max.y-b.min.y;w.userData.size=[b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z];return w}
 function swapModels(){setTimeout(()=>{if(CAT_ON)setCatalogue(true)},0);
   PLACED.forEach(({k,g,o})=>{if(g.children.some(c=>c.userData.abo))return;const hide=()=>g.children.forEach(c=>{if(!c.isLight)c.visible=false});let m;
@@ -1477,8 +1477,8 @@ const STYLES={
   luxe:{fabric:4,accent:3,joinery:2,metal:0,wood:'walnut',tint:'#FFFFFF',livingFloor:0,bedFloor:2,paint:2,rug:3},
   minimal:{fabric:2,accent:2,joinery:1,metal:1,wood:'oak',tint:'#E9E4DC',bedFloor:3,paint:0,rug:1},
   modelcat:{fabric:0,accent:2,joinery:0,metal:0,wood:'oak',tint:'#FFFFFF',paint:0,rug:1}};
-/* 'New models' style: different Poly Haven (CC0) pieces swapped in for the sofa, coffee table, armchair and side table */
-const CAT={sofa:['sofa_02',2.3,.95],coffee:['coffee_table_round_01',.9,.9],armchair:['ArmChair_01',.85,.85],sideTable:['side_table_tall_01',.45,.45]};let CAT_ON=false;
+/* 'New models' style: Poly Haven (CC0) pieces swapped in; Poly Haven has no modern sofa/armchair (only Victorian/chesterfield, which are banned) */
+const CAT={coffee:['modern_coffee_table_02',1.0,1.0]};let CAT_ON=false;
 function setCatalogue(on){CAT_ON=on;if(typeof PLACED==='undefined')return;PLACED.forEach(({k,g,o})=>{const c=CAT[k];if(!c)return;const u=g.userData;
   if(on){if(!MODELS[c[0]])return;if(!u.cat){const m=part(c[0]);if(!m)return;const sz=m.userData.size,w=o.w||c[1],d=o.d||c[2],sc=Math.min(w/sz[0],d/sz[2]);m.scale.setScalar(sc);m.traverse(x=>{if(x.isMesh)x.castShadow=x.receiveShadow=true});m.visible=false;g.add(m);u.cat=m}
     if(!u.cat.visible){u.catPrev=g.children.filter(x=>x!==u.cat&&!x.isLight).map(x=>[x,x.visible]);u.catPrev.forEach(([x])=>x.visible=false);u.cat.visible=true}}

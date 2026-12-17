@@ -1409,7 +1409,7 @@ const OPT={
   facade:{label:'Facade finish',items:[['Travertine cladding','travertine','#D4C6AE'],['White render','render','#F1EFEA'],['Basalt stone','basalt','#4E4E51'],['Sandstone','sandstone','#CDB389'],['Paint · pure white','paint:#F4F2EE:#FFFFFF:#CFC8BE:#D8D2C8','#F4F2EE'],['Paint · sand two-tone','paint:#E6D9C6:#F8F5F0:#8C7861:#8C7861','#E6D9C6'],['Paint · grey & white','paint:#C9C8C4:#FFFFFF:#47484B:#FFFFFF','#B9B8B4'],['Paint · white, terracotta base','paint:#F2EEE8:#FFFFFF:#B0643F:#B0643F','#B0643F']]},
   frames:{label:'Frames & metalwork',items:[['Bronze','#3A2E25'],['Black','#1C1C1E'],['Brass','#B48A52'],['Champagne','#BFB08F']]},
   layout:{label:'Furniture layout',txt:1,items:[['Layout 1',0],['Layout 2',1],['Layout 3',2]]},
-  style:{label:'Interior furniture style',txt:1,items:[['Modern warm','warm'],['Scandinavian','scandi'],['Classic luxe','luxe'],['Minimal grey','minimal'],['New models','modelcat']]},
+  style:{label:'Interior furniture style',txt:1,items:[['Modern warm','warm'],['Scandinavian','scandi'],['Classic luxe','luxe'],['Minimal grey','minimal'],['New models · grey','modelcat'],['New models · light','modelcat2']]},
   livingFloor:{label:'Reception & hall floor',items:[['Calacatta marble','calacatta','#ECE8E1'],['Travertine','travFloor','#D7C8AE'],['Grey porcelain','greyPorc','#8F8E8B'],['Light oak','oakLight','#CDAA80'],['Walnut','walnutFloor','#6B4A33'],['Polished white marble','acg_Marble021','#F2F0EC'],['Beige marble','acg_Marble014','#E3D6C2'],['Grey veined marble','acg_Marble012','#AEB3BC'],['Black marble','acg_Marble016','#2E2F31'],['Brown marble','acg_Marble022','#8A5A35'],['Vein-cut travertine','acg_Travertine009','#E6D4B0'],['Beige terrazzo','acg_Terrazzo019L','#A88C6A'],['Herringbone oak','acg_WoodFloor034','#9A6E3E'],['Light herringbone','acg_WoodFloor036','#E2CBA0']]},
   bedFloor:{label:'Bedroom floor',items:[['Oak parquet','oak','#A8794F'],['Light oak','oakLight','#CDAA80'],['Walnut','walnutFloor','#6B4A33'],['Grey porcelain','greyPorc','#8F8E8B'],['Natural oak strips','acg_WoodFloor051','#9C7A5C'],['Warm oak','acg_WoodFloor062','#A86A3A'],['Dark walnut','acg_WoodFloor064','#6A4122'],['Block parquet','acg_WoodFloor070','#7A4E26'],['Herringbone oak','acg_WoodFloor034','#9A6E3E'],['Light herringbone','acg_WoodFloor036','#E2CBA0'],['Beige marble','acg_Marble014','#E3D6C2']]},
   kitWall:{label:'Kitchen wall tiles',items:[['White gloss 30×60','w_white','#EEEDE9'],['Calacatta marble-look 60×120','w_calacatta','#F1EFEB'],['Crema marble-look 60×120','w_cream','#E6DCC9'],['Sage glazed 7.5×30','w_sage','#8DA087'],['Concrete-look 60×120','w_concrete','#A4A199'],['White square 20×20','acg_Tiles107','#F4F4F2'],['Grey mosaic 15×15','acg_Tiles036','#CFD1D2'],['Offset kitchen tiles','acg_Tiles136A','#D9DBDE'],['White marble slab','acg_Marble021','#F2F0EC'],['Beige marble slab','acg_Marble014','#E3D6C2'],['Travertine slab','acg_Travertine001','#A99A80']]},
@@ -1476,15 +1476,20 @@ const STYLES={
   scandi:{fabric:2,accent:0,joinery:3,metal:1,wood:'oak',tint:'#FFF1DE',bedFloor:1,paint:1,rug:2},
   luxe:{fabric:4,accent:3,joinery:2,metal:0,wood:'walnut',tint:'#FFFFFF',livingFloor:0,bedFloor:2,paint:2,rug:3},
   minimal:{fabric:2,accent:2,joinery:1,metal:1,wood:'oak',tint:'#E9E4DC',bedFloor:3,paint:0,rug:1},
-  modelcat:{fabric:0,accent:2,joinery:0,metal:0,wood:'oak',tint:'#FFFFFF',paint:0,rug:1}};
+  modelcat:{fabric:0,accent:2,joinery:0,metal:0,wood:'oak',tint:'#FFFFFF',paint:0,rug:1},
+  modelcat2:{fabric:2,accent:0,joinery:3,metal:1,wood:'oak',tint:'#FFF1DE',paint:1,rug:2}};
 /* 'New models' style: Poly Haven (CC0) pieces swapped in; Poly Haven has no modern sofa/armchair (only Victorian/chesterfield, which are banned) */
-const CAT={coffee:['modern_coffee_table_02',1.0,1.0]};let CAT_ON=false;
-function setCatalogue(on){CAT_ON=on;if(typeof PLACED==='undefined')return;PLACED.forEach(({k,g,o})=>{const c=CAT[k];if(!c)return;const u=g.userData;
-  if(on){if(!MODELS[c[0]])return;if(!u.cat){const m=part(c[0]);if(!m)return;const sz=m.userData.size,w=o.w||c[1],d=o.d||c[2],sc=Math.min(w/sz[0],d/sz[2]);m.scale.setScalar(sc);m.traverse(x=>{if(x.isMesh)x.castShadow=x.receiveShadow=true});m.visible=false;g.add(m);u.cat=m}
+const CATS={modelcat:{sofa:['sf_sofaGrey',2.3,.95],armchair:['sf_chair366',.75,.8],coffee:['sf_noguchi',1.15,.8],sideTable:['sf_sideMarble',.5,.5]},
+  modelcat2:{sofa:['sf_sofaScandi',2.1,.9],armchair:['sf_chair366',.75,.8],coffee:['modern_coffee_table_02',1.0,1.0],sideTable:['sf_sideMarble',.5,.5]}};let CAT={},CAT_ON=false;
+/* Sketchfab models (CC0 / CC-BY, credited in Copyright): grey 'Modern Sofa', 'Scandinavian Corner Sofa', '366 Armchair', 'Noguchi Coffee Table', 'Round side coffee table marble top' */
+const SF_FILES=['sf_sofaGrey','sf_sofaScandi','sf_chair366','sf_noguchi','sf_sideMarble'];
+function loadSF(){const GL=new THREE.GLTFLoader();SF_FILES.forEach(f=>GL.load(ASSET+'models/sf/'+f+'.glb',g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;const m=o.material;if(m&&m.map)m.map.anisotropy=8}});MODELS[f]=g.scene;if(CAT_ON)setCatalogue(true)},undefined,e=>console.warn('sf',f,e)))}
+function setCatalogue(on,set){if(set)CAT=CATS[set]||{};CAT_ON=on;if(typeof PLACED==='undefined')return;PLACED.forEach(({k,g,o})=>{const c=CAT[k];if(!c)return;const u=g.userData;
+  if(on){if(!MODELS[c[0]])return;if(u.cat&&u.catF!==c[0]){g.remove(u.cat);(u.catPrev||[]).forEach(([x,v])=>x.visible=v);u.cat=null}if(!u.cat){u.catF=c[0];const m=part(c[0]);if(!m)return;const sz=m.userData.size,w=o.w||c[1],d=o.d||c[2],sc=Math.min(w/sz[0],d/sz[2]);m.scale.setScalar(sc);m.traverse(x=>{if(x.isMesh)x.castShadow=x.receiveShadow=true});m.visible=false;g.add(m);u.cat=m}
     if(!u.cat.visible){u.catPrev=g.children.filter(x=>x!==u.cat&&!x.isLight).map(x=>[x,x.visible]);u.catPrev.forEach(([x])=>x.visible=false);u.cat.visible=true}}
   else if(u.cat&&u.cat.visible){u.cat.visible=false;(u.catPrev||[]).forEach(([x,v])=>x.visible=v)}});if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true}
 let OAKMAP=null;
-function setStyle(k,silent){const st=STYLES[k];if(!st)return;setCatalogue(k==='modelcat');setClassic(k==='luxe');['fabric','accent','joinery','metal','livingFloor','bedFloor','paint'].forEach(c=>{if(st[c]!==undefined)applyOpt(c,st[c],true)});
+function setStyle(k,silent){const st=STYLES[k];if(!st)return;setCatalogue(k==='modelcat'||k==='modelcat2',k);setClassic(k==='luxe');['fabric','accent','joinery','metal','livingFloor','bedFloor','paint'].forEach(c=>{if(st[c]!==undefined)applyOpt(c,st[c],true)});
   if(!OAKMAP)OAKMAP=M.oak.map;M.oak.map=st.wood==='walnut'?(M.walnut.map||OAKMAP):OAKMAP;M.oak.color.set(st.tint);M.oak.needsUpdate=true;
   PLACED.forEach(({k:kind,g})=>{if(kind==='rug')g.traverse(o=>{if(o.isMesh&&o.material.userData.v!==undefined){o.material.map=RUGS[(o.material.userData.v+st.rug)%4];o.material.needsUpdate=true}})})}
 function applyDesign(d){CURD=d;Object.entries(DESIGNS[d].sel).forEach(([c,i])=>applyOpt(c,i,true));saveSel();renderDrawer();renderDesigns()}
@@ -2388,7 +2393,7 @@ var PRK=window.PRK||'hero';const PRM={hero:0,liv:1,kit:2,b1:3,b2:8,b3:8,bath:9,e
   document.getElementById('galLbX').onclick=()=>{lb.hidden=true};document.getElementById('galP').onclick=()=>show(cur-1);document.getElementById('galN').onclick=()=>show(cur+1);
   let sx=null;lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)show(cur+(dx<0?1:-1));sx=null});
   addEventListener('keydown',e=>{if(gal.hidden)return;if(e.key==='Escape'){if(!lb.hidden)lb.hidden=true;else gal.hidden=true}if(!lb.hidden&&e.key==='ArrowRight')show(cur+1);if(!lb.hidden&&e.key==='ArrowLeft')show(cur-1)})})();
-realFabric();loadModels();loadABO();
+realFabric();loadModels();loadABO();loadSF();
 resize();if(!loadSel())applyDesign(0);else{renderDesigns()}setView('ext');orbit(10,95);
 camera.position.set(-70,62,-110);controls.target.set(0,4,10);
 mode='building';panelBuilding();renderCrumbs();

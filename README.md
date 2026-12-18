@@ -26,3 +26,6 @@ Photo render uses three-gpu-pathtracer 0.0.16 and three-mesh-bvh 0.5.24 (MIT), b
 - Other models and textures: Poly Haven (CC0).
 - Extra floor, wall-tile and plaster textures: ambientCG (CC0, https://ambientcg.com).
 - Real-site surroundings: satellite imagery © Esri, Maxar, Earthstar Geographics (World Imagery).
+
+### User-supplied textures (assets/tex/user)
+Walnut crust, wood 04, wood 08, Venetian plaster, fabric 181, gold velvet, natural canvas and leather 23 maps were supplied by Sweilam Engineering, used with the permission of the account that posted them.

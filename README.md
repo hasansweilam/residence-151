@@ -29,3 +29,11 @@ Photo render uses three-gpu-pathtracer 0.0.16 and three-mesh-bvh 0.5.24 (MIT), b
 
 ### User-supplied textures (assets/tex/user)
 Walnut crust, wood 04, wood 08, Venetian plaster, fabric 181, gold velvet, natural canvas and leather 23 maps were supplied by Sweilam Engineering, used with the permission of the account that posted them.
+
+### User-supplied models (assets/models/u)
+Extracted, reduced and re-textured from files supplied by Sweilam Engineering (used with the posters' permission):
+- Curved sofas, oval oak / stone coffee tables, branch side table, oak column floor lamp: "modern living room" scene (Unreal export)
+- Cognac corner sofa: sofa_8.blend
+- Two-seater sofa and kitchen appliances/accessories: kitchen scene (Fab model, materials re-assigned)
+- Blush tufted bed and bedside cube: bedroom_2.blend
+- Leafy tree and ornamental grass plants: "Modern Bathroom" by dylanheyes (Sketchfab), CC BY 4.0

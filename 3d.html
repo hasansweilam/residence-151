@@ -453,7 +453,7 @@ const PROJECT={
     ['console',[788,805],-90,{w:1.1}],['rug',[828,1450],0,{w:.8,d:7.2,v:3}],['art',[873,1240],-90,{w:.8,h:1.1,y:1.5,v:1}],['art',[873,1660],-90,{w:.8,h:1.1,y:1.5,v:2}],['plant',[856,1962],0,{t:'snake',h:1}],
     // kitchen
     ['kitRun',[290,918],92.8,{l:2.4,sink:0}],['kitRun',[451,1019],-172.5,{l:2.05,hob:0,uppers:1}],['tall',[585,1002],-172.5,{w:.7}],
-    ['coffeeBar',[452,777],6.5,{w:1.4}],['rug',[480,905],-3,{w:2.0,d:.75,v:2}],['pendantGlobe',[480,905],0,{n:2,gap:.7}],
+    ['coffeeBar',[452,777],6.5,{w:1.4}],['rug',[480,905],2.8,{w:2.0,d:.75,v:2}],['pendantGlobe',[480,905],0,{n:2,gap:.7}],
     // wc
     ['toilet',[340,761],-172],['vanity',[420,662],6.2,{w:.6,small:1}],
     // bedroom 1
@@ -738,12 +738,19 @@ function applyABO(){
   if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true}
 
 /* bedside table: walnut, two drawers, slim brass pulls, recessed plinth — sized to the gap beside the bed */
+/* rounded bud vase (ceramic) with a eucalyptus sprig — replaces the plain terracotta cones */
+function budVase(h,x,y,z){const g=new THREE.Group(),r=h*.3,pts=[[0,0],[r*.7,0],[r*.98,h*.18],[r,h*.42],[r*.8,h*.68],[r*.34,h*.86],[r*.3,h*.97],[r*.36,h],[r*.28,h],[r*.24,h*.9],[0,h*.9]].map(([a,b])=>new THREE.Vector2(a,b));
+  const v=new THREE.Mesh(new THREE.LatheGeometry(pts,40),M.vaseSand||(M.vaseSand=STD({color:'#D9CBB6',roughness:.42})));v.castShadow=v.receiveShadow=true;g.add(v);
+  const st=M.stem||(M.stem=STD({color:'#5E6B4E',roughness:.8})),lf=M.euca||(M.euca=STD({color:'#7E9483',roughness:.65,side:THREE.DoubleSide}));const R=rand(7);
+  [[0,.0],[.25,.5],[-.3,1]].forEach(([lean,ph],i)=>{const L=h*(1.05+i*.18),q=new THREE.Group();q.position.y=h*.9;q.rotation.z=lean;q.rotation.y=ph*2;const c=new THREE.Mesh(new THREE.CylinderGeometry(.002,.003,L,5),st);c.position.y=L/2;q.add(c);
+    for(let j=0;j<7;j++){const d=new THREE.Mesh(new THREE.CircleGeometry(.016,10),lf);d.scale.y=1.25;d.position.set((j%2?1:-1)*.014,L*(.35+j*.09),0);d.rotation.set(R()*.6,j%2?.9:-.9,R()*.5);q.add(d)}g.add(q)});
+  g.position.set(x,y,z);return g}
 function nightStand(w){const g=new THREE.Group(),d=.4,h=.5,pl=.07,dk=M.navyF?STD({color:'#1E1B19',roughness:.8}):M.walnut;
   const box=(x,y,z,sx,sy,sz,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;g.add(b);return b};
   box(0,pl/2,d/2,w-.06,pl,d-.06,dk);box(0,pl+(h-pl-.025)/2,d/2,w,h-pl-.025,d,M.walnut);box(0,h-.0125,d/2,w+.01,.025,d+.01,M.walnut);
   const fh=(h-pl-.025-.03)/2;[0,1].forEach(i=>{const y=pl+.01+fh/2+i*(fh+.01);box(0,y,d+.003,w-.02,fh,.006,M.walnut);box(0,y+fh/2+.005,d+.004,w-.02,.006,.004,dk);box(0,y+fh*.18,d+.016,w*.36,.012,.012,M.brass)});
   g.userData.w=w;return g}
-function fitNights(){if(typeof PLACED==='undefined')return;const V=THREE.Vector3;
+function fitNights(){if(typeof PLACED==='undefined')return;PLACED.forEach(q=>{if(q.k==='bedPanel')q.g.visible=false});const V=THREE.Vector3;
   PLACED.filter(q=>q.k==='night').forEach(q=>{const n=q.g;const beds=PLACED.filter(b=>b.k==='bed'&&b.g.parent===n.parent);if(!beds.length)return;
     const bed=beds.map(b=>[b,b.g.position.distanceTo(n.position)]).sort((a,c)=>a[1]-c[1])[0][0];bed.g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(bed.g.matrixWorld).invert();let half=.5;
     bed.g.traverse(o=>{if(!o.isMesh||!o.geometry)return;let vis=true,z=o;while(z&&z!==bed.g){if(!z.visible)vis=false;z=z.parent}if(!vis)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox,mm=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);
@@ -765,7 +772,7 @@ function diningSwap(g,o){const ch=(OPT.dining&&OPT.dining.items[SEL.dining||0]||
   if(L>=1.7)[-1,1].forEach(sd=>{const c=aboPart('dining_chair');if(!c)return;c.position.set(sd*(L/2+.32),0,0);c.rotation.y=(ry[-1]!==undefined?ry[-1]:0)+(sd<0?Math.PI/2:-Math.PI/2);g.add(c)});
   if(!M.bowlD){M.bowlD=M.ceramic.clone();M.bowlD.side=THREE.DoubleSide}
   const bowl=new THREE.Mesh(new THREE.SphereGeometry(.16,32,12,0,Math.PI*2,Math.PI/2,Math.PI/2),M.bowlD);bowl.scale.y=.5;bowl.position.set(-.12,top+.08,0);bowl.castShadow=true;bowl.userData.abo=1;g.add(bowl);
-  const v=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,.24,24),M.terraPot);v.position.set(.25,top+.12,.05);v.castShadow=true;v.userData.abo=1;g.add(v)}
+  const v=budVase(.24,.25,top,.05);v.traverse(x=>x.userData.abo=1);v.userData.abo=1;g.add(v)}
 function loadABO(){const GL=new THREE.GLTFLoader();let n=0;ABO_FILES.forEach(f=>GL.load(ASSET+'models/abo/'+f+'.glb',g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;const mm=o.material;if(mm&&mm.map)mm.map.anisotropy=8;if(mm&&mm.map)mm.map.encoding=THREE.sRGBEncoding}});ABO[f]=g.scene;if(++n===ABO_FILES.length)applyABO()},undefined,e=>{console.warn('abo',f,e);if(++n===ABO_FILES.length)applyABO()}))}
 function loadModels(){const LM=new THREE.LoadingManager();LM.setURLModifier(u=>u.replace(/\/Models\/gltf\/1k\/([^/]+)\/textures\//,'/Models/jpg/1k/$1/'));const GL=new THREE.GLTFLoader(LM);let n=0;const done=()=>{if(++n===MODEL_FILES.length)swapModels()};const ok=f=>g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});MODELS[f]=g.scene;done()};MODEL_FILES.forEach(f=>GL.load(ASSET+'models/'+f+'.json',ok(f),undefined,()=>GL.load('https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/'+f+'/'+f+'_1k.gltf',ok(f),undefined,e=>{console.warn('model',f,e);done()})))}
 
@@ -972,12 +979,12 @@ const LIB={
   armchair(o){const g=F(),fab=M.sand;g.r(.74,.16,.7,.06,fab,0,.42,.03);const b=g.r(.74,.55,.16,.08,fab,0,.72,-.3);b.rotation.x=-.22;
     [-1,1].forEach(s=>{g.b(.06,.06,.78,M.oak,s*.4,.6,0);g.b(.05,.6,.05,M.oak,s*.4,.3,.32);g.b(.05,.6,.05,M.oak,s*.4,.3,-.32)});g.b(.8,.05,.05,M.oak,0,.34,.32);const pl=g.r(.38,.32,.12,.06,M.terra,0,.66,-.18);pl.rotation.x=-.25;return g},
   coffee(){const g=F();g.c(.5,.5,.045,M.marbleT,0,.38,0,48);g.c(.28,.34,.36,M.walnut,0,.18,0,40);
-    g.r(.3,.04,.22,.006,M.book[0],.16,.425,-.06);g.r(.27,.035,.2,.006,M.book[2],.16,.46,-.06);g.c(.05,.075,.2,M.terraPot,-.18,.505,.08,24);
+    g.r(.3,.04,.22,.006,M.book[0],.16,.425,-.06);g.r(.27,.035,.2,.006,M.book[2],.16,.46,-.06);g.add(budVase(.2,-.18,.405,.08));
     const bowl=new THREE.Mesh(new THREE.SphereGeometry(.12,24,12,0,Math.PI*2,Math.PI/2,Math.PI/2),M.ceramic);bowl.position.set(.02,.52,.2);bowl.castShadow=true;g.add(bowl);return g},
   sideTable(){const g=F();g.c(.24,.24,.025,M.oak,0,.55,0,32);g.c(.02,.02,.54,M.brass,0,.27,0,12);g.c(.18,.2,.02,M.brass,0,.01,0,32);g.c(.04,.05,.16,M.ceramic,.05,.64,0,16);return g},
   arcLamp(){const g=F();g.c(.17,.19,.05,M.marbleT,0,.025,0,32);const curve=new THREE.QuadraticBezierCurve3(V(0,.05,0),V(0,2.6,0),V(0,2.0,1.35));g.add(mk(new THREE.TubeGeometry(curve,40,.013,8),M.brass));const sh=mk(new THREE.SphereGeometry(.24,28,12,0,Math.PI*2,0,Math.PI/2),M.brass,0,1.98,1.35,g);sh.material=M.brass;mk(new THREE.CircleGeometry(.2,24),M.lamp,0,1.97,1.35,g,false).rotation.x=Math.PI/2;return g},
   floorLamp(){const g=F();g.c(.14,.16,.03,M.black,0,.015,0,24);g.c(.012,.012,1.45,M.black,0,.74,0,8);const s=g.c(.2,.24,.32,M.shade,0,1.55,0,32);s.castShadow=false;return g},
-  tableLamp(o){const g=F(),k=o&&o.k||1;g.c(.05*k,.09*k,.32*k,M.ceramic,0,.16*k,0,24);const s=g.c(.14*k,.18*k,.22*k,M.shade,0,.42*k,0,32);s.castShadow=false;return g},
+  tableLamp(o){const g=F(),k=o&&o.k||1;const b=new THREE.Mesh(new THREE.SphereGeometry(.09*k,40,28),M.ceramic);b.scale.y=1.1;b.position.y=.099*k;b.castShadow=b.receiveShadow=true;g.add(b);g.c(.013*k,.013*k,.09*k,M.brass,0,.235*k,0,14);g.c(.03*k,.03*k,.012*k,M.brass,0,.2*k,0,20);const s=g.c(.135*k,.135*k,.17*k,M.shade,0,.355*k,0,48);s.castShadow=false;return g},
   tvWall(o){const g=F(),w=o.w||3,H=P.ceiling;g.b(w,H,.02,M.walnut,0,H/2,.01);for(let x=-w/2+.03;x<w/2;x+=.065)g.b(.045,H,.035,M.oak,x,H/2,.035);
     g.b(1.8,H,.04,M.slab,0,H/2,.07);g.r(1.5,.86,.035,.01,M.screen,0,1.38,.11);g.r(2.5,.32,.44,.015,M.walnut,0,.42,.32);g.b(2.4,.008,.02,M.led,0,.255,.5);
     g.r(.9,.06,.1,.03,M.black,0,.62,.4);g.c(.06,.09,.3,M.ceramic,.95,.73,.35,24);g.s(.07,M.brass,-.9,.65,.35);g.r(.26,.05,.2,.006,M.book[1],-.6,.605,.35);g.r(.24,.04,.19,.006,M.book[3],-.6,.65,.35);
@@ -1004,12 +1011,12 @@ const LIB={
       [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,bb])=>{const l=c.c(.016,.011,.42,WD,a*.19,.21,bb*.18,10);l.rotation.z=a*.05;l.rotation.x=-bb*.05})};
     const n=3;for(let i=0;i<n;i++){const x=(i-(n-1)/2)*Math.min(.62,(L-.5)/(n));chair(x,-Wd/2-.2,0);chair(x,Wd/2+.2,Math.PI)}
     // a single low ceramic bowl and a small vase – nothing else on the table
-    const bowl=g.c(.17,.09,.07,M.ceramic,-.12,TY+.04,0,36);g.c(.045,.06,.24,M.terraPot,.22,TY+.12,.04,24);
+    const bowl=g.c(.17,.09,.07,M.ceramic,-.12,TY+.04,0,36);g.add(budVase(.24,.22,TY,.04));
     return g},
   pendantBar(o){const g=F(),L=o.l||1.5,y=P.ceiling-.82;g.r(L,.05,.1,.02,M.brass,0,y,0);g.b(L-.05,.01,.06,M.led,0,y-.027,0);[-1,1].forEach(s=>g.c(.003,.003,.8,M.black,s*L*.4,y+.42,0,4));const pl=new THREE.PointLight('#FFD2A0',.9,4.5,2);pl.position.set(0,y-.3,0);g.add(pl);return g},
   pendantGlobe(o){const g=F(),n=o.n||1,gap=o.gap||.6;for(let i=0;i<n;i++){const x=(i-(n-1)/2)*gap;const y=P.ceiling-.75;g.s(.14,M.lamp,x,y,0,28,18).castShadow=false;g.c(.003,.003,.62,M.black,x,y+.45,0,4);g.c(.05,.05,.03,M.brass,x,P.ceiling-.02,0,16)}const pl=new THREE.PointLight('#FFD2A0',.6,4,2);pl.position.set(0,P.ceiling-1,0);g.add(pl);return g},
   sideboard(o){const g=F(),L=o.w||1.6;g.r(L,.62,.42,.012,M.walnut,0,.5,.21);for(let i=1;i<4;i++)g.b(.004,.56,.004,M.black,-L/2+i*L/4,.5,.422);[-1,1].forEach(s=>{g.b(.04,.19,.04,M.brass,s*(L/2-.08),.095,.06);g.b(.04,.19,.04,M.brass,s*(L/2-.08),.095,.36)});
-    const lamp=LIB.tableLamp({k:.9});lamp.position.set(-L/2+.25,.81,.2);g.add(lamp);g.c(.08,.11,.4,M.ceramic,L/2-.3,1.01,.2,24);g.c(.05,.06,.18,M.terraPot,L/2-.5,.9,.24,24);g.r(.3,.05,.22,.006,M.book[4],.1,.835,.2);g.r(.28,.04,.21,.006,M.book[5],.1,.88,.2);g.s(.06,M.brass,.12,.96,.2);return g},
+    const lamp=LIB.tableLamp({k:.9});lamp.position.set(-L/2+.25,.81,.2);g.add(lamp);g.c(.08,.11,.4,M.ceramic,L/2-.3,1.01,.2,24);g.add(budVase(.18,L/2-.5,.81,.24));g.r(.3,.05,.22,.006,M.book[4],.1,.835,.2);g.r(.28,.04,.21,.006,M.book[5],.1,.88,.2);g.s(.06,M.brass,.12,.96,.2);return g},
   art(o){const g=F(),w=o.w||1,h=o.h||.8,y=o.y||1.55;g.b(w+.05,h+.05,.035,M.oak,0,y,.0175);const c=mk(new THREE.PlaneGeometry(w,h),STD({map:ARTS[o.v||0],roughness:.9}),0,y,.036,g,false);return g},
   plant(o){const g=F(),h=o.h||1.4,t=o.t||'fiddle';const pr=t==='snake'?.17:.22;g.c(pr,pr*.82,.42,M.terraPot,0,.21,0,32);g.c(pr*.95,pr*.95,.01,M.soil,0,.41,0,24);
     if(t==='fiddle'){g.c(.018,.025,h*.75,M.walnut,0,.4+h*.37,0,8);const r=rand(h*100|0);leaves(g,46,new THREE.PlaneGeometry(.24,.32),M.leaf,(d,i)=>{const yy=.55+r()*(h-.4);const a=r()*Math.PI*2,rr=.08+r()*.26*(1-(yy-.5)/h*.4);d.position.set(Math.cos(a)*rr,yy,Math.sin(a)*rr);d.rotation.set(-.6-r()*.6,a+Math.PI/2,0,'YXZ');d.scale.setScalar(.8+r()*.5)})}

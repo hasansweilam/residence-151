@@ -687,7 +687,7 @@ function useSky(k){SKY_KEY=k;loadSky(k,s=>{if(SKY_KEY!==k)return;CUR_SKY=s;if(ex
 const MODELS={};const PLACED=[];const CLASSIC=[];const DOORSET=new Set();const DOORLEAVES=[];let DOORS_OPEN=false;const LAYG={};function setLayout(i){Object.values(LAYG).forEach(a=>a.forEach((lg,j)=>lg.visible=j===i));if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true}
 const MODEL_FILES=['modern_arm_chair_01','modern_wooden_cabinet','pachira_aquatica_01','calathea_orbifolia_01','outdoor_table_chair_set_01','sofa_03','throw_pillows_01','dining_chair_02','mid_century_lounge_chair','modern_ceiling_lamp_01','ceramic_vase_01','potted_plant_04','modern_coffee_table_02'];
 function part(f,names){const src=MODELS[f];if(!src)return null;const g=new THREE.Group();src.children.forEach(c=>{if(!names||names.some(nm=>c.name.endsWith(nm)))g.add(c.clone())});g.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(g);const cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2;g.position.set(-cx,-b.min.y,-cz);const w=new THREE.Group();w.add(g);w.userData.w=b.max.x-b.min.x;w.userData.h=b.max.y-b.min.y;w.userData.size=[b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z];return w}
-function swapModels(){setTimeout(()=>{if(CAT_ON)setCatalogue(true)},0);
+function swapModels(){setTimeout(()=>{setCatalogue()},0);
   PLACED.forEach(({k,g,o})=>{if(g.children.some(c=>c.userData.abo))return;const hide=()=>g.children.forEach(c=>{if(!c.isLight)c.visible=false});let m;
     switch(k){
       case 'armchair':m=o.lounge?part('mid_century_lounge_chair'):part('modern_arm_chair_01');if(m){hide();if(o.lounge)m.scale.setScalar(.85);g.add(m)}break;
@@ -699,13 +699,25 @@ function swapModels(){setTimeout(()=>{if(CAT_ON)setCatalogue(true)},0);
       case 'console':{const v=part('ceramic_vase_01');if(v){v.position.set((k==='console'?.3:.45),k==='console'?.835:.81,k==='console'?.18:.21);g.add(v)}const pp=part('potted_plant_04');if(pp){pp.position.set(-.35,k==='console'?.835:.81,k==='console'?.18:.21);g.add(pp)}break}
       case 'coffeeBar':{const pp=part('potted_plant_04');if(pp){pp.position.set(.5,1.885,.13);g.add(pp)}break}
       case 'night':{const pp=part('potted_plant_04');if(pp){pp.position.set(-.14,.59,.22);g.add(pp)}break}
-      case 'plant':{const t=o.t||'fiddle';m=t==='fiddle'?part('pachira_aquatica_01',['bark_d','leaves_d']):t==='olive'?part('pachira_aquatica_01',['bark_b','leaves_b']):null;if(m){hide();const ph=.4,pot=new THREE.Mesh(new THREE.CylinderGeometry(.2,.15,ph,32),M.potCer||(M.potCer=STD({color:'#E9E4DC',roughness:.55})));pot.position.y=ph/2;pot.castShadow=pot.receiveShadow=true;g.add(pot);const rim=new THREE.Mesh(new THREE.TorusGeometry(.195,.012,8,32),M.potCer);rim.rotation.x=Math.PI/2;rim.position.y=ph;g.add(rim);const soil=new THREE.Mesh(new THREE.CircleGeometry(.185,32),M.soil||(M.soil=STD({color:'#3B2E24',roughness:1})));soil.rotation.x=-Math.PI/2;soil.position.y=ph-.03;g.add(soil);m.scale.setScalar(((o.h||1.4)-ph+.05)/m.userData.h);m.position.y=ph-.05;g.add(m)}break}
+      case 'plant':{const t=o.t||'fiddle';m=t==='fiddle'?part('pachira_aquatica_01',['bark_d','leaves_d']):t==='olive'?part('pachira_aquatica_01',['bark_a','leaves_a']):null;if(m){hide();const ph=.4,pot=new THREE.Mesh(new THREE.CylinderGeometry(.2,.15,ph,32),M.potCer||(M.potCer=STD({color:'#E9E4DC',roughness:.55})));pot.position.y=ph/2;pot.castShadow=pot.receiveShadow=true;g.add(pot);const rim=new THREE.Mesh(new THREE.TorusGeometry(.195,.012,8,32),M.potCer);rim.rotation.x=Math.PI/2;rim.position.y=ph;g.add(rim);const soil=new THREE.Mesh(new THREE.CircleGeometry(.185,32),M.soil||(M.soil=STD({color:'#3B2E24',roughness:1})));soil.rotation.x=-Math.PI/2;soil.position.y=ph-.03;g.add(soil);m.scale.setScalar(((o.h||1.4)-ph+.05)/m.userData.h);m.position.y=ph-.05;g.add(m);plantFix(g,m)}break}
       case 'planter':m=part('calathea_orbifolia_01',['_a']);if(m){g.children.forEach(c=>{if(c.isInstancedMesh)c.visible=false});m.scale.setScalar(1.4);m.position.y=.5;g.add(m)}break;
       case 'outTable':m=part('outdoor_table_chair_set_01');if(m){hide();m.rotation.y=Math.PI/2;g.add(m)}break;
       case 'outChair':if(MODELS.outdoor_table_chair_set_01)hide();break;
     }});
   setClassic(OPT.style.items[SEL.style||0][1]==='luxe');
   intr.traverse(o=>{if(o.isMesh&&o.material&&o.material.map&&o.material.map.anisotropy<4)o.material.map.anisotropy=8})}
+/* centre the trunk in the pot and keep pot + leaves clear of walls */
+function plantFix(g,m){g.updateMatrixWorld(true);const bb=new THREE.Box3();m.traverse(x=>{if(x.isMesh&&/bark/i.test(x.name))bb.expandByObject(x)});
+  if(!bb.isEmpty()){const c=bb.getCenter(new THREE.Vector3());const lc=g.worldToLocal(c.clone());m.position.x-=lc.x;m.position.z-=lc.z;g.updateMatrixWorld(true)}
+  const all=new THREE.Box3().setFromObject(m),sz=all.getSize(new THREE.Vector3());const R=Math.max(.28,Math.min(.45,Math.max(sz.x,sz.z)/2));
+  /* find the nearest spot (≤2.2 m away) where pot + leaves sit fully inside a room and clear of furniture */
+  if(!g.parent||typeof roomAtLocal!=='function')return;const par=g.parent,pr=.26;
+  const fb=(typeof PLACED!=='undefined'?PLACED:[]).filter(q=>q.g!==g&&/sideboard|console|sofa|coffeeBar|bed|desk|tv|media|dresser|wardrobe|dining|armchair/.test(q.k)).map(q=>new THREE.Box3().setFromObject(q.g)).filter(b=>!b.isEmpty());
+  const x0=g.position.x,z0=g.position.z;let tgt=roomAtLocal(x0,z0);if(!tgt||tgt==='pass'){const cnt={};for(let i=0;i<16;i++){const a=i/16*Math.PI*2;[.3,.6].forEach(r=>{const k=roomAtLocal(x0+Math.cos(a)*r,z0+Math.sin(a)*r);if(k&&k!=='pass')cnt[k]=(cnt[k]||0)+1})}tgt=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]}if(!tgt)return;
+  const ok=(x,z)=>{for(let i=0;i<=12;i++){const a=i/12*Math.PI*2,r=i?R:0;if(roomAtLocal(x+Math.cos(a)*r,z+Math.sin(a)*r)!==tgt)return false}
+    const w=par.localToWorld(new THREE.Vector3(x,0,z));return !fb.some(b=>w.x+pr>b.min.x&&w.x-pr<b.max.x&&w.z+pr>b.min.z&&w.z-pr<b.max.z)};
+  if(ok(x0,z0))return;
+  for(let rr=.05;rr<=2.2;rr+=.05){for(let i=0;i<32;i++){const a=i/32*Math.PI*2,x=x0+Math.cos(a)*rr,z=z0+Math.sin(a)*rr;if(ok(x,z)){g.position.x=x;g.position.z=z;g.updateMatrixWorld(true);return}}}g.visible=false}
 function setClassic(on){CLASSIC.forEach(g=>{(g.userData.par||[]).forEach(c=>c.visible=!on);g.children.forEach(c=>{if(c.userData.classic)c.visible=on})});if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true}
 
 // ---- real product models (Amazon Berkeley Objects, CC BY 4.0) ----
@@ -723,6 +735,7 @@ function applyABO(){
       case 'sideboard':{m=aboPart('sideboard');if(!m)break;hideAll();const w=o.w||1.6,b=m.userData.box,sx=w/(b.max.x-b.min.x);m.scale.set(sx,1,1);m.position.z=-b.min.z+.01;g.add(m);const top=b.max.y;
         const lamp=LIB.tableLamp({k:.9});lamp.position.set(-w/2+.25,top,.22);lamp.userData.abo=1;g.add(lamp);const v=part('ceramic_vase_01');if(v){v.position.set(w/2-.3,top,.24);v.userData.abo=1;g.add(v)}const pp=part('potted_plant_04');if(pp){pp.position.set(w/2-.62,top,.25);pp.userData.abo=1;g.add(pp)}break}
     }});
+  setBedModel((OPT.bedModel.items[SEL.bedModel||0]||[])[1]);setCatalogue();
   if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true}
 
 function diningSwap(g,o){const ch=(OPT.dining&&OPT.dining.items[SEL.dining||0]||['','own'])[1];
@@ -1409,7 +1422,7 @@ const OPT={
   facade:{label:'Facade finish',items:[['Travertine cladding','travertine','#D4C6AE'],['White render','render','#F1EFEA'],['Basalt stone','basalt','#4E4E51'],['Sandstone','sandstone','#CDB389'],['Paint · pure white','paint:#F4F2EE:#FFFFFF:#CFC8BE:#D8D2C8','#F4F2EE'],['Paint · sand two-tone','paint:#E6D9C6:#F8F5F0:#8C7861:#8C7861','#E6D9C6'],['Paint · grey & white','paint:#C9C8C4:#FFFFFF:#47484B:#FFFFFF','#B9B8B4'],['Paint · white, terracotta base','paint:#F2EEE8:#FFFFFF:#B0643F:#B0643F','#B0643F']]},
   frames:{label:'Frames & metalwork',items:[['Bronze','#3A2E25'],['Black','#1C1C1E'],['Brass','#B48A52'],['Champagne','#BFB08F']]},
   layout:{label:'Furniture layout',txt:1,items:[['Layout 1',0],['Layout 2',1],['Layout 3',2]]},
-  style:{label:'Interior furniture style',txt:1,items:[['Modern warm','warm'],['Scandinavian','scandi'],['Classic luxe','luxe'],['Minimal grey','minimal'],['New models · grey','modelcat'],['New models · light','modelcat2']]},
+  style:{label:'Interior furniture style',txt:1,items:[['Modern warm','warm'],['Scandinavian','scandi'],['Classic luxe','luxe'],['Minimal grey','minimal']]},
   livingFloor:{label:'Reception & hall floor',items:[['Calacatta marble','calacatta','#ECE8E1'],['Travertine','travFloor','#D7C8AE'],['Grey porcelain','greyPorc','#8F8E8B'],['Light oak','oakLight','#CDAA80'],['Walnut','walnutFloor','#6B4A33'],['Polished white marble','acg_Marble021','#F2F0EC'],['Beige marble','acg_Marble014','#E3D6C2'],['Grey veined marble','acg_Marble012','#AEB3BC'],['Black marble','acg_Marble016','#2E2F31'],['Brown marble','acg_Marble022','#8A5A35'],['Vein-cut travertine','acg_Travertine009','#E6D4B0'],['Beige terrazzo','acg_Terrazzo019L','#A88C6A'],['Herringbone oak','acg_WoodFloor034','#9A6E3E'],['Light herringbone','acg_WoodFloor036','#E2CBA0']]},
   bedFloor:{label:'Bedroom floor',items:[['Oak parquet','oak','#A8794F'],['Light oak','oakLight','#CDAA80'],['Walnut','walnutFloor','#6B4A33'],['Grey porcelain','greyPorc','#8F8E8B'],['Natural oak strips','acg_WoodFloor051','#9C7A5C'],['Warm oak','acg_WoodFloor062','#A86A3A'],['Dark walnut','acg_WoodFloor064','#6A4122'],['Block parquet','acg_WoodFloor070','#7A4E26'],['Herringbone oak','acg_WoodFloor034','#9A6E3E'],['Light herringbone','acg_WoodFloor036','#E2CBA0'],['Beige marble','acg_Marble014','#E3D6C2']]},
   kitWall:{label:'Kitchen wall tiles',items:[['White gloss 30×60','w_white','#EEEDE9'],['Calacatta marble-look 60×120','w_calacatta','#F1EFEB'],['Crema marble-look 60×120','w_cream','#E6DCC9'],['Sage glazed 7.5×30','w_sage','#8DA087'],['Concrete-look 60×120','w_concrete','#A4A199'],['White square 20×20','acg_Tiles107','#F4F4F2'],['Grey mosaic 15×15','acg_Tiles036','#CFD1D2'],['Offset kitchen tiles','acg_Tiles136A','#D9DBDE'],['White marble slab','acg_Marble021','#F2F0EC'],['Beige marble slab','acg_Marble014','#E3D6C2'],['Travertine slab','acg_Travertine001','#A99A80']]},
@@ -1422,6 +1435,11 @@ const OPT={
   fabric:{label:'Upholstery',items:[['Cream bouclé','#EEE8DD'],['Sand','#CDB89C'],['Stone grey','#A3A19C'],['Olive','#767B57'],['Navy','#2E3F5A'],['Rust','#A85A38']]},
   accent:{label:'Cushions & throws',items:[['Navy','#2A3B55'],['Terracotta','#B5643E'],['Olive','#6E7450'],['Mustard','#C79A3C'],['Blush','#D9A79A']]},
   metal:{label:'Interior metal',items:[['Brass','#B48A52'],['Matte black','#202022'],['Chrome','#D0D4D8']]},
+  sofaModel:{label:'Sofa',txt:1,items:[['Original','own'],['Grey modern','sf_sofaGrey'],['Light Scandinavian','sf_sofaScandi']]},
+  armModel:{label:'Armchair',txt:1,items:[['Original','own'],['366 armchair','sf_chair366']]},
+  coffeeModel:{label:'Coffee table',txt:1,items:[['Original','own'],['Noguchi glass','sf_noguchi'],['Round stone','modern_coffee_table_02']]},
+  sideModel:{label:'Side table',txt:1,items:[['Original','own'],['Marble round','sf_sideMarble']]},
+  bedModel:{label:'Beds',txt:1,items:[['Upholstered headboard','abo'],['Simple platform','own']]},
   dining:{label:'Dining table',txt:1,items:[['Walnut oval (custom)','own'],['Mid-century oak','b'],['Minimal light oak','a']]},
   context:{label:'Surroundings',txt:1,items:[['Model neighbourhood','model'],['Real site (satellite)','real']]},
   time:{label:'Exterior lighting',txt:1,items:[['Sunset','sunset'],['Daylight','day'],['Night','night']]},
@@ -1462,6 +1480,8 @@ function applyOpt(cat,i,silent){const it=OPT[cat].items[i];if(!it)return;SEL[cat
     case 'accent':M.navyF.color.set(v);break;
     case 'metal':M.brass.color.set(v);M.brass.metalness=v==='#202022'?.45:1;M.brass.roughness=v==='#202022'?.45:.26;break;
     case 'style':setStyle(v,silent);break;
+    case 'sofaModel':case 'armModel':case 'coffeeModel':case 'sideModel':setCatalogue();break;
+    case 'bedModel':setBedModel(v);break;
     case 'layout':setLayout(v);break;
     case 'time':setTime(v);break;
     case 'dining':PLACED.filter(p=>p.k==='dining').forEach(p=>diningSwap(p.g,p.o));if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true;break;
@@ -1483,13 +1503,17 @@ const CATS={modelcat:{sofa:['sf_sofaGrey',2.3,.95],armchair:['sf_chair366',.75,.
   modelcat2:{sofa:['sf_sofaScandi',2.1,.9],armchair:['sf_chair366',.75,.8],coffee:['modern_coffee_table_02',1.0,1.0],sideTable:['sf_sideMarble',.5,.5]}};let CAT={},CAT_ON=false;
 /* Sketchfab models (CC0 / CC-BY, credited in Copyright): grey 'Modern Sofa', 'Scandinavian Corner Sofa', '366 Armchair', 'Noguchi Coffee Table', 'Round side coffee table marble top' */
 const SF_FILES=['sf_sofaGrey','sf_sofaScandi','sf_chair366','sf_noguchi','sf_sideMarble'];
-function loadSF(){const GL=new THREE.GLTFLoader();SF_FILES.forEach(f=>GL.load(ASSET+'models/sf/'+f+'.glb',g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;const m=o.material;if(m&&m.map)m.map.anisotropy=8}});MODELS[f]=g.scene;if(CAT_ON)setCatalogue(true)},undefined,e=>console.warn('sf',f,e)))}
-function setCatalogue(on,set){if(set)CAT=CATS[set]||{};CAT_ON=on;if(typeof PLACED==='undefined')return;PLACED.forEach(({k,g,o})=>{const c=CAT[k];if(!c)return;const u=g.userData;
-  if(on){if(!MODELS[c[0]])return;if(u.cat&&u.catF!==c[0]){g.remove(u.cat);(u.catPrev||[]).forEach(([x,v])=>x.visible=v);u.cat=null}if(!u.cat){u.catF=c[0];const m=part(c[0]);if(!m)return;const sz=m.userData.size,w=o.w||c[1],d=o.d||c[2],sc=Math.min(w/sz[0],d/sz[2]);m.scale.setScalar(sc);m.traverse(x=>{if(x.isMesh)x.castShadow=x.receiveShadow=true});m.visible=false;g.add(m);u.cat=m}
-    if(!u.cat.visible){u.catPrev=g.children.filter(x=>x!==u.cat&&!x.isLight).map(x=>[x,x.visible]);u.catPrev.forEach(([x])=>x.visible=false);u.cat.visible=true}}
-  else if(u.cat&&u.cat.visible){u.cat.visible=false;(u.catPrev||[]).forEach(([x,v])=>x.visible=v)}});if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true}
+function loadSF(){const GL=new THREE.GLTFLoader();SF_FILES.forEach(f=>GL.load(ASSET+'models/sf/'+f+'.glb',g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;const m=o.material;if(m&&m.map)m.map.anisotropy=8}});MODELS[f]=g.scene;setCatalogue()},undefined,e=>console.warn('sf',f,e)))}
+const CAT_SZ={sofa:['sofaModel',{sf_sofaGrey:[2.3,.95],sf_sofaScandi:[2.1,.9]}],armchair:['armModel',{sf_chair366:[.75,.8]}],coffee:['coffeeModel',{sf_noguchi:[1.15,.8],modern_coffee_table_02:[1,1]}],sideTable:['sideModel',{sf_sideMarble:[.5,.5]}]};
+function catFromSel(){const c={};Object.entries(CAT_SZ).forEach(([k,[opt,sz]])=>{const it=OPT[opt].items[SEL[opt]||0];const v=it&&it[1];if(v&&v!=='own'&&sz[v])c[k]=[v,...sz[v]]});return c}
+function setCatalogue(){CAT=catFromSel();CAT_ON=Object.keys(CAT).length>0;if(typeof PLACED==='undefined')return;PLACED.forEach(({k,g,o})=>{const c=CAT[k],u=g.userData;
+  if(u.cat&&(!c||u.catF!==c[0])){if(u.cat.visible)(u.catPrev||[]).forEach(([x,v])=>x.visible=v);g.remove(u.cat);u.cat=null;u.catF=null}
+  if(!c||!MODELS[c[0]])return;
+  if(!u.cat){const m=part(c[0]);if(!m)return;const sz=m.userData.size,w=o.w||c[1],d=o.d||c[2],sc=Math.min(w/sz[0],d/sz[2]);m.scale.setScalar(sc);m.traverse(x=>{if(x.isMesh)x.castShadow=x.receiveShadow=true});m.visible=false;g.add(m);u.cat=m;u.catF=c[0]}
+  if(!u.cat.visible){u.catPrev=g.children.filter(x=>x!==u.cat&&!x.isLight).map(x=>[x,x.visible]);u.catPrev.forEach(([x])=>x.visible=false);u.cat.visible=true}});if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true}
+function setBedModel(v){if(typeof PLACED==='undefined')return;PLACED.forEach(({k,g})=>{if(k!=='bed')return;const ab=g.children.filter(c=>c.userData.abo);if(!ab.length)return;const on=v!=='own';ab.forEach(c=>c.visible=on);g.children.forEach(c=>{if(!c.isLight&&!c.userData.abo)c.visible=!on})});if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true}
 let OAKMAP=null;
-function setStyle(k,silent){const st=STYLES[k];if(!st)return;setCatalogue(k==='modelcat'||k==='modelcat2',k);setClassic(k==='luxe');['fabric','accent','joinery','metal','livingFloor','bedFloor','paint'].forEach(c=>{if(st[c]!==undefined)applyOpt(c,st[c],true)});
+function setStyle(k,silent){const st=STYLES[k];if(!st)return;setClassic(k==='luxe');['fabric','accent','joinery','metal','livingFloor','bedFloor','paint'].forEach(c=>{if(st[c]!==undefined)applyOpt(c,st[c],true)});
   if(!OAKMAP)OAKMAP=M.oak.map;M.oak.map=st.wood==='walnut'?(M.walnut.map||OAKMAP):OAKMAP;M.oak.color.set(st.tint);M.oak.needsUpdate=true;
   PLACED.forEach(({k:kind,g})=>{if(kind==='rug')g.traverse(o=>{if(o.isMesh&&o.material.userData.v!==undefined){o.material.map=RUGS[(o.material.userData.v+st.rug)%4];o.material.needsUpdate=true}})})}
 function applyDesign(d){CURD=d;Object.entries(DESIGNS[d].sel).forEach(([c,i])=>applyOpt(c,i,true));saveSel();renderDrawer();renderDesigns()}
@@ -1497,7 +1521,7 @@ function saveSel(){try{localStorage.setItem('r151-sel',JSON.stringify({SEL,BRIGH
 function loadSel(){try{const o=JSON.parse(localStorage.getItem('r151-sel')||'null');if(o&&o.SEL){Object.entries(o.SEL).forEach(([c,i])=>OPT[c]&&applyOpt(c,i,true));Object.keys(DESIGNS[0].sel).forEach(c=>{if(SEL[c]===undefined)applyOpt(c,DESIGNS[0].sel[c],true)});if(o.BRIGHT)setBright(o.BRIGHT);CURD=DESIGNS.findIndex(d=>Object.entries(d.sel).every(([c,j])=>SEL[c]===j));return true}}catch(e){}return false}
 const drawer=document.getElementById('drawer'),tools=document.getElementById('tools');
 function renderDesigns(){const d=document.getElementById('designs');d.innerHTML='';DESIGNS.forEach((x,i)=>{const b=document.createElement('button');b.textContent='Design '+(i+1);b.title=x.name;b.className=i===CURD?'on':'';b.onclick=()=>applyDesign(i);d.appendChild(b)})}
-function renderDrawer(){if(drawer.hidden)return;
+function renderDrawer(){if(drawer.hidden)return;['sofaModel','armModel','coffeeModel','sideModel','bedModel'].forEach(c=>{if(SEL[c]===undefined)SEL[c]=0});
   let h=`<h3>Finishes &amp; lighting</h3><p class="sub">${CURD>=0?'Design '+(CURD+1)+' · '+DESIGNS[CURD].name:'Custom selection'}. Changes apply to the building and every apartment.</p>`;
   Object.entries(OPT).forEach(([c,o])=>{h+=`<div class="grp"><div class="hd">${o.label}<span>${o.items[SEL[c]]?o.items[SEL[c]][0]:''}</span></div><div class="sw${o.txt?' txt':''}">`;o.items.forEach((it,i)=>{h+=o.txt?`<button data-c="${c}" data-i="${i}" class="${SEL[c]===i?'on':''}">${it[0]}</button>`:`<button data-c="${c}" data-i="${i}" class="${SEL[c]===i?'on':''}" title="${it[0]}" aria-label="${it[0]}" style="background:${it[2]||it[1]}"></button>`});h+='</div></div>'});
   h+=`<div class="grp"><div class="hd">Interior brightness<span>${Math.round(BRIGHT*100)}%</span></div><input class="rng" id="bri" type="range" min="40" max="170" value="${Math.round(BRIGHT*100)}"></div>`;
@@ -7999,7 +8023,7 @@ window.__dbg=(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vec
 })();
 
 $('tExport').onclick=()=>openExport();
-window.__app={doors:()=>DOORLEAVES,qto:()=>computeQTO(),fg:()=>footGroups(),exportOpen:()=>openExport(),timeline:()=>openTimeline(),build:()=>goBuild(),tour:()=>tourStart(),tourState:()=>({on:TOUR.on,i:TOUR.i,ph:TOUR.ph,room:roomSel&&roomSel.k}),peek:(e,l,h,lh)=>{const E=L2W(e,h||1.5),T=L2W(l,lh||1.2);walkTo(E,T.clone().sub(E).normalize(),.05)},M,floorMat,scene,ext,intr,skyExt,goEntrance,startPhoto,setSimple,JOY,stopPlay,goBuild,goQTO,setStage,applyDesign,applyOpt,toggleDims:()=>document.getElementById('tDims').click(),goFloor,enterApt,goRoom,goDollhouse,goBuilding,hoverFloor,hoverApt,cam:camera,controls};
+window.__app={placed:()=>PLACED,ral:(x,z)=>roomAtLocal(x,z),doors:()=>DOORLEAVES,qto:()=>computeQTO(),fg:()=>footGroups(),exportOpen:()=>openExport(),timeline:()=>openTimeline(),build:()=>goBuild(),tour:()=>tourStart(),tourState:()=>({on:TOUR.on,i:TOUR.i,ph:TOUR.ph,room:roomSel&&roomSel.k}),peek:(e,l,h,lh)=>{const E=L2W(e,h||1.5),T=L2W(l,lh||1.2);walkTo(E,T.clone().sub(E).normalize(),.05)},M,floorMat,scene,ext,intr,skyExt,goEntrance,startPhoto,setSimple,JOY,stopPlay,goBuild,goQTO,setStage,applyDesign,applyOpt,toggleDims:()=>document.getElementById('tDims').click(),goFloor,enterApt,goRoom,goDollhouse,goBuilding,hoverFloor,hoverApt,cam:camera,controls};
 })();
 </script>
 

@@ -698,8 +698,8 @@ function swapModels(){setTimeout(()=>{setCatalogue()},0);
           g.r(.3,.05,.22,.006,M.book[4],.05,top+.025,.2);g.r(.28,.04,.21,.006,M.book[5],.05,top+.07,.2);break}}
       case 'console':{const v=part('ceramic_vase_01');if(v){v.position.set((k==='console'?.3:.45),k==='console'?.835:.81,k==='console'?.18:.21);g.add(v)}const pp=part('potted_plant_04');if(pp){pp.position.set(-.35,k==='console'?.835:.81,k==='console'?.18:.21);g.add(pp)}break}
       case 'coffeeBar':{const pp=part('potted_plant_04');if(pp){pp.position.set(.5,1.885,.13);g.add(pp)}break}
-      case 'night':{const pp=part('potted_plant_04');if(pp){pp.position.set(-.14,.59,.22);g.add(pp)}break}
-      case 'plant':{const t=o.t||'fiddle';m=t==='fiddle'?part('pachira_aquatica_01',['bark_d','leaves_d']):t==='olive'?part('pachira_aquatica_01',['bark_a','leaves_a']):null;if(m){hide();const ph=.4,pot=new THREE.Mesh(new THREE.CylinderGeometry(.2,.15,ph,32),M.potCer||(M.potCer=STD({color:'#E9E4DC',roughness:.55})));pot.position.y=ph/2;pot.castShadow=pot.receiveShadow=true;g.add(pot);const rim=new THREE.Mesh(new THREE.TorusGeometry(.195,.012,8,32),M.potCer);rim.rotation.x=Math.PI/2;rim.position.y=ph;g.add(rim);const soil=new THREE.Mesh(new THREE.CircleGeometry(.185,32),M.soil||(M.soil=STD({color:'#3B2E24',roughness:1})));soil.rotation.x=-Math.PI/2;soil.position.y=ph-.03;g.add(soil);m.scale.setScalar(((o.h||1.4)-ph+.05)/m.userData.h);m.position.y=ph-.05;g.add(m);plantFix(g,m)}break}
+      case 'night':{const pp=part('potted_plant_04');if(pp){pp.position.set(-.13,.5,.2);g.add(pp)}break}
+      case 'plant':{const t=o.t||'fiddle';m=t==='fiddle'?part('pachira_aquatica_01',['bark_d','leaves_d']):t==='olive'?part('pachira_aquatica_01',['bark_a','leaves_a']):t==='snake'?part('pachira_aquatica_01',['bark_c','leaves_c']):null;if(m){hide();const ph=.4,pot=new THREE.Mesh(new THREE.CylinderGeometry(.2,.15,ph,32),M.potCer||(M.potCer=STD({color:'#E9E4DC',roughness:.55})));pot.position.y=ph/2;pot.castShadow=pot.receiveShadow=true;g.add(pot);const rim=new THREE.Mesh(new THREE.TorusGeometry(.195,.012,8,32),M.potCer);rim.rotation.x=Math.PI/2;rim.position.y=ph;g.add(rim);const soil=new THREE.Mesh(new THREE.CircleGeometry(.185,32),M.soil||(M.soil=STD({color:'#3B2E24',roughness:1})));soil.rotation.x=-Math.PI/2;soil.position.y=ph-.03;g.add(soil);m.scale.setScalar(((o.h||1.4)-ph+.05)/m.userData.h);m.position.y=ph-.05;g.add(m);plantFix(g,m)}break}
       case 'planter':m=part('calathea_orbifolia_01',['_a']);if(m){g.children.forEach(c=>{if(c.isInstancedMesh)c.visible=false});m.scale.setScalar(1.4);m.position.y=.5;g.add(m)}break;
       case 'outTable':m=part('outdoor_table_chair_set_01');if(m){hide();m.rotation.y=Math.PI/2;g.add(m)}break;
       case 'outChair':if(MODELS.outdoor_table_chair_set_01)hide();break;
@@ -730,14 +730,30 @@ function applyABO(){
       case 'bed':{const Wd=o.w||1.8,L=o.l||2.1;m=aboPart(Wd>=1.8?'bed_master':'bed_b');if(!m)break;hideAll();const b=m.userData.box,bw=b.max.x-b.min.x,bl=b.max.z-b.min.z;
         const sx=(Wd+.12)/bw,sz=Math.min(1.08,(L+.15)/bl);m.scale.set(sx,1,sz);m.position.z=-b.min.z*sz+.01;g.add(m);break}
       case 'armchair':{m=aboPart('armchair');if(!m)break;hideAll();g.add(m);break}
-      case 'night':{m=aboPart('nightstand');if(!m)break;hideAll();const b=m.userData.box,s=.52/(b.max.x-b.min.x);m.scale.setScalar(s);m.position.z=-b.min.z*s+.01;g.add(m);
-        const l=LIB.tableLamp({k:.85});l.position.set(.06,b.max.y*s,.2);l.userData.abo=1;g.add(l);break}
+      case 'night':{hideAll();const ns=nightStand(.48);ns.userData.abo=1;g.add(ns);const l=LIB.tableLamp({k:.85});l.position.set(.07,.52,.2);l.userData.abo=1;g.add(l);break}
       case 'sideboard':{m=aboPart('sideboard');if(!m)break;hideAll();const w=o.w||1.6,b=m.userData.box,sx=w/(b.max.x-b.min.x);m.scale.set(sx,1,1);m.position.z=-b.min.z+.01;g.add(m);const top=b.max.y;
         const lamp=LIB.tableLamp({k:.9});lamp.position.set(-w/2+.25,top,.22);lamp.userData.abo=1;g.add(lamp);const v=part('ceramic_vase_01');if(v){v.position.set(w/2-.3,top,.24);v.userData.abo=1;g.add(v)}const pp=part('potted_plant_04');if(pp){pp.position.set(w/2-.62,top,.25);pp.userData.abo=1;g.add(pp)}break}
     }});
-  setBedModel((OPT.bedModel.items[SEL.bedModel||0]||[])[1]);setCatalogue();
+  setBedModel((OPT.bedModel.items[SEL.bedModel||0]||[])[1]);setCatalogue();fitNights();
   if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true}
 
+/* bedside table: walnut, two drawers, slim brass pulls, recessed plinth — sized to the gap beside the bed */
+function nightStand(w){const g=new THREE.Group(),d=.4,h=.5,pl=.07,dk=M.navyF?STD({color:'#1E1B19',roughness:.8}):M.walnut;
+  const box=(x,y,z,sx,sy,sz,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;g.add(b);return b};
+  box(0,pl/2,d/2,w-.06,pl,d-.06,dk);box(0,pl+(h-pl-.025)/2,d/2,w,h-pl-.025,d,M.walnut);box(0,h-.0125,d/2,w+.01,.025,d+.01,M.walnut);
+  const fh=(h-pl-.025-.03)/2;[0,1].forEach(i=>{const y=pl+.01+fh/2+i*(fh+.01);box(0,y,d+.003,w-.02,fh,.006,M.walnut);box(0,y+fh/2+.005,d+.004,w-.02,.006,.004,dk);box(0,y+fh*.18,d+.016,w*.36,.012,.012,M.brass)});
+  g.userData.w=w;return g}
+function fitNights(){if(typeof PLACED==='undefined')return;const V=THREE.Vector3;
+  PLACED.filter(q=>q.k==='night').forEach(q=>{const n=q.g;const beds=PLACED.filter(b=>b.k==='bed'&&b.g.parent===n.parent);if(!beds.length)return;
+    const bed=beds.map(b=>[b,b.g.position.distanceTo(n.position)]).sort((a,c)=>a[1]-c[1])[0][0];bed.g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(bed.g.matrixWorld).invert();let half=.5;
+    bed.g.traverse(o=>{if(!o.isMesh||!o.geometry)return;let vis=true,z=o;while(z&&z!==bed.g){if(!z.visible)vis=false;z=z.parent}if(!vis)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox,mm=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);
+      for(let k=0;k<8;k++){const v=new V(k&1?bb.max.x:bb.min.x,k&2?bb.max.y:bb.min.y,k&4?bb.max.z:bb.min.z).applyMatrix4(mm);if(v.y>.05&&v.y<1.4)half=Math.max(half,Math.abs(v.x))}});half=Math.min(half,(bed.o.w||1.8)/2+.2);
+const loc=bed.g.worldToLocal(n.getWorldPosition(new V()));const side=Math.sign(loc.x)||1;
+    let avail=.6;for(let t=.02;t<=.6;t+=.02){const w=bed.g.localToWorld(new V(side*(half+t),0,.25));const pl=n.parent.worldToLocal(w);const r=roomAtLocal(pl.x,pl.z);if(!r||r==='pass'){avail=t-.03;break}}
+    const nw=Math.min(.5,avail-.04);const ns=n.children.find(c=>c.userData.w);if(nw<.3){n.visible=false;return}
+    if(ns&&Math.abs(ns.userData.w-nw)>.01){const k=nw/ns.userData.w;ns.scale.x=k}
+    loc.x=side*(half+.04+nw/2);n.position.copy(n.parent.worldToLocal(bed.g.localToWorld(loc)));n.visible=true});
+  if(typeof sunX!=='undefined')sunX.shadow.needsUpdate=true}
 function diningSwap(g,o){const ch=(OPT.dining&&OPT.dining.items[SEL.dining||0]||['','own'])[1];
   g.children.filter(c=>c.userData.abo).forEach(c=>g.remove(c));g.children.forEach(c=>{if(c.userData._hid){c.visible=true;delete c.userData._hid}});
   if(ch==='own')return;const t=aboPart(ch==='a'?'dining_table_a':'dining_table_b');if(!t)return;

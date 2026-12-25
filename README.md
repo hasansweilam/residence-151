@@ -1,6 +1,6 @@
 # A hotel you can walk through
 
-**[Download the 3D model for Windows (69 MB)](https://github.com/hasansweilam/residence-151/raw/hotel-download/Hotel-3D-Model.zip)**
+**[Download the 3D model for Windows (71 MB)](https://github.com/hasansweilam/residence-151/raw/hotel-download/Hotel-3D-Model.zip)**
 
 [Download the photos (20 MB)](https://github.com/hasansweilam/residence-151/raw/hotel-download/Hotel-photos.zip)
 

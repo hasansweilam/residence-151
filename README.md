@@ -1,6 +1,6 @@
 # Residence 151
 
-**[Download the 3D model for Windows (71 MB)](https://github.com/hasansweilam/residence-151/raw/download/Residence-151.zip)**
+**[Download the 3D model for Windows (75 MB)](https://github.com/hasansweilam/residence-151/raw/download/Residence-151.zip)**
 
 [Download the photos (19 MB)](https://github.com/hasansweilam/residence-151/raw/download/Residence-151-photos.zip)
 
